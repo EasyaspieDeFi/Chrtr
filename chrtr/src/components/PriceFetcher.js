@@ -10,6 +10,29 @@ export const PriceFetcher = () => {
     useEffect(() => {
         loadGraph()
     }, [])
+            
+    const pngQuery = (address) => `{
+        swaps(first: 100, orderBy: timestamp, orderDirection: desc,
+            where: {
+                pair: "${address}"
+            }) {
+                amountUSD
+                timestamp
+                amount0In
+                amount1In
+                amount0Out
+                amount1Out
+                to
+                pair {
+                    id
+                    name
+                  }
+            transaction {
+                id
+                timestamp
+            }
+        }
+    }`
 
     async function loadGraph() {
         // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/dexcandles?query=hruday%20test
@@ -20,105 +43,101 @@ export const PriceFetcher = () => {
         // https://api.thegraph.com/subgraphs/name/dasconnor/pangolin-dex
         // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/dexcandles?query=JOE%207day%20twap
         // https://github.com/traderjoe-xyz/joe-subgraph-mirror
-        const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/dexcandles'
+        // https://api.thegraph.com/subgraphs/name/sushiswap/exchange
+        const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange'
 
         // 300, 900, 1800, 7200, 14400, and 86400
         const response = await fetch(SG_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            //, period: 300
             body: JSON.stringify({
-                query: `{
-                    candles(orderBy: time, orderDirection: desc, where: {token0: "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7", token1: "0xde3A24028580884448a5397872046a019649b084", period: 900}) {
-                      id
-                      time
-                      period
-                      open
-                      high
-                      low
-                      close
-                    }
-                  }`
+                query: pngQuery("0x454e67025631c065d3cfad6d71e6892f74487a15")
             })
-            // query: `
-            // {
-            //     candles(where: {
-            //         token0: "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd", 
-            //         token1: "0xc7198437980c041c805a1edcba50c1ce5db95118", 
-            //         period: 14400, 
-            //         time_lte: 1630195200
-            //     }, 
-            //         orderBy: time, 
-            //         orderDirection: desc,
-            //         first: 20) 
-            //     {
-            //       open
-            //       close
-            //       low
-            //       high
-            //       time
-            //       period
-            //     }
-            //   }`
-            // }),
         })
 
         const resp = await response.json()
         if (response.ok) {
-            let fullData = resp.data.candles
-           // console.log(fullData)
-           let call = fullData
+           // console.log(resp)
+            let fullData = resp.data
+        //    // console.log(fullData)
+        //    let call = fullData
+            console.log(fullData)
+        setData(resp.data)
            
-            setData(call.map(x => {
-                return {
-                 time: moment.unix(x.time).format('YYYY-MM-DD'),
-                 open: x.open,
-                 high: x.high,
-                 low: x.low,
-                 close: x.close
-                }
-            }))
+        //     setData(call.map(x => {
+        //         return {
+        //          time: moment.unix(x.time).format('YYYY-MM-DD'),
+        //          open: x.open,
+        //          high: x.high,
+        //          low: x.low,
+        //          close: x.close, 
+        //          timeraw: x.time
+        //         }
+        //     }))
         }
     }
 
-   console.log(items)
+   //console.log(items)
 
-    const candlestickSeries =  [{
-        data: (items === undefined || !items) ? [{ time: '2018-10-19', open: 180.34, high: 180.99, low: 178.57, close: 179.85 } ] : items
-    }];
+    // const candlestickSeries =  [{
+    //     data: (items === undefined || !items) ? [{ time: '2018-10-19', open: 180.34, high: 180.99, low: 178.57, close: 179.85 } ] : items
+    // }];
 
     
-    const chartOptions = {
-        alignLabels: true,
-        darkTheme: true,
-        timeScale: {
-            rightOffset: 200,
-            barSpacing: 3,
-            fixLeftEdge: true,
-            lockVisibleTimeRangeOnResize: true,
-            rightBarStaysOnScroll: true,
-            borderVisible: false,
-            borderColor: "#fff000",
-            visible: true,
-            timeVisible: true,
-            secondsVisible: false
-        }
-    };
+    // const chartOptions = {
+    //     alignLabels: true,
+    //     darkTheme: true,
+    //     timeScale: {
+    //         rightOffset: 200,
+    //         barSpacing: 3,
+    //         fixLeftEdge: true,
+    //         lockVisibleTimeRangeOnResize: true,
+    //         rightBarStaysOnScroll: true,
+    //         borderVisible: false,
+    //         borderColor: "#fff000",
+    //         visible: true,
+    //         timeVisible: true,
+    //         secondsVisible: false
+    //     }
+    // };
 
     const ChartLoad = () => (
-        <Chart options={chartOptions} candlestickSeries={candlestickSeries} autoWidth  />
+        // <Chart options={chartOptions} candlestickSeries={candlestickSeries} autoWidth  />
+        <>Nothing</>
     )
 
     const DataParser = () => (
         <>
-        {items && JSON.stringify(items)}
+        {/* {items && JSON.stringify(items)} */}
       
-        {moment.unix(1629100800).format('YYYY-MM-DD')}
-            {/* {items && items.id} - {items && items.name}
-            <ul>
-                {items && items.swaps.map((item, k) => ( 
-                    <li key={`${k}-${item.amountUSD}`}>
-                        amountUSD: ${Number(item.amountUSD).toFixed(2)} - {item.pair.name} - {Number(item.pair.token0Price).toFixed(2)}
-                        {console.log(item)}
+            {/* {items && items.id} - {items && items.name} */}
+
+            <table>
+            <tr>
+                <th>Type</th>
+                <th>Value</th>
+                <th>Amount 0</th>
+                <th>Amount 1</th>
+                <th>To</th>
+                <th>Time</th>
+            </tr>
+            {items && items.swaps.map((item, k) => (
+                 <tr>
+                   <td>#</td>
+                   <td>${Number(item.amountUSD).toFixed(2)}</td>
+                   <td>{Number(item.amount0In).toFixed(2)} JOE</td>
+                   <td>{item.amount1Out}</td>
+                   <td>{item.to}</td>
+                   <td>{ moment.unix(item.timestamp).fromNow()}</td>
+                </tr>
+            ))}
+            </table>
+
+            {/* <ul>
+                {items && items.map((item, k) => ( 
+                    <li key={`${k}`}>
+                      { moment.unix(item.timeraw).format('YYYY-MM-DD, h:mm:ss a')} Open: {Number(item.open).toFixed(2)} - High: {Number(item.high).toFixed(2)} - Low: {Number(item.low).toFixed(2)} - Close: {Number(item.close).toFixed(2)}
                     </li>
                    
                 ))}
