@@ -6,3 +6,37 @@
 body {
   
 }
+
+table {
+  width: 100%;
+  display: table;
+  border-spacing: 0;
+  border-collapse: collapse;
+}
+
+thead {
+  background: #1f2327;
+  color: #fff;
+  font-size: 13px;
+}
+
+table thead th {
+  border-bottom: 1px solid #1c2023;
+  padding: 5px 15px 5px 15px;
+  font-weight: 400;
+  background: rgba(0, 0, 0, .03);
+}
+
+table thead {
+  background-color: #18191a;
+  padding: 10px;
+}
+
+table thead tr th {
+  font-size: 13px;
+  color: rgb(255 255 255 / 50%);
+}
+
+table tbody > tr {
+  padding: 20px;
+}
