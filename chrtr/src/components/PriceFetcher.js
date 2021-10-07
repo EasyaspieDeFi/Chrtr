@@ -1,25 +1,6 @@
 import React, { useState, useEffect } from "react"
 import moment from 'moment'
-
-
-export function formatMoney(amount, decimalCount = 2, decimal = ".", thousands = ",") {
-    try {
-  
-      decimalCount = Math.abs(decimalCount)
-      decimalCount = isNaN(decimalCount) ? 2 : decimalCount
-      
-      const negativeSign = amount < 0 ? "-" : ""
-      let i = parseInt(amount = Math.abs(Number(amount) || 0).toFixed(decimalCount), 0).toString()
-      let j = (i.length > 3) ? i.length % 3 : 0
-      
-      return negativeSign + (j ? i.substr(0, j) + thousands : '') + i.substr(j).replace(/(\d{3})(?=\d)/g, "$1" + thousands) + (decimalCount ? decimal + Math.abs(amount - i).toFixed(decimalCount).slice(2) : "")
-    }
-    catch (e) {
-      console.error(e)
-    }
-  
-    return false
-}
+import { formatMoney } from "../utils/formatmoney"
 
 export const PriceFetcher = () => {
 
@@ -38,9 +19,10 @@ export const PriceFetcher = () => {
           return () => clearInterval(interval)
     }, [])
     
-    const maxTrades = 250
+    const MAXTRADES = 250
+    // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
     const pngQuery = (address) => `{
-        swaps(first: ${maxTrades}, orderBy: timestamp, orderDirection: desc,
+        swaps(first: ${MAXTRADES}, orderBy: timestamp, orderDirection: desc,
             where: {
                 pair: "${address}"
             }) {
@@ -78,6 +60,7 @@ export const PriceFetcher = () => {
         const resp = await response.json()
         if (response.ok) {
             setData(resp.data)
+            console.log(resp.data)
         }
     }
 
@@ -110,7 +93,7 @@ export const PriceFetcher = () => {
     const DataParser = () => (
         <>
             <div className="totals">
-                <h4>Last {maxTrades} trades:</h4>
+                <h4>Last {MAXTRADES} trades:</h4>
                 <TotalBuys />
                 <TotalSells />
             </div>
@@ -135,16 +118,8 @@ export const PriceFetcher = () => {
                         <td>{Number(item.amount0In) > 0 ? 'SELL' : 'BUY' }</td>
                         <td>${formatMoney(item.amountUSD)}</td>
                         <td>{Number(item.pair.token1Price).toFixed(8)}</td>
-                            <td>{
-                                // sell
-                                (Number(item.amount0In) > 0) ? Number(item.amount0In).toFixed(2) : Number(item.amount0Out).toFixed(2)
-                            }</td>
-
-                            <td>{
-                                // buy
-                                (Number(item.amount0Out) > 0) ? formatMoney(item.amount1In) : formatMoney(item.amount1Out)
-                            }</td>
-
+                        <td>{ (Number(item.amount0In) > 0) ? formatMoney(item.amount0In) : formatMoney(item.amount0Out) }</td>
+                        <td>{ (Number(item.amount0Out) > 0) ? formatMoney(item.amount1In) : formatMoney(item.amount1Out) }</td>
                         <td>{(item.to).slice(0, 9)+'...'}</td>
                         <td>{ moment.unix(item.timestamp).fromNow()}</td>
                         <td><a href={'https://avascan.info/blockchain/c/tx/' + item.transaction.id} target="_blank">View</a></td>
@@ -156,8 +131,7 @@ export const PriceFetcher = () => {
     )
 
     return(
-        <>
-          
+        <>  
             <DataParser />
         </>
     )
