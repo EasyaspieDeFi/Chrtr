@@ -55,6 +55,12 @@ export const PriceFetcher = () => {
         }
     }`
 
+    // hardcoded test
+    const swapList = [
+        "0x7ec396ecbe2186bc7d624527c776a66c55aa86d6", // GB
+        "0x454e67025631c065d3cfad6d71e6892f74487a15", // JOE
+    ]
+
     // Move to express.JS backend or whatever, don't want hardcoded calls in front-end
     async function loadValues() {
         //setIsLoading(true)
@@ -70,7 +76,7 @@ export const PriceFetcher = () => {
         const resp = await response.json()
         if (response.ok) {
             setData(resp.data)
-           // console.log(resp.data)
+            console.log(resp.data)
             setIsLoading(false)
         }
     }
