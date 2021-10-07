@@ -17,65 +17,6 @@ export const PriceFetcher = () => {
 
     const displayList = [{ value: 10, label: 10 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
 
-    async function loadGraph() {
-        const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/dexcandles'
-        const response = await fetch(SG_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                query: `{
-                    candles(first: 100, 
-                      orderBy: time, 
-                      orderDirection: asc,
-                      where: {
-                        token0: "0x60781c2586d68229fde47564546784ab3faca982", 
-                        token1: "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd"
-                        period: 900
-                    }) {
-                      time
-                      open
-                      high
-                      low
-                      close
-                    }
-                  }`
-            })
-        })
-
-        // token0: "0x6e84a6216eA6dACC71eE8E6b0a5B7322EEbC0fDd", 
-        // token1: "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7"
-
-        
-        //const chart = createChart("chart", { width: 600, height: 300 })
-        //const barSeries = chart.addCandlestickSeries();
-        
-        const resp = await response.json()
-        if (response.ok) {
-            let candles =  resp.data.candles
-
-            let candleBarData = candles.map(bar => {
-                const barData = {
-                    time: bar.time, //moment.unix(bar.time).format('YYYY-MM-DD'),
-                    open: Number(bar.open).toFixed(2),
-                    high: Number(bar.high).toFixed(2),
-                    low: Number(bar.low).toFixed(2),
-                    close: Number(bar.close).toFixed(2)
-                }
-
-                return barData
-            })
-
-            console.log(candleBarData)
-            setChartData(candleBarData)
-
-            //barSeries.setData(candleBarData)
-        }
-    }
-
-    useEffect(() => {
-        loadGraph()
-    }, [])
-
     useEffect(() => {
           // init run?
           loadValues() 
@@ -116,6 +57,7 @@ export const PriceFetcher = () => {
 
     // Move to express.JS backend or whatever, don't want hardcoded calls in front-end
     async function loadValues() {
+        //setIsLoading(true)
         const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange'
         const response = await fetch(SG_URL, {
             method: 'POST',
@@ -135,11 +77,10 @@ export const PriceFetcher = () => {
 
     // ideas;
     // - search input for specific addresses "from" (to in api)
-    // - custom usd volume 
-    // - custom highlight for "BIGTRADEUSD" (trade amount)
     // - current addresses are sliced atm, option to copy full address on click?
-    // - Custom refresh interval; default 10/30sec?
     // - Loading visualized
+    // - If empty show NO RESULTS
+    // - count sells/buys
 
     // More backtesting required.
     // Need to find another way to define what a buy/sell is, not sure if accurate but by the looks of it = 
@@ -159,13 +100,31 @@ export const PriceFetcher = () => {
         <>
             <select 
                 value={displayTrades}
-                onChange={e => setDisplayTrades(Number(e.target.value))}
+                onChange={e => {
+                    setDisplayTrades(Number(e.target.value))
+                    setIsLoading(true)
+                }}
             >
                 {displayList.map(item => { 
                     return <option key={item.value} value={item.value}>{item.label}</option>;
                 })}
             </select>
         </>
+    )
+
+    const FillerLoadingData = () => (
+       <>
+            <tr key={Math.random()} className="Blocks-table-pending-api-data" aria-hidden={true}>
+                <td><div className="skeleton">up</div></td>
+                <td><div className="skeleton">$3,265,378.00</div></td>
+                <td><div className="skeleton">0.0000716100</div></td>
+                <td><div className="skeleton">-0.78%</div></td>
+                <td><div className="skeleton">836.75680</div></td>
+                <td><div className="skeleton">2.11%</div></td>
+                <td><div className="skeleton">2.18%</div></td>
+                <td><div className="skeleton">500,000,000.00</div></td>  
+            </tr>  
+       </>
     )
 
     const DataParser = () => (
@@ -176,33 +135,33 @@ export const PriceFetcher = () => {
                 <TotalSells />
             </div>
             <table>
-            <thead>
-                <tr>
-                    <th>SIDE</th>
-                    <th>TOTAL USD</th>
-                    <th>PRICE (AVAX)</th>
-                    <th>AMOUNT (JOE)</th>
-                    <th>TOTAL AVAX</th>
-                    <th>FROM</th>
-                    <th>TIME</th>
-                    <th>TX</th>
-                </tr>
-            </thead>
-
-            <tbody> 
-                {!isLoading && items.swaps.filter(f => f.amountUSD > minUSDSize).map((item, k) => ( 
-                    <tr key={k} className={Number(item.amount0In) > 0 ? 'row row-sell' + (item.amountUSD > highlightOrderSize ? ' big' : '') : 'row row-buy' + (item.amountUSD > highlightOrderSize ? ' big' : '')}> 
-                        <td>{Number(item.amount0In) > 0 ? <img src={downArrow} className="arrow down"/> : <img src={upArrow} className="arrow up"/>}</td>
-                        <td>${formatMoney(item.amountUSD)}</td>
-                        <td>{formatMoney(item.pair.token1Price, 8, ".", ",")}</td>
-                        <td>{ (Number(item.amount0In) > 0) ? formatMoney(item.amount0In) : formatMoney(item.amount0Out) }</td>
-                        <td>{ (Number(item.amount0Out) > 0) ? formatMoney(item.amount1In) : formatMoney(item.amount1Out) }</td>
-                        <td>{(item.to).slice(0, 9)+'...'}</td>
-                        <td>{ moment.unix(item.timestamp).fromNow()}</td>
-                        <td><a href={'https://avascan.info/blockchain/c/tx/' + item.transaction.id} target="_blank">View</a></td>
+                <thead>
+                    <tr>
+                        <th>SIDE</th>
+                        <th>TOTAL USD</th>
+                        <th>PRICE (AVAX)</th>
+                        <th>AMOUNT (JOE)</th>
+                        <th>TOTAL AVAX</th>
+                        <th>FROM</th>
+                        <th>TIME</th>
+                        <th>TX</th>
                     </tr>
-                ))}
-             </tbody>
+                </thead>
+                <tbody> 
+                    {isLoading ? ( <FillerLoadingData />  ) 
+                        : items.swaps.filter(f => f.amountUSD > minUSDSize).map((item, k) => ( 
+                        <tr key={k} className={Number(item.amount0In) > 0 ? 'row row-sell' + (item.amountUSD > highlightOrderSize && highlightOrderSize !== 0 ? ' big' : '') : 'row row-buy' + (item.amountUSD > highlightOrderSize && highlightOrderSize !== 0 ? ' big' : '')}> 
+                            <td>{(item.amountUSD > highlightOrderSize && highlightOrderSize !== 0) ? <span className="animate__animated animate__flash animate__slow">⭐</span> : Number(item.amount0In) > 0 ? <img src={downArrow} className="arrow down"/> : <img src={upArrow} className="arrow up"/>}</td>
+                            <td>${formatMoney(item.amountUSD)}</td>
+                            <td>{formatMoney(item.pair.token1Price, 8, ".", ",")}</td>
+                            <td>{ (Number(item.amount0In) > 0) ? formatMoney(item.amount0In) : formatMoney(item.amount0Out) }</td>
+                            <td>{ (Number(item.amount0Out) > 0) ? formatMoney(item.amount1In) : formatMoney(item.amount1Out) }</td>
+                            <td>{(item.to).slice(0, 9)+'...'}</td>
+                            <td>{ moment.unix(item.timestamp).fromNow()}</td>
+                            <td><a href={'https://avascan.info/blockchain/c/tx/' + item.transaction.id} target="_blank">View</a></td>
+                        </tr>
+                    ))}
+                </tbody>
             </table>
         </>
     )

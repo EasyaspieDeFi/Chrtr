@@ -104,3 +104,32 @@ a {
   color: #fff;
   height: 16px;
 }
+
+
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.skeleton {
+  color: transparent!important;
+  background-color: #1c2023!important;
+  border-radius: 6px;
+  line-height: 1;
+  animation: skeleton-pulse 1.5s ease-out infinite alternate-reverse;
+}
+
+.skeleton {
+  color: #fff;
+  font-weight: 500;
+  font-size: .875rem;
+  line-height: 1;
+  border-radius: 6px;
+  letter-spacing: .5px
+}
