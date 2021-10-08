@@ -237,9 +237,9 @@ export const PriceFetcher = () => {
         if(isLoading)
             return <p>Loading ...</p>
 
-        const address = "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd"
-        let data = !isLoading && tokenList
-        console.log(data)
+        // const address = "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd"
+        // let data = !isLoading && tokenList
+        // console.log(data)
 
         return (
            <>
