@@ -99,28 +99,18 @@ export const PriceFetcher = () => {
     // - search input for specific addresses "from" (to in api)
     // - current addresses are sliced atm, option to copy full address on click?
 
-    const TotalBuys = () => {
-
+    const CountTotals = ({ side, placeholder }) => {
+        
         if(isLoading)
             return <p>Fetching data ...</p>
 
-        const swapEntries = items.swaps
-        const countBuys = swapEntries.filter(swap => swap.amountUSD > minUSDSize && swap.amount0Out > 0 && swap.amountUSD) 
-        const totalBuys = countBuys.map(count => count.amount0Out > 0 && count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
-       
-        return <p>Total buys: ${formatMoney(totalBuys)} ({countBuys.length})</p>;
-    }
-
-    const TotalSells = () => {
-
-        if(isLoading)
-            return <p>Fetching data ...</p>
+        const isSell = side === "sell" ? true : false
 
         const swapEntries = items.swaps
-        const countSells = swapEntries.filter(swap => swap.amountUSD > minUSDSize && swap.amount0In > 0 && swap.amountUSD) 
-        const totalSells = countSells.map(count => count.amount0In > 0 && count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
+        const countTotalSwapsEntries = swapEntries.filter(swap => swap.amountUSD > minUSDSize && (isSell ? swap.amount0In : swap.amount0Out) > 0 && swap.amountUSD) 
+        const totalSwaps = countTotalSwapsEntries.map(count => (isSell ? count.amount0In : count.amount0Out) > 0 && count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
        
-        return <p>Total sells: ${formatMoney(totalSells)} ({countSells.length})</p>;
+        return <p>{placeholder}: ${formatMoney(totalSwaps)} ({countTotalSwapsEntries.length})</p>;
     }
 
     const TradeSelectSize = () => (
@@ -199,8 +189,8 @@ export const PriceFetcher = () => {
         <>
             <div className="totals">
                 <h4>Last {displayTrades} trades:</h4>
-                <TotalBuys />
-                <TotalSells />
+                <CountTotals placeholder="Total buys" side="buy" />
+                <CountTotals placeholder="Total sells" side="sell" />
             </div>
             <table>
                 <thead>
