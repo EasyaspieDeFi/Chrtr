@@ -4,13 +4,15 @@ import { formatMoney } from "../utils/formatmoney"
 import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
 
+
 export const PriceFetcher = () => {
 
     const [items, setData] = useState()
     const [isLoading, setIsLoading] = useState(true)
     const [minUSDSize, setMinUSDSize] = useState(0)
     const [highlightOrderSize, setHighlightOrderSize] = useState(10000)
-    const [displayTrades, setDisplayTrades] = useState(250)
+    const [displayTrades, setDisplayTrades] = useState(100)
+    const [tokenList, setTokenList] = useState()
 
     const [token0, setToken0] = useState({
         id: "",
@@ -39,7 +41,8 @@ export const PriceFetcher = () => {
                     amount1In
                     amount0Out
                     amount1Out
-                    to    
+                    to
+                    sender
                     pair {
                         id
                         name
@@ -80,7 +83,7 @@ export const PriceFetcher = () => {
             const resp = await response.json()
             if (response.ok) {
                 setData(resp.data)
-                //console.log(resp.data)
+                console.log(resp.data)
                 setIsLoading(false)
 
                 // id, name, symbol
@@ -111,6 +114,18 @@ export const PriceFetcher = () => {
         return () => clearInterval(interval)
 
     }, [displayTrades, minUSDSize])
+
+    
+    // Fetch tokenlist
+    useEffect(() => {
+        async function loadTokenList() {
+            const tokenList = await fetch('https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/joe.tokenlist.json')
+            const resp = await tokenList.json()
+            //console.log(resp)
+            setTokenList(resp.tokens)
+        }
+        loadTokenList()
+    }, [])
     
 
     // hardcoded test
@@ -217,16 +232,30 @@ export const PriceFetcher = () => {
         })
     }
 
+    const TokenInformation =  () => {
+        
+        if(isLoading)
+            return <p>Loading ...</p>
+
+        const address = "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd"
+        let data = !isLoading && tokenList
+        console.log(data)
+
+        return (
+           <>
+            <p>Hello</p>
+            <p>{token0.symbol}-{token1.symbol}</p>
+            <p>{token0.id} {token1.id}</p>
+           </>
+        )
+    }
+
     const DataParser = () => (
         <>
             <div className="totals">
                 <h4>Last {displayTrades} trades:</h4>
                 <CountTotals placeholder="Total buys" side="buy" />
                 <CountTotals placeholder="Total sells" side="sell" />
-                {/* <TokenInformation /> */}
-                <p>{token0.symbol}-{token1.symbol}</p>
-                <p>{token0.id} {token1.id}</p>
-
             </div>
             <table>
                 <thead>
@@ -250,6 +279,7 @@ export const PriceFetcher = () => {
 
     return(
         <>  
+        <TokenInformation />
         {/* {JSON.stringify(chartData)} */}
             <input 
                 className="input-field" 
