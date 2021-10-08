@@ -1,16 +1,13 @@
 import React, { useState, useEffect } from "react"
 import moment from 'moment'
 import { formatMoney } from "../utils/formatmoney"
-import { createChart } from 'lightweight-charts'
 import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
 
 export const PriceFetcher = () => {
 
     const [items, setData] = useState()
-    const [chartData, setChartData] = useState([])
     const [isLoading, setIsLoading] = useState(true)
-
     const [minUSDSize, setMinUSDSize] = useState(0)
     const [highlightOrderSize, setHighlightOrderSize] = useState(10000)
     const [displayTrades, setDisplayTrades] = useState(250)
@@ -18,74 +15,89 @@ export const PriceFetcher = () => {
     const displayList = [{ value: 10, label: 10 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
 
     useEffect(() => {
-          // init run?
-          loadValues() 
-        
-        // interval
+        // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
+        const joeQuery = (address) => `{
+            swaps(first: ${displayTrades}, orderBy: timestamp, orderDirection: desc,
+                where: {
+                    pair: "${address}"
+                }) {
+                    amountUSD
+                    timestamp
+                    amount0In
+                    amount1In
+                    amount0Out
+                    amount1Out
+                    to    
+                    pair {
+                        id
+                        name
+                        token0Price
+                        token1Price
+                        token0 {
+                            symbol
+                            id
+                            decimals
+                            name
+                        }
+            
+                        token1 {
+                            symbol
+                            id
+                            decimals
+                            name
+                        }
+                    }
+                transaction {
+                    id
+                    timestamp
+                }
+            }
+        }`
+
+        // Move to express.JS backend or whatever, don't want hardcoded calls in front-end
+        async function loadValues() {
+            const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange'
+            const response = await fetch(SG_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    query: joeQuery("0x454e67025631c065d3cfad6d71e6892f74487a15")
+                })
+            })
+
+            const resp = await response.json()
+            if (response.ok) {
+                setData(resp.data)
+                //console.log(resp.data)
+                setIsLoading(false)
+            }
+        }
+
+        loadValues() 
+
+        // interval, fetch new data
         const interval = setInterval(() => {
             loadValues() 
             console.log('Run again!')
-          }, 10 * 1000)
-          return () => clearInterval(interval)
-    }, [displayTrades, displayTrades]) // on last trades show
+        }, 10 * 1000)
+          
+        return () => clearInterval(interval)
+
+    }, [displayTrades, minUSDSize])
     
-    // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
-    const joeQuery = (address) => `{
-        swaps(first: ${displayTrades}, orderBy: timestamp, orderDirection: desc,
-            where: {
-                pair: "${address}"
-            }) {
-                amountUSD
-                timestamp
-                amount0In
-                amount1In
-                amount0Out
-                amount1Out
-                to
-           
-                pair {
-                    id
-                    name
-                    token1Price
-                  }
-            transaction {
-                id
-                timestamp
-            }
-        }
-    }`
 
     // hardcoded test
+    // eslint-disable-next-line
     const swapList = [
         "0x7ec396ecbe2186bc7d624527c776a66c55aa86d6", // GB
-        "0x454e67025631c065d3cfad6d71e6892f74487a15", // JOE
+        "0x454e67025631c065d3cfad6d71e6892f74487a15", // JOEWAVAX
+        "0x67926d973cd8ee876ad210faaf7dffa99e414acf", // JOE-USDC.e
+        "0x1643de2efb8e35374d796297a9f95f64c082a8ce" // JOE-USDT.e
     ]
-
-    // Move to express.JS backend or whatever, don't want hardcoded calls in front-end
-    async function loadValues() {
-        //setIsLoading(true)
-        const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange'
-        const response = await fetch(SG_URL, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                query: joeQuery("0x454e67025631c065d3cfad6d71e6892f74487a15")
-            })
-        })
-
-        const resp = await response.json()
-        if (response.ok) {
-            setData(resp.data)
-            console.log(resp.data)
-            setIsLoading(false)
-        }
-    }
 
     // ideas;
     // - search input for specific addresses "from" (to in api)
     // - current addresses are sliced atm, option to copy full address on click?
-    // - Loading visualized
-    // - If empty show NO RESULTS
     // - count sells/buys
 
     // More backtesting required.
@@ -133,6 +145,47 @@ export const PriceFetcher = () => {
        </>
     )
 
+    const SwapData = () => {
+
+        let swaps = items.swaps
+        return swaps.filter(f => f.amountUSD > minUSDSize).map((swap, key) => {
+            
+            const aIn = swap.amount0In !== '0'
+            const aOut = swap.amount0Out !== '0'
+            const bIn = swap.amount1In !== '0'
+            const bOut = swap.amount1Out !== '0'
+
+            const usdTradeValue = swap.amountUSD
+
+            // a is the base pair, if on swap a is sent and b === 0 than it's a buy swap.
+            // eslint-disable-next-line
+            const isBuy = aOut && bIn && !aIn && !bOut
+            const isSell = !aOut && !bIn && aIn && bOut
+
+            // !== 0 check to prevent from every swap being highlighted on input reset (defaults to 0)
+            const isHighlight = usdTradeValue > highlightOrderSize && highlightOrderSize !== 0 
+
+            const baseAmount = aOut ? swap.amount0Out : swap.amount0In
+            const quoteAmount = bOut ? swap.amount1Out : swap.amount1In
+            const executionTimestamp = moment.unix(swap.timestamp).fromNow()
+            const swapAddress = swap.to
+
+            // gets execution swap price
+            const executionPrice = baseAmount !== '0' ? (Number(quoteAmount) / Number(baseAmount)).toString() : undefined
+            
+            return <tr key={key} className={isSell ? 'row row-sell' + (isHighlight ? ' big' : '') : 'row row-buy' + (isHighlight ? ' big' : '')}>                         
+                <td>{isHighlight ? <span className="animate__animated animate__flash animate__slow">⭐</span> : isSell ? <img src={downArrow} alt="sell" className="arrow down"/> : <img src={upArrow} alt="buy" className="arrow up"/>}</td>
+                <td>${formatMoney(usdTradeValue)}</td>
+                <td>{formatMoney(executionPrice, 8, ".", ",")}</td>
+                <td>{formatMoney(baseAmount)} </td>
+                <td>{formatMoney(quoteAmount)}</td>
+                <td title={swapAddress}>{(swapAddress).slice(0, 9)+'...'}</td>
+                <td>{executionTimestamp}</td>
+                <td><a href={'https://avascan.info/blockchain/c/tx/' + swap.transaction.id} target="_blank" rel="noreferrer">View</a></td>
+            </tr>
+        })
+    }
+
     const DataParser = () => (
         <>
             <div className="totals">
@@ -146,7 +199,7 @@ export const PriceFetcher = () => {
                         <th>SIDE</th>
                         <th>TOTAL USD</th>
                         <th>PRICE (AVAX)</th>
-                        <th>AMOUNT (JOE)</th>
+                        <th>AMOUNT</th>
                         <th>TOTAL AVAX</th>
                         <th>FROM</th>
                         <th>TIME</th>
@@ -154,19 +207,7 @@ export const PriceFetcher = () => {
                     </tr>
                 </thead>
                 <tbody> 
-                    {isLoading ? ( <FillerLoadingData />  ) 
-                        : items.swaps.filter(f => f.amountUSD > minUSDSize).map((item, k) => ( 
-                        <tr key={k} className={Number(item.amount0In) > 0 ? 'row row-sell' + (item.amountUSD > highlightOrderSize && highlightOrderSize !== 0 ? ' big' : '') : 'row row-buy' + (item.amountUSD > highlightOrderSize && highlightOrderSize !== 0 ? ' big' : '')}> 
-                            <td>{(item.amountUSD > highlightOrderSize && highlightOrderSize !== 0) ? <span className="animate__animated animate__flash animate__slow">⭐</span> : Number(item.amount0In) > 0 ? <img src={downArrow} className="arrow down"/> : <img src={upArrow} className="arrow up"/>}</td>
-                            <td>${formatMoney(item.amountUSD)}</td>
-                            <td>{formatMoney(item.pair.token1Price, 8, ".", ",")}</td>
-                            <td>{ (Number(item.amount0In) > 0) ? formatMoney(item.amount0In) : formatMoney(item.amount0Out) }</td>
-                            <td>{ (Number(item.amount0Out) > 0) ? formatMoney(item.amount1In) : formatMoney(item.amount1Out) }</td>
-                            <td>{(item.to).slice(0, 9)+'...'}</td>
-                            <td>{ moment.unix(item.timestamp).fromNow()}</td>
-                            <td><a href={'https://avascan.info/blockchain/c/tx/' + item.transaction.id} target="_blank">View</a></td>
-                        </tr>
-                    ))}
+                    {isLoading ?  <FillerLoadingData />  : <SwapData />}
                 </tbody>
             </table>
         </>
