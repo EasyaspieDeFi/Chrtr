@@ -97,9 +97,6 @@ export const PriceFetcher = () => {
                     name: getToken1Info.name,
                     symbol: getToken1Info.symbol
                 })
-
-                console.log(token0)
-                console.log(token1)
             }
         }
 
@@ -195,7 +192,6 @@ export const PriceFetcher = () => {
 
             const type = isBuy ? 'buy' : isSell ? 'sell' : isAddBoth ? 'borrow-both' : '[liq pool]'
 
-
             // !== 0 check to prevent from every swap being highlighted on input reset (defaults to 0)
             const isHighlight = usdTradeValue > highlightOrderSize && highlightOrderSize !== 0 
 
@@ -227,7 +223,9 @@ export const PriceFetcher = () => {
                 <h4>Last {displayTrades} trades:</h4>
                 <CountTotals placeholder="Total buys" side="buy" />
                 <CountTotals placeholder="Total sells" side="sell" />
+                {/* <TokenInformation /> */}
                 <p>{token0.symbol}-{token1.symbol}</p>
+                <p>{token0.id} {token1.id}</p>
 
             </div>
             <table>
