@@ -54,7 +54,7 @@ export const PriceFetcher = () => {
             }
         }`
 
-        // Move to express.JS backend or whatever, don't want hardcoded calls in front-end
+        // Move to express.JS backend or whatever, don't want hardcoded calls in front-end (LAST)
         async function loadValues() {
             const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange'
             const response = await fetch(SG_URL, {
@@ -98,20 +98,29 @@ export const PriceFetcher = () => {
     // ideas;
     // - search input for specific addresses "from" (to in api)
     // - current addresses are sliced atm, option to copy full address on click?
-    // - count sells/buys
 
-    // More backtesting required.
-    // Need to find another way to define what a buy/sell is, not sure if accurate but by the looks of it = 
-    // If value is greater than 0 in "amount0In" its a sell swap || "amount0Out" is the counter pair
-    // if value is greater than 0 in "amount0Out" its a buy swap || "amount1Out" is the counter pair
     const TotalBuys = () => {
-        const total = !isLoading && items.swaps.filter(f => f.amountUSD > minUSDSize).map(x => Number(x.amount0Out) > 0 && x.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
-        return <p>Total buys: ${formatMoney(total)}</p>;
+
+        if(isLoading)
+            return <p>Fetching data ...</p>
+
+        const swapEntries = items.swaps
+        const countBuys = swapEntries.filter(swap => swap.amountUSD > minUSDSize && swap.amount0Out > 0 && swap.amountUSD) 
+        const totalBuys = countBuys.map(count => count.amount0Out > 0 && count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
+       
+        return <p>Total buys: ${formatMoney(totalBuys)} ({countBuys.length})</p>;
     }
 
     const TotalSells = () => {
-        const total = !isLoading && items.swaps.filter(f => f.amountUSD > minUSDSize).map(x => Number(x.amount0In) > 0 && x.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
-        return <p>Total sells: ${formatMoney(total)}</p>;
+
+        if(isLoading)
+            return <p>Fetching data ...</p>
+
+        const swapEntries = items.swaps
+        const countSells = swapEntries.filter(swap => swap.amountUSD > minUSDSize && swap.amount0In > 0 && swap.amountUSD) 
+        const totalSells = countSells.map(count => count.amount0In > 0 && count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
+       
+        return <p>Total sells: ${formatMoney(totalSells)} ({countSells.length})</p>;
     }
 
     const TradeSelectSize = () => (
