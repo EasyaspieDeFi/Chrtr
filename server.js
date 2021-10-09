@@ -3,15 +3,6 @@ import fetch from 'cross-fetch'
 
 const app = express()
 
-// debug
-const swapList = [
-    "0x7ec396ecbe2186bc7d624527c776a66c55aa86d6", // GB
-    "0x454e67025631c065d3cfad6d71e6892f74487a15", // JOEWAVAX
-    "0x67926d973cd8ee876ad210faaf7dffa99e414acf", // JOE-USDC.e
-    "0x1643de2efb8e35374d796297a9f95f64c082a8ce", // JOE-USDT.e
-    "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917" // WAVAXTIME
-]
-
 app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
 
     // check to see if marketPair is in Ethereum correct format

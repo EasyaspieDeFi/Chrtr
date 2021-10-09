@@ -5,7 +5,6 @@ import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
 import queryString from 'query-string'
 
-
 export const PriceFetcher = () => {
 
     const [items, setData] = useState()
@@ -42,7 +41,7 @@ export const PriceFetcher = () => {
             const API_URL = `api/${marketPair}/${displayTradesMAX}`
             console.log(API_URL)
             const response = await fetch(API_URL)
-            const resp = await response.json().then(res => {
+            await response.json().then(res => {
                 setData(res.data)
                 setIsLoading(false)
 
@@ -221,7 +220,7 @@ export const PriceFetcher = () => {
     const SearchBlock = () => (
        <>
             <ul>
-                {filteredTokens && tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens == '').map((token) => (
+                {filteredTokens && tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '').map((token) => (
                     <li key={token.id}>{token.name} - {token.address}</li>
                 ))}
             </ul>
