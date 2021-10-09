@@ -3,6 +3,7 @@ import moment from 'moment'
 import { formatMoney } from "../utils/formatmoney"
 import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
+import queryString from 'query-string'
 
 
 export const PriceFetcher = () => {
@@ -12,102 +13,60 @@ export const PriceFetcher = () => {
     const [minUSDSize, setMinUSDSize] = useState(0)
     const [highlightOrderSize, setHighlightOrderSize] = useState(10000)
     const [displayTrades, setDisplayTrades] = useState(100)
+    let [contractAddress, setMarketPair] = useState() // default contract
+    // eslint-disable-next-line
     const [tokenList, setTokenList] = useState()
+    const [appError, setAppError] = useState({ status: false, message: ""})
 
-    const [token0, setToken0] = useState({
-        id: "",
-        name: "",
-        symbol: "",
-    })
-    
-    const [token1, setToken1] = useState({
-        id: "",
-        name: "",
-        symbol: "",
-    })
+    const [token0, setToken0] = useState({ id: "", name: "", symbol: "" })
+    const [token1, setToken1] = useState({ id: "", name: "", symbol: "" })
 
     const displayList = [{ value: 10, label: 10 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
-
+    
     useEffect(() => {
-        // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
-        const joeQuery = (address) => `{
-            swaps(first: ${displayTrades}, orderBy: timestamp, orderDirection: desc,
-                where: {
-                    pair: "${address}"
-                }) {
-                    amountUSD
-                    timestamp
-                    amount0In
-                    amount1In
-                    amount0Out
-                    amount1Out
-                    to
-                    sender
-                    pair {
-                        id
-                        name
-                        token0Price
-                        token1Price
-                        token0 {
-                            symbol
-                            id
-                            decimals
-                            name
-                        }
-            
-                        token1 {
-                            symbol
-                            id
-                            decimals
-                            name
-                        }
-                    }
-                transaction {
-                    id
-                    timestamp
-                }
+
+        // Parse 
+        const parsed = queryString.parse(window.location.search)
+
+        if(!parsed.symbol || !/0x[a-fA-F0-9]{40}/.test(parsed.symbol)) {
+            try {
+                throw new Error('Invalid pair identifier: must be of format Ethereum Token Address')
+            } catch (err) {
+                // could redirect to default pair
+                return setAppError({ status: true, message: err.toString() })
             }
-        }`
+        } 
 
-        // Move to express.JS backend or whatever, don't want hardcoded calls in front-end (LAST)
-        async function loadValues() {
-            const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange'
-            const response = await fetch(SG_URL, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    query: joeQuery("0x454e67025631c065d3cfad6d71e6892f74487a15")
-                })
-            })
+        async function fetchMarketPairData(marketPair, displayTradesMAX) {
 
-            const resp = await response.json()
-            if (response.ok) {
-                setData(resp.data)
-                console.log(resp.data)
+            const API_URL = `api/${marketPair}/${displayTradesMAX}`
+            console.log(API_URL)
+            const response = await fetch(API_URL)
+            const resp = await response.json().then(res => {
+                setData(res.data)
                 setIsLoading(false)
 
-                // id, name, symbol
-                let getToken0Info = resp.data.swaps[0].pair.token0
-                let getToken1Info = resp.data.swaps[1].pair.token1
-                await setToken0({
-                    id: getToken0Info.id,
-                    name: getToken0Info.name,
-                    symbol: getToken0Info.symbol
-                })
+                let getToken0Info = res.data.swaps[0].pair.token0
+                let getToken1Info = res.data.swaps[1].pair.token1
 
-                await setToken1({
-                    id: getToken1Info.id,
-                    name: getToken1Info.name,
-                    symbol: getToken1Info.symbol
-                })
-            }
+                setToken0({ id: getToken0Info.id, name: getToken0Info.name, symbol: getToken0Info.symbol })
+                setToken1({ id: getToken1Info.id, name: getToken1Info.name, symbol: getToken1Info.symbol })
+            })
+            .catch(() => console.error(`Failed fetching market swaps`))
         }
 
-        loadValues() 
+        // BUG
+        // can't set parsed.symbol to a state, returns undefined on refresh..
+
+        // todo;
+        // react routing ?symbol=/:address 
+        // max show stays on selection, last selection saved in localstorage
+
+        fetchMarketPairData(parsed.symbol, displayTrades) 
 
         // interval, fetch new data
         const interval = setInterval(() => {
-            loadValues() 
+            fetchMarketPairData(parsed.symbol, displayTrades) 
             console.log('Run again!')
         }, 10 * 1000)
           
@@ -115,35 +74,11 @@ export const PriceFetcher = () => {
 
     }, [displayTrades, minUSDSize])
 
-    
-    // Fetch tokenlist
-    useEffect(() => {
-        async function loadTokenList() {
-            const tokenList = await fetch('https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/joe.tokenlist.json')
-            const resp = await tokenList.json()
-            //console.log(resp)
-            setTokenList(resp.tokens)
-        }
-        loadTokenList()
-    }, [])
-    
-
-    // hardcoded test
-    // eslint-disable-next-line
-    const swapList = [
-        "0x7ec396ecbe2186bc7d624527c776a66c55aa86d6", // GB
-        "0x454e67025631c065d3cfad6d71e6892f74487a15", // JOEWAVAX
-        "0x67926d973cd8ee876ad210faaf7dffa99e414acf", // JOE-USDC.e
-        "0x1643de2efb8e35374d796297a9f95f64c082a8ce", // JOE-USDT.e
-        "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917" // WAVAXTIME
-    ]
-
     // ideas;
     // - search input for specific addresses "from" (to in api)
     // - current addresses are sliced atm, option to copy full address on click?
-
     const CountTotals = ({ side, placeholder }) => {
-        
+
         if(isLoading)
             return <p>Fetching data ...</p>
 
@@ -205,6 +140,7 @@ export const PriceFetcher = () => {
             const isSell = !aOut && !bIn && aIn && bOut
             const isAddBoth = aOut && bOut && aIn && bIn // sometimes there's a "add" swap which add both a / b pairs (for example in a liquidity pool)
 
+            // eslint-disable-next-line
             const type = isBuy ? 'buy' : isSell ? 'sell' : isAddBoth ? 'borrow-both' : '[liq pool]'
 
             // !== 0 check to prevent from every swap being highlighted on input reset (defaults to 0)
@@ -225,7 +161,7 @@ export const PriceFetcher = () => {
                 <td>{formatMoney(executionPrice, 8, ".", ",")}</td>
                 <td>{formatMoney(baseAmount)} </td>
                 <td>{formatMoney(quoteAmount)}</td>
-                <td title={swapAddress}>{(swapAddress).slice(0, 9)+'...'}</td>
+                <td title={swapAddress}><a href={'https://debank.com/profile/' + swapAddress} target="_blank" rel="noreferrer" className="address--link">{(swapAddress).slice(0, 9)+'...'}</a></td>
                 <td>{executionTimestamp}</td>
                 <td><a href={'https://avascan.info/blockchain/c/tx/' + swap.transaction.id} target="_blank" rel="noreferrer">View</a></td>
             </tr>
@@ -236,10 +172,6 @@ export const PriceFetcher = () => {
         
         if(isLoading)
             return <p>Loading ...</p>
-
-        // const address = "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd"
-        // let data = !isLoading && tokenList
-        // console.log(data)
 
         return (
            <>
@@ -277,30 +209,38 @@ export const PriceFetcher = () => {
         </>
     )
 
+    const ErrorState = () => (
+        <p>Could not fetch data ... {appError.message} </p>
+    )
+
     return(
         <>  
-        <TokenInformation />
-        {/* {JSON.stringify(chartData)} */}
-            <input 
-                className="input-field" 
-                type="text" 
-                placeholder="USD threshold" 
-                onChange={e => setMinUSDSize(Number(e.target.value))} 
-            />
+        {appError.status === true ? <ErrorState /> : 
+            <>  
+                <TokenInformation />
+                    <input 
+                        className="input-field" 
+                        type="text" 
+                        placeholder="USD threshold" 
+                        onChange={e => setMinUSDSize(Number(e.target.value))} 
+                    />
 
-            <input 
-                className="input-field" 
-                type="text" 
-                placeholder="Highlight threshold" 
-                onChange={e => setHighlightOrderSize(Number(e.target.value))} 
-            />
+                    <input 
+                        className="input-field" 
+                        type="text" 
+                        value={highlightOrderSize}
+                        placeholder="Highlight threshold" 
+                        onChange={e => setHighlightOrderSize(Number(e.target.value))} 
+                    />
 
-            <TradeSelectSize />
-            <p>USD threshold: {minUSDSize}</p>
-            <p>USD highlight: {highlightOrderSize}</p>
-            <p>Display trades: {displayTrades}</p>
-            <div id="chart"></div>
-            <DataParser />
+                    <TradeSelectSize />
+                    <p>USD threshold: {minUSDSize}</p>
+                    <p>USD highlight: {highlightOrderSize}</p>
+                    <p>Display trades: {displayTrades}</p>
+                    <div id="chart"></div>
+                    <DataParser />
+            </>
+        }
         </>
     )
 }
