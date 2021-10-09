@@ -154,7 +154,7 @@ export const PriceFetcher = () => {
             // gets execution swap price
             const executionPrice = baseAmount !== '0' ? (Number(quoteAmount) / Number(baseAmount)).toString() : undefined
             
-            return <tr key={key} className={isSell ? 'row row-sell' + (isHighlight ? ' big' : '') : isBuy ? 'row row-buy' + (isHighlight ? ' big' : '') : null}>      
+            return <tr key={key} className={isSell ? '_row row-sell' + (isHighlight ? ' big' : '') : isBuy ? '_row row-buy' + (isHighlight ? ' big' : '') : null}>      
                 {/* <td>{type}</td>                    */}
                 <td>{isHighlight ? <span className="animate__animated animate__flash animate__slow">⭐</span> : isSell ? <img src={downArrow} alt="sell" className="arrow down"/> : <img src={upArrow} alt="buy" className="arrow up"/>}</td>
                 <td>${formatMoney(usdTradeValue)}</td>
@@ -218,12 +218,32 @@ export const PriceFetcher = () => {
 
     const [filteredTokens, setFilterTokens] = useState('')
     const SearchBlock = () => (
+        
        <>
-            <ul>
-                {filteredTokens && tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '').map((token) => (
-                    <li key={token.id}>{token.name} - {token.address}</li>
-                ))}
-            </ul>
+            {filteredTokens ? 
+                <div className="searchresults">
+                   <ul>
+                    {/* filteredTokens &&  */}
+                        {filteredTokens && tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '').map((token) => (
+                            <li key={token.id}>
+                                <a href={'?symbol=' + token.address}>
+                                    <div className="wrap container-fluid">
+                                        <div className="row middle-xs">
+                                            <div className="col-md-12">
+                                                <span className="token-name">
+                                                    {token.name.toUpperCase()}
+                                                </span>
+                                                <span className="token-address">
+                                                    {token.address}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div> : '' }
        </>
     )
 
@@ -235,17 +255,28 @@ export const PriceFetcher = () => {
         <>  
         {appError.status === true ? <ErrorState /> : 
             <>  
-                <TokenInformation />
+                <header>
+                    <div className="wrap container-fluid">
+                        <div className="row middle-xs">
+                            <div className="col-md-4">
+                                <h1>CHRTR</h1>
+                            </div>
+                            <div className="col-md-8">
+                                <input 
+                                    value={filteredTokens}
+                                    onChange={e => setFilterTokens(e.target.value.toLowerCase())}
+                                    className="search-field" 
+                                    type="text" 
+                                    placeholder="Search token" 
+                                />
+                            </div>
+                        </div>
+                    </div>
+                </header>
+                <SearchBlock />
 
-                    <input 
-                        value={filteredTokens}
-                        onChange={e => setFilterTokens(e.target.value.toLowerCase())}
-                        className="input-field" 
-                        type="text" 
-                        placeholder="Search token" 
-                    />
-                    
-                    <SearchBlock />
+                <TokenInformation />
+                
 
                     <input 
                         className="input-field" 
