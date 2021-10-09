@@ -13,7 +13,7 @@ export const PriceFetcher = () => {
     const [minUSDSize, setMinUSDSize] = useState(0)
     const [highlightOrderSize, setHighlightOrderSize] = useState(10000)
     const [displayTrades, setDisplayTrades] = useState(100)
-    let [contractAddress, setMarketPair] = useState() // default contract
+    const [contractAddress, setMarketPair] = useState() // default contract
     // eslint-disable-next-line
     const [tokenList, setTokenList] = useState()
     const [appError, setAppError] = useState({ status: false, message: ""})
@@ -51,6 +51,8 @@ export const PriceFetcher = () => {
 
                 setToken0({ id: getToken0Info.id, name: getToken0Info.name, symbol: getToken0Info.symbol })
                 setToken1({ id: getToken1Info.id, name: getToken1Info.name, symbol: getToken1Info.symbol })
+
+                setMarketPair(parsed.symbol)
             })
             .catch(() => console.error(`Failed fetching market swaps`))
         }
@@ -59,7 +61,6 @@ export const PriceFetcher = () => {
         // can't set parsed.symbol to a state, returns undefined on refresh..
 
         // todo;
-        // react routing ?symbol=/:address 
         // max show stays on selection, last selection saved in localstorage
 
         fetchMarketPairData(parsed.symbol, displayTrades) 
@@ -175,7 +176,7 @@ export const PriceFetcher = () => {
 
         return (
            <>
-            <p>Hello</p>
+            <p>Hello - {contractAddress}</p>
             <p>{token0.symbol}-{token1.symbol}</p>
             <p>{token0.id} {token1.id}</p>
            </>
@@ -209,6 +210,24 @@ export const PriceFetcher = () => {
         </>
     )
 
+    const tokens = [
+        { id: 1, name: "joe / wavax", address: "0x454e67025631c065d3cfad6d71e6892f74487a15" },
+        { id: 2, name: 'wavax / time', address: '0xf64e1c5b6e17031f5504481ac8145f4c3eab4917' },
+        { id: 3, name: 'joe / usdc.e', address: '0x67926d973cd8ee876ad210faaf7dffa99e414acf' },
+        { id: 4, name: 'joe / usdt.e', address: '0x1643de2efb8e35374d796297a9f95f64c082a8ce' },
+    ]
+
+    const [filteredTokens, setFilterTokens] = useState('')
+    const SearchBlock = () => (
+       <>
+            <ul>
+                {tokens.filter(t => t.address.includes(filteredTokens) || t.name.includes(filteredTokens) || filteredTokens == '').map((token) => (
+                    <li key={token.id}>{token.name} - {token.address}</li>
+                ))}
+            </ul>
+       </>
+    )
+
     const ErrorState = () => (
         <p>Could not fetch data ... {appError.message} </p>
     )
@@ -218,6 +237,17 @@ export const PriceFetcher = () => {
         {appError.status === true ? <ErrorState /> : 
             <>  
                 <TokenInformation />
+
+                    <input 
+                        value={filteredTokens}
+                        onChange={e => setFilterTokens(e.target.value.toLowerCase())}
+                        className="input-field" 
+                        type="text" 
+                        placeholder="Search token" 
+                    />
+                    
+                    <SearchBlock />
+
                     <input 
                         className="input-field" 
                         type="text" 
