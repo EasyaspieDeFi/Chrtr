@@ -69,7 +69,7 @@ export const PriceFetcher = () => {
         const interval = setInterval(() => {
             fetchMarketPairData(parsed.symbol, displayTrades) 
             console.log('Run again!')
-        }, 10 * 1000)
+        }, 60 * 1000)
           
         return () => clearInterval(interval)
 
@@ -221,7 +221,7 @@ export const PriceFetcher = () => {
     const SearchBlock = () => (
        <>
             <ul>
-                {tokens.filter(t => t.address.includes(filteredTokens) || t.name.includes(filteredTokens) || filteredTokens == '').map((token) => (
+                {tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens == '').map((token) => (
                     <li key={token.id}>{token.name} - {token.address}</li>
                 ))}
             </ul>
