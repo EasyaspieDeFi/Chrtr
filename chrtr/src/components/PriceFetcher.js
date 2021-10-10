@@ -5,6 +5,8 @@ import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
 import settingsIcon from '../assets/images/settings_white_24dp.svg'
 import queryString from 'query-string'
+import _ from 'lodash'
+
 
 export const PriceFetcher = () => {
 
@@ -129,7 +131,20 @@ export const PriceFetcher = () => {
     const SwapData = () => {
 
         let swaps = items.swaps
+
+        const countSwapsPerEntity = swaps.map(swapAddr => swapAddr.to)
+        const totalCountPerEntity = _.map(_.countBy(countSwapsPerEntity), (val, key) => ({ address: key, total: val }))
+       
         return swaps.filter(f => f.amountUSD > minUSDSize).map((swap, key) => {
+
+            let countByAddress = null
+            totalCountPerEntity.map(swapCount => {
+                if(swapCount.address === swap.to && swapCount.total > 1) { 
+                    return countByAddress = swapCount.total
+                }
+
+                return null
+            })
             
             const aIn = swap.amount0In !== '0'
             const aOut = swap.amount0Out !== '0'
@@ -139,7 +154,6 @@ export const PriceFetcher = () => {
             const usdTradeValue = swap.amountUSD
 
             // a is the base pair, if on swap a is sent and b === 0 than it's a buy swap.
-            // eslint-disable-next-line
             const isBuy = aOut && bIn && !aIn && !bOut
             const isSell = !aOut && !bIn && aIn && bOut
             const isAddBoth = aOut && bOut && aIn && bIn // sometimes there's a "add" swap which add both a / b pairs (for example in a liquidity pool)
@@ -156,17 +170,18 @@ export const PriceFetcher = () => {
             const swapAddress = swap.to
             const swapAddressShortened = swapAddress.substr(0, 5) + "..." + swapAddress.substr(-3)
 
+            const swapPerEntity = countByAddress > 1 ? `(${countByAddress})` : ''
+
             // gets execution swap price
             const executionPrice = baseAmount !== '0' ? (Number(quoteAmount) / Number(baseAmount)).toString() : undefined
             
             return <tr key={key} className={isSell ? '_row row-sell' + (isHighlight ? ' big' : '') : isBuy ? '_row row-buy' + (isHighlight ? ' big' : '') : null}>      
-                {/* <td>{type}</td>                    */}
                 <td>{isHighlight ? <span className="animate__animated animate__flash animate__slow">⭐</span> : isSell ? <img src={downArrow} alt="sell" className="arrow down"/> : <img src={upArrow} alt="buy" className="arrow up"/>}</td>
                 <td>${formatMoney(usdTradeValue)}</td>
                 <td>{formatMoney(executionPrice, 8, ".", ",")}</td>
                 <td>{formatMoney(baseAmount)} </td>
                 <td>{formatMoney(quoteAmount)}</td>
-                <td title={swapAddress}><a href={'https://debank.com/profile/' + swapAddress} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a></td>
+                <td title={swapAddress}><code><a href={'https://debank.com/profile/' + swapAddress} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a> {swapPerEntity}</code></td>
                 <td>{executionTimestamp}</td>
                 <td><a href={'https://avascan.info/blockchain/c/tx/' + swap.transaction.id} target="_blank" rel="noreferrer">View</a></td>
             </tr>
