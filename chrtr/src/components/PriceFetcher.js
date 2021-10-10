@@ -3,6 +3,7 @@ import moment from 'moment'
 import { formatMoney } from "../utils/formatmoney"
 import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
+import settingsIcon from '../assets/images/settings_white_24dp.svg'
 import queryString from 'query-string'
 
 export const PriceFetcher = () => {
@@ -150,6 +151,7 @@ export const PriceFetcher = () => {
             const quoteAmount = bOut ? swap.amount1Out : swap.amount1In
             const executionTimestamp = moment.unix(swap.timestamp).fromNow()
             const swapAddress = swap.to
+            const swapAddressShortened = swapAddress.substr(0, 5) + "..." + swapAddress.substr(-3)
 
             // gets execution swap price
             const executionPrice = baseAmount !== '0' ? (Number(quoteAmount) / Number(baseAmount)).toString() : undefined
@@ -161,7 +163,7 @@ export const PriceFetcher = () => {
                 <td>{formatMoney(executionPrice, 8, ".", ",")}</td>
                 <td>{formatMoney(baseAmount)} </td>
                 <td>{formatMoney(quoteAmount)}</td>
-                <td title={swapAddress}><a href={'https://debank.com/profile/' + swapAddress} target="_blank" rel="noreferrer" className="address--link">{(swapAddress).slice(0, 9)+'...'}</a></td>
+                <td title={swapAddress}><a href={'https://debank.com/profile/' + swapAddress} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a></td>
                 <td>{executionTimestamp}</td>
                 <td><a href={'https://avascan.info/blockchain/c/tx/' + swap.transaction.id} target="_blank" rel="noreferrer">View</a></td>
             </tr>
@@ -223,7 +225,6 @@ export const PriceFetcher = () => {
             {filteredTokens ? 
                 <div className="searchresults">
                    <ul>
-                    {/* filteredTokens &&  */}
                         {filteredTokens && tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '').map((token) => (
                             <li key={token.id}>
                                 <a href={'?symbol=' + token.address}>
@@ -258,10 +259,10 @@ export const PriceFetcher = () => {
                 <header>
                     <div className="wrap container-fluid">
                         <div className="row middle-xs">
-                            <div className="col-md-4">
+                            <div className="col-md-2 ">
                                 <h1>CHRTR</h1>
                             </div>
-                            <div className="col-md-8">
+                            <div className="col-md-7 col-xs-7 end-md">
                                 <input 
                                     value={filteredTokens}
                                     onChange={e => setFilterTokens(e.target.value.toLowerCase())}
@@ -269,6 +270,11 @@ export const PriceFetcher = () => {
                                     type="text" 
                                     placeholder="Search token" 
                                 />
+                            </div>
+                            <div className="col-md-1 col-xs-1">
+                                <div className="settings">
+                                    <img src={settingsIcon} alt="buy" className="settings-icon" onClick={() => console.log('clicked settings')}/>
+                                </div>
                             </div>
                         </div>
                     </div>

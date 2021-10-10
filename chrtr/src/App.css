@@ -84,6 +84,19 @@ header .search-field:focus {
   display: block;
 }
 
+.settings {
+  align-items: center;
+  color: inherit;
+  display: flex;
+  flex: 1 0 auto;
+
+  cursor: pointer;
+}
+
+.settings-icon:hover {
+  
+}
+
 /* new styling */
 
 table {
