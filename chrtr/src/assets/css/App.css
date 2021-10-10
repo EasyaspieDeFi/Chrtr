@@ -237,9 +237,12 @@ table {
   display: table;
   border-spacing: 0;
   border-collapse: collapse;
+  position: relative;
 }
 
 table thead {
+  position: sticky;
+  top: 0; 
   background-color: #18191a;
   padding: 10px;
 }
@@ -278,15 +281,6 @@ th {
   background-color: rgb(250 0 42 / 5%);
   color: rgb(250, 0, 42);
 }
-
-/* .big {
-  background-color: rgba(0, 167, 250, 0.12)!important;
-  color: rgb(0, 167, 250)!important;
-} 
-
-._row.row-buy.big > td:first-child {
-  color: rgb(0, 167, 250)!important;
-}*/
 
 .big {
   font-weight: bold;
