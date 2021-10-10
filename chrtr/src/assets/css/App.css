@@ -72,7 +72,8 @@ header .search-field:focus {
 }
 
 .searchresults ul li:hover {
-  background: #3146D2;
+  /* background: #3146D2; */
+  background: radial-gradient(48rem 28rem at center,rgb(49 70 210 / 40%),transparent);
 }
 
 .token-name {
