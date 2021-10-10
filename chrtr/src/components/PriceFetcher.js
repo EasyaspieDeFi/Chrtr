@@ -97,10 +97,10 @@ export const PriceFetcher = () => {
         const countTotalSwapsEntries = swapEntries.filter(swap => swap.amountUSD > minUSDSize && (isSell ? swap.amount0In : swap.amount0Out) > 0 && swap.amountUSD) 
         const totalSwaps = countTotalSwapsEntries.map(count => (isSell ? count.amount0In : count.amount0Out) > 0 && count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
         
-        //: 
+        
         return <p>
             <span className="token-side__info">{placeholder} {countTotalSwapsEntries.length} </span>
-            ${formatMoney(totalSwaps)} 
+            <span className="totalswaps">${formatMoney(totalSwaps)} </span>
         </p>
     }
 
@@ -308,7 +308,7 @@ export const PriceFetcher = () => {
                 <header>
                     <div className="wrap container-fluid">
                         <div className="row around-md middle-md">
-                            <div className="col-md-4">
+                            <div className="col-md-4 col-xs-4">
                                 <h1>CHRTR</h1>
                             </div>
                             <div className="col-md-6 col-xs-6">
@@ -320,7 +320,7 @@ export const PriceFetcher = () => {
                                     placeholder="Search token" 
                                 />
                             </div>
-                            <div className="col-md col-end">
+                            <div className="col-md col-xs col-end">
                                <div className="wrapper--settings">
                                 <div className="settings">
                                         <img src={!isMenuOpened ? settingsIcon : closeIcon} alt="buy" className="settings-icon" onClick={() => setMenuIsOpened(wasOpened => !wasOpened)}/>

@@ -179,7 +179,7 @@ code {
 
 .totals .buy-side {
   color: #00aa40;
-  background: linear-gradient(272deg,#00220d,#111111);
+  background: linear-gradient(-45deg,#00220d,#111111);
 }
 
 .totals .sell-side {
@@ -202,11 +202,16 @@ code {
   font-size: .6rem;
 }
 
+.totalswaps {
+  font-family: 'Roboto', sans-serif;
+  font-weight: 300;
+}
 
 .row--no-gutter {
   margin-left: 0!important;
   margin-right: 0!important;
 }
+
 
 .col--no-gutter {
   padding-left: 0!important;
