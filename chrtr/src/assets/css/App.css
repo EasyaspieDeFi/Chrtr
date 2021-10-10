@@ -48,7 +48,7 @@ header .search-field {
   border: 1px solid #252525;
   padding: 8px 0 8px 30px;
   box-sizing: border-box;
-  background: url(./assets/images/search_white_18dp.svg) 1% center no-repeat transparent;
+  background: url(../images/search_white_18dp.svg) 1% center no-repeat transparent;
 }
 
 header .search-field:focus {
@@ -57,7 +57,6 @@ header .search-field:focus {
 }
 
 .searchresults {
-  /* padding: 10px; */
   background:#111111;
   border-bottom: 1px solid #181818;
 }
@@ -136,7 +135,6 @@ code {
   padding: 8px;
   box-sizing: border-box;
 }
-
 .settingsmenu  .setting--text {
   color: #8d8a8a;
   display: block;
@@ -170,6 +168,14 @@ code {
 
 .buy-side {
   text-align: right;
+}
+
+.buy-side .skeleton {
+  background: #185830!important;
+}
+
+.sell-side .skeleton {
+  background: #7a2236!important;
 }
 
 .buy-side, 
@@ -207,11 +213,17 @@ code {
   font-weight: 300;
 }
 
+hr.line {
+  border: none;
+  height: 1px;
+  background: #252525;
+  margin-top: 10px;
+}
+
 .row--no-gutter {
   margin-left: 0!important;
   margin-right: 0!important;
 }
-
 
 .col--no-gutter {
   padding-left: 0!important;
@@ -337,6 +349,7 @@ a {
 }
 
 .skeleton {
+  display: inline-block;
   color: #fff;
   font-weight: 500;
   font-size: .875rem;

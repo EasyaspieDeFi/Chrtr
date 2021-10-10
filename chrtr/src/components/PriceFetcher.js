@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from "react"
 import moment from 'moment'
 import { formatMoney } from "../utils/formatmoney"
+import tokens from "../utils/datafeed/tokenlist"
+import { FillerLoadingData, FillerHeader } from "../utils/preloadElements"
 import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
 import settingsIcon from '../assets/images/settings_white_24dp.svg'
 import closeIcon from '../assets/images/close_white_24dp.svg'
 import queryString from 'query-string'
 import _ from 'lodash'
-
 
 export const PriceFetcher = () => {
 
@@ -16,8 +17,8 @@ export const PriceFetcher = () => {
     const [minUSDSize, setMinUSDSize] = useState(0)
     const [highlightOrderSize, setHighlightOrderSize] = useState(10000)
     const [displayTrades, setDisplayTrades] = useState(100)
-    const [contractAddress, setMarketPair] = useState()
     const [isMenuOpened, setMenuIsOpened] = useState(false)
+    const [refreshInterval, setRefreshInterval] = useState(60)
 
     // eslint-disable-next-line
     const [tokenList, setTokenList] = useState()
@@ -27,7 +28,9 @@ export const PriceFetcher = () => {
     const [token1, setToken1] = useState({ id: "", name: "", symbol: "" })
 
     const displayList = [{ value: 10, label: 10 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
-    
+    const refreshList = [{ value: 10, label: 10 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
+
+
     useEffect(() => {
 
         // Parse 
@@ -59,8 +62,6 @@ export const PriceFetcher = () => {
 
                 // Set title
                 document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.to`
-
-                setMarketPair(parsed.symbol)
             })
             .catch(() => console.error(`Failed fetching market swaps`))
         }
@@ -77,19 +78,23 @@ export const PriceFetcher = () => {
         const interval = setInterval(() => {
             fetchMarketPairData(parsed.symbol, displayTrades) 
             console.log('Run again!')
-        }, 60 * 1000)
+        }, refreshInterval * 1000)
           
         return () => clearInterval(interval)
 
-    }, [displayTrades, minUSDSize])
+    }, [displayTrades, minUSDSize, refreshInterval])
 
     // ideas;
     // - search input for specific addresses "from" (to in api)
     // - current addresses are sliced atm, option to copy full address on click?
+
     const CountTotals = ({ side, placeholder }) => {
 
         if(isLoading)
-            return <p>Fetching data ...</p>
+            return <>
+                    <span className="token-side__info"><div className="skeleton">buys 30</div></span>
+                    <span className="totalswaps"><div className="skeleton">$137,025.02</div></span>
+                </>
 
         const isSell = side === "sell" ? true : false
 
@@ -98,10 +103,10 @@ export const PriceFetcher = () => {
         const totalSwaps = countTotalSwapsEntries.map(count => (isSell ? count.amount0In : count.amount0Out) > 0 && count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
         
         
-        return <p>
+        return <>
             <span className="token-side__info">{placeholder} {countTotalSwapsEntries.length} </span>
             <span className="totalswaps">${formatMoney(totalSwaps)} </span>
-        </p>
+        </>
     }
 
     const TradeSelectSize = () => (
@@ -121,19 +126,20 @@ export const PriceFetcher = () => {
         </>
     )
 
-    const FillerLoadingData = () => (
-       <>
-            <tr key={Math.random()} className="Blocks-table-pending-api-data" aria-hidden={true}>
-                <td><div className="skeleton">up</div></td>
-                <td><div className="skeleton">$3,265,378.00</div></td>
-                <td><div className="skeleton">0.0000716100</div></td>
-                <td><div className="skeleton">-0.78%</div></td>
-                <td><div className="skeleton">836.75680</div></td>
-                <td><div className="skeleton">2.11%</div></td>
-                <td><div className="skeleton">2.18%</div></td>
-                <td><div className="skeleton">500,000,000.00</div></td>  
-            </tr>  
-       </>
+    const SelectInterval = () => (
+        <>
+            <select 
+                className="input-field" 
+                value={refreshInterval}
+                onChange={e => {
+                    setRefreshInterval(Number(e.target.value))
+                }}
+            >
+                {refreshList.map(item => { 
+                    return <option key={item.value} value={item.value}>{item.label}s</option>;
+                })}
+            </select>
+        </>
     )
 
     const SwapData = () => {
@@ -199,7 +205,7 @@ export const PriceFetcher = () => {
     const TokenInformation =  () => {
         
         if(isLoading)
-            return <p>Loading ...</p>
+            return <FillerHeader />
 
         return (        
            <>
@@ -208,7 +214,7 @@ export const PriceFetcher = () => {
                         <div className="col-md-12 col-xs-12">
                            <div className="token--information">
                                 <h2>{token0.symbol}-{token1.symbol}</h2>
-                                <p class="contract-information">{token0.id} {token1.id}</p>
+                                <p className="contract-information">{token0.id} {token1.id}</p>
                            </div>
                         </div>
                     </div>
@@ -240,13 +246,7 @@ export const PriceFetcher = () => {
     )
 
     // Export from other file, move!
-    const tokens = [
-        { name: "joe/wavax", address: "0x454e67025631c065d3cfad6d71e6892f74487a15" },
-        { name: 'wavax/time', address: '0xf64e1c5b6e17031f5504481ac8145f4c3eab4917' },
-        { name: 'joe/usdc.e', address: '0x67926d973cd8ee876ad210faaf7dffa99e414acf' },
-        { name: 'joe/usdt.e', address: '0x1643de2efb8e35374d796297a9f95f64c082a8ce' },
-    ]
-
+ 
     const [filteredTokens, setFilterTokens] = useState('')
     const SearchBlock = () => (
         
@@ -346,6 +346,9 @@ export const PriceFetcher = () => {
                                             
                                             <span className="setting--text">Show trades</span>
                                             <TradeSelectSize />
+                                            <hr className="line" />
+                                            <span className="setting--text">Refresh rate</span>
+                                            <SelectInterval />
                                         </div> 
                                     : null }
 
