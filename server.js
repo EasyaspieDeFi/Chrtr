@@ -30,6 +30,7 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
                 amount1Out
                 to
                 sender
+                logIndex
                 pair {
                     id
                     name

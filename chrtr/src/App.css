@@ -44,10 +44,11 @@ header .search-field {
   color: #ffffff;
   width: 100%;
   border-radius: 3px;
-
   background: #111111;
   border: 1px solid #252525;
-  padding: 8px 10px;
+  padding: 8px 0 8px 30px;
+  box-sizing: border-box;
+  background: url(./assets/images/search_white_18dp.svg) 1% center no-repeat transparent;
 }
 
 header .search-field:focus {
@@ -92,12 +93,9 @@ header .search-field:focus {
   color: inherit;
   display: flex;
   flex: 1 0 auto;
-
+  align-items: flex-end;
   cursor: pointer;
-}
-
-.settings-icon:hover {
-  
+  justify-content: flex-end;
 }
 
 code {
@@ -109,8 +107,61 @@ code {
   color: currentColor;
 }
 
+.wrapper--settings {
+  position: relative;
+}
 
+.settingsmenu {
+  z-index: 9999;
+  position: absolute;
+  display: inline-block;
+  overflow-y: auto;
+  overflow-x: hidden;
+  contain: content;
+  background: #111111;
+  border: 1px solid #181818;
+  padding: 0 15px 10px 15px;
+  border-radius: 3px;
+  margin-top: 5px;
+}
 
+.settingsmenu .input-field {
+  margin-top: 5px;
+  font-size: .7rem;
+  color: #ffffff;
+  width: 100%;
+  border-radius: 3px;
+  background: #111111;
+  border: 1px solid #252525;
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.settingsmenu  .setting--text {
+  color: #8d8a8a;
+  display: block;
+  font-size: .6rem;
+  padding-top: 10px;
+}
+
+.settingsmenu .input-field:focus {
+  border: 1px solid #3146D2;
+  box-shadow: 0px 0px 1px 1px rgb(37 50 109), 0 0px 0px 0 rgb(37 50 109), 0 0px 0px 0 rgb(37 50 109);
+}
+
+.settings-icon:hover {
+  animation: spinner 1.5s infinite;
+}
+
+@keyframes spinner {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(359deg);
+  }
+}
+  
 /* new styling */
 
 table {

@@ -4,6 +4,7 @@ import { formatMoney } from "../utils/formatmoney"
 import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
 import settingsIcon from '../assets/images/settings_white_24dp.svg'
+import closeIcon from '../assets/images/close_white_24dp.svg'
 import queryString from 'query-string'
 import _ from 'lodash'
 
@@ -15,7 +16,9 @@ export const PriceFetcher = () => {
     const [minUSDSize, setMinUSDSize] = useState(0)
     const [highlightOrderSize, setHighlightOrderSize] = useState(10000)
     const [displayTrades, setDisplayTrades] = useState(100)
-    const [contractAddress, setMarketPair] = useState() // default contract
+    const [contractAddress, setMarketPair] = useState()
+    const [isMenuOpened, setMenuIsOpened] = useState(false)
+
     // eslint-disable-next-line
     const [tokenList, setTokenList] = useState()
     const [appError, setAppError] = useState({ status: false, message: ""})
@@ -100,6 +103,7 @@ export const PriceFetcher = () => {
     const TradeSelectSize = () => (
         <>
             <select 
+                className="input-field" 
                 value={displayTrades}
                 onChange={e => {
                     setDisplayTrades(Number(e.target.value))
@@ -195,7 +199,6 @@ export const PriceFetcher = () => {
 
         return (
            <>
-            <p>Hello - {contractAddress}</p>
             <p>{token0.symbol}-{token1.symbol}</p>
             <p>{token0.id} {token1.id}</p>
            </>
@@ -276,11 +279,11 @@ export const PriceFetcher = () => {
             <>  
                 <header>
                     <div className="wrap container-fluid">
-                        <div className="row middle-xs">
-                            <div className="col-md-2 ">
+                        <div className="row around-md middle-md">
+                            <div className="col-md-4">
                                 <h1>CHRTR</h1>
                             </div>
-                            <div className="col-md-7 col-xs-7 end-md">
+                            <div className="col-md-6 col-xs-6">
                                 <input 
                                     value={filteredTokens}
                                     onChange={e => setFilterTokens(e.target.value.toLowerCase())}
@@ -289,9 +292,35 @@ export const PriceFetcher = () => {
                                     placeholder="Search token" 
                                 />
                             </div>
-                            <div className="col-md-1 col-xs-1">
+                            <div className="col-md col-end">
+                               <div className="wrapper--settings">
                                 <div className="settings">
-                                    <img src={settingsIcon} alt="buy" className="settings-icon" onClick={() => console.log('clicked settings')}/>
+                                        <img src={!isMenuOpened ? settingsIcon : closeIcon} alt="buy" className="settings-icon" onClick={() => setMenuIsOpened(wasOpened => !wasOpened)}/>
+                                    </div>
+                                    { isMenuOpened ? 
+                                        <div className="settingsmenu">
+                                            <span className="setting--text">Min. order size</span>
+                                            <input 
+                                                className="input-field" 
+                                                type="text" 
+                                                placeholder="10000" 
+                                                onChange={e => setMinUSDSize(Number(e.target.value))} 
+                                            />
+                                            
+                                            <span className="setting--text">Highlight orders above</span>
+                                            <input 
+                                                className="input-field" 
+                                                type="text" 
+                                                value={highlightOrderSize}
+                                                placeholder="0" 
+                                                onChange={e => setHighlightOrderSize(Number(e.target.value))} 
+                                            />
+                                            
+                                            <span className="setting--text">Show trades</span>
+                                            <TradeSelectSize />
+                                        </div> 
+                                    : null }
+
                                 </div>
                             </div>
                         </div>
@@ -302,26 +331,7 @@ export const PriceFetcher = () => {
                 <TokenInformation />
                 
 
-                    <input 
-                        className="input-field" 
-                        type="text" 
-                        placeholder="USD threshold" 
-                        onChange={e => setMinUSDSize(Number(e.target.value))} 
-                    />
-
-                    <input 
-                        className="input-field" 
-                        type="text" 
-                        value={highlightOrderSize}
-                        placeholder="Highlight threshold" 
-                        onChange={e => setHighlightOrderSize(Number(e.target.value))} 
-                    />
-
-                    <TradeSelectSize />
-                    <p>USD threshold: {minUSDSize}</p>
-                    <p>USD highlight: {highlightOrderSize}</p>
-                    <p>Display trades: {displayTrades}</p>
-                    <div id="chart"></div>
+                   
                     <DataParser />
             </>
         }
