@@ -52,6 +52,9 @@ export const PriceFetcher = () => {
                 setToken0({ id: getToken0Info.id, name: getToken0Info.name, symbol: getToken0Info.symbol })
                 setToken1({ id: getToken1Info.id, name: getToken1Info.name, symbol: getToken1Info.symbol })
 
+                // Set title
+                document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.to`
+
                 setMarketPair(parsed.symbol)
             })
             .catch(() => console.error(`Failed fetching market swaps`))
@@ -212,10 +215,10 @@ export const PriceFetcher = () => {
     )
 
     const tokens = [
-        { id: 1, name: "joe/wavax", address: "0x454e67025631c065d3cfad6d71e6892f74487a15" },
-        { id: 2, name: 'wavax/time', address: '0xf64e1c5b6e17031f5504481ac8145f4c3eab4917' },
-        { id: 3, name: 'joe/usdc.e', address: '0x67926d973cd8ee876ad210faaf7dffa99e414acf' },
-        { id: 4, name: 'joe/usdt.e', address: '0x1643de2efb8e35374d796297a9f95f64c082a8ce' },
+        { name: "joe/wavax", address: "0x454e67025631c065d3cfad6d71e6892f74487a15" },
+        { name: 'wavax/time', address: '0xf64e1c5b6e17031f5504481ac8145f4c3eab4917' },
+        { name: 'joe/usdc.e', address: '0x67926d973cd8ee876ad210faaf7dffa99e414acf' },
+        { name: 'joe/usdt.e', address: '0x1643de2efb8e35374d796297a9f95f64c082a8ce' },
     ]
 
     const [filteredTokens, setFilterTokens] = useState('')
@@ -225,8 +228,8 @@ export const PriceFetcher = () => {
             {filteredTokens ? 
                 <div className="searchresults">
                    <ul>
-                        {filteredTokens && tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '').map((token) => (
-                            <li key={token.id}>
+                        {filteredTokens && tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '').map((token, key) => (
+                            <li key={key}>
                                 <a href={'?symbol=' + token.address}>
                                     <div className="wrap container-fluid">
                                         <div className="row middle-xs">
