@@ -161,7 +161,58 @@ code {
     transform: rotate(359deg);
   }
 }
+
+.totals {
+  /* padding: 10px; */
+  background: #111111;
+  border-bottom: 1px solid #252525;
+}
+
+.buy-side {
+  text-align: right;
+}
+
+.buy-side, 
+.sell-side {
+  padding: 10px;
+}
+
+.totals .buy-side {
+  color: #00aa40;
+  background: linear-gradient(272deg,#00220d,#111111);
+}
+
+.totals .sell-side {
+  color: #e8093a;
+  background: linear-gradient(90deg,#2e020c,#111111);
+}
+
+.token-side__info {
+  display: block;
+  font-size: .6rem;
+  font-weight: bold;
+  text-transform: uppercase;
+}
   
+.token--information {
+  margin: 20px 0;
+}
+
+.contract-information {
+  font-size: .6rem;
+}
+
+
+.row--no-gutter {
+  margin-left: 0!important;
+  margin-right: 0!important;
+}
+
+.col--no-gutter {
+  padding-left: 0!important;
+  padding-right: 0!important;
+}
+
 /* new styling */
 
 table {

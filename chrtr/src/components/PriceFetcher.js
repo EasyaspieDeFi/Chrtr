@@ -96,8 +96,12 @@ export const PriceFetcher = () => {
         const swapEntries = items.swaps
         const countTotalSwapsEntries = swapEntries.filter(swap => swap.amountUSD > minUSDSize && (isSell ? swap.amount0In : swap.amount0Out) > 0 && swap.amountUSD) 
         const totalSwaps = countTotalSwapsEntries.map(count => (isSell ? count.amount0In : count.amount0Out) > 0 && count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
-       
-        return <p>{placeholder}: ${formatMoney(totalSwaps)} ({countTotalSwapsEntries.length})</p>;
+        
+        //: 
+        return <p>
+            <span className="token-side__info">{placeholder} {countTotalSwapsEntries.length} </span>
+            ${formatMoney(totalSwaps)} 
+        </p>
     }
 
     const TradeSelectSize = () => (
@@ -197,21 +201,24 @@ export const PriceFetcher = () => {
         if(isLoading)
             return <p>Loading ...</p>
 
-        return (
+        return (        
            <>
-            <p>{token0.symbol}-{token1.symbol}</p>
-            <p>{token0.id} {token1.id}</p>
+                <div className="wrap container-fluid">
+                    <div className="row"> 
+                        <div className="col-md-12 col-xs-12">
+                           <div className="token--information">
+                                <h2>{token0.symbol}-{token1.symbol}</h2>
+                                <p class="contract-information">{token0.id} {token1.id}</p>
+                           </div>
+                        </div>
+                    </div>
+                </div>
            </>
         )
     }
 
     const DataParser = () => (
         <>
-            <div className="totals">
-                <h4>Last {displayTrades} trades:</h4>
-                <CountTotals placeholder="Total buys" side="buy" />
-                <CountTotals placeholder="Total sells" side="sell" />
-            </div>
             <table>
                 <thead>
                     <tr>
@@ -232,6 +239,7 @@ export const PriceFetcher = () => {
         </>
     )
 
+    // Export from other file, move!
     const tokens = [
         { name: "joe/wavax", address: "0x454e67025631c065d3cfad6d71e6892f74487a15" },
         { name: 'wavax/time', address: '0xf64e1c5b6e17031f5504481ac8145f4c3eab4917' },
@@ -271,6 +279,26 @@ export const PriceFetcher = () => {
 
     const ErrorState = () => (
         <p>Could not fetch data ... {appError.message} </p>
+    )
+
+    /* <h4>Last {displayTrades} trades:</h4> around-md middle-md */
+    const TradeInformation = () => (
+        <div className="totals">
+            <div className="wrap container-fluid">
+                <div className="row row--no-gutter "> 
+                    <div className="col-md-6 col-xs-6 col--no-gutter">
+                        <div className="buy-side">
+                            <CountTotals placeholder="buys" side="buy" />
+                        </div>
+                    </div>
+                    <div className="col-md-6 col-xs-6 col--no-gutter">
+                        <div className="sell-side">
+                            <CountTotals placeholder="Sells" side="sell" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     )
 
     return(
@@ -327,12 +355,9 @@ export const PriceFetcher = () => {
                     </div>
                 </header>
                 <SearchBlock />
-
+                <TradeInformation />
                 <TokenInformation />
-                
-
-                   
-                    <DataParser />
+                <DataParser />
             </>
         }
         </>
