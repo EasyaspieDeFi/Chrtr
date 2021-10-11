@@ -88,9 +88,7 @@ header .search-field:focus {
   transition: background 0.33s ease-in-out; 
 }
 
-
 .searchresults ul li:hover {
-  /* background: #3146D2; */
   background: radial-gradient(48rem 28rem at center,rgb(49 70 210 / 40%),transparent);
 }
 
@@ -112,7 +110,6 @@ header .search-field:focus {
   display: flex;
   flex: 1 0 auto;
   align-items: flex-end;
-  cursor: pointer;
   justify-content: flex-end;
 }
 
@@ -164,6 +161,10 @@ code {
 .settingsmenu .input-field:focus {
   border: 1px solid #3146D2;
   box-shadow: 0px 0px 1px 1px rgb(37 50 109), 0 0px 0px 0 rgb(37 50 109), 0 0px 0px 0 rgb(37 50 109);
+}
+
+.settings-icon {
+  cursor: pointer;
 }
 
 .settings-icon:hover {
@@ -223,6 +224,12 @@ code {
   margin: 20px 0;
 }
 
+.token--information h2 {
+  font-size: 1.8rem;
+  font-weight: 400;
+  font-family: 'Roboto', sans-serif;
+}
+
 .contract-information {
   font-size: .6rem;
 }
@@ -230,6 +237,15 @@ code {
 .totalswaps {
   font-family: 'Roboto', sans-serif;
   font-weight: 300;
+}
+
+.contract-information {
+  padding: .2em .4em;
+  border-radius: 3px;
+  font-size: .5rem;
+  font-weight: 400;
+  background-color: hsla(0,0%,100%,.1);
+  color: currentColor;
 }
 
 hr.line {

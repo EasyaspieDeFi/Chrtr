@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react"
 import moment from 'moment'
 import { formatMoney } from "../utils/formatmoney"
 import tokens from "../utils/datafeed/tokenlist"
+import joeTokenList from "../utils/datafeed/joe.tokenlist"
 import { FillerLoadingData, FillerHeader } from "../utils/preloadElements"
 import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
@@ -18,7 +19,7 @@ export const PriceFetcher = () => {
     const [highlightOrderSize, setHighlightOrderSize] = useState(10000)
     const [displayTrades, setDisplayTrades] = useState(100)
     const [isMenuOpened, setMenuIsOpened] = useState(false)
-    const [refreshInterval, setRefreshInterval] = useState(10) // default to 60s
+    const [refreshInterval, setRefreshInterval] = useState(60) // default to 60s
 
     // eslint-disable-next-line
     const [tokenList, setTokenList] = useState()
@@ -63,7 +64,7 @@ export const PriceFetcher = () => {
                 // Set title
                 document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.to`
             })
-            .catch(() => console.error(`Failed fetching market swaps`))
+            .catch((err) => setAppError({ status: true, message: "Err: 3005 [server]" }))
         }
 
         // BUG
@@ -206,15 +207,22 @@ export const PriceFetcher = () => {
         
         if(isLoading)
             return <FillerHeader />
-
+        
         return (        
            <>
                 <div className="wrap container-fluid">
                     <div className="row"> 
                         <div className="col-md-12 col-xs-12">
                            <div className="token--information">
+                                {
+                                    joeTokenList.tokens.map((token, key) => {
+                                        if(token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) { 
+                                            return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI}></img> 
+                                        }
+                                    })
+                                }
                                 <h2>{token0.symbol}-{token1.symbol}</h2>
-                                <p className="contract-information">{token0.id} {token1.id}</p>
+                                <span className="contract-information">{token0.id}</span> <span className="contract-information">{token1.id}</span>
                            </div>
                         </div>
                     </div>
@@ -303,7 +311,7 @@ export const PriceFetcher = () => {
 
     return(
         <>  
-        {appError.status === true ? <ErrorState /> : 
+        { appError.status === true ? <ErrorState /> : 
             <>  
                 <header>
                     <div className="wrap container-fluid">
