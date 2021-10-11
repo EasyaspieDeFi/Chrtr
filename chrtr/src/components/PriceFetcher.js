@@ -21,6 +21,7 @@ export const PriceFetcher = () => {
     const [displayTrades, setDisplayTrades] = useState(100)
     const [isMenuOpened, setMenuIsOpened] = useState(false)
     const [refreshInterval, setRefreshInterval] = useState(30)
+    const [coinGeckoPrice, setCoinGeckoPrice] = useState()
     const [, forceUpdate] = React.useReducer(x => x + 1, 0)
 
     // eslint-disable-next-line
@@ -64,6 +65,21 @@ export const PriceFetcher = () => {
 
                 // Set title
                 document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.to`
+
+                //
+
+                async function coinGeckoPrice() {         
+                    let tokenContractAddress = res.data.swaps[0].pair.token0.id
+                    const url = `https://api.coingecko.com/api/v3/simple/token_price/avalanche?contract_addresses=${tokenContractAddress}&vs_currencies=usd`
+                    const response = await fetch(url)
+        
+                    await response.json().then((res) => {
+                        setCoinGeckoPrice(res[tokenContractAddress].usd)
+                    })
+                }
+        
+                coinGeckoPrice()
+        
             })
             .catch((err) => setAppError({ status: true, message: "Err: 3005 [server]" }))
         }
@@ -80,6 +96,7 @@ export const PriceFetcher = () => {
         return () => clearInterval(interval)
 
     }, [displayTrades, minUSDSize, refreshInterval])
+
 
     // ideas;
     // - search input for specific addresses "from" (to in api)
@@ -207,7 +224,7 @@ export const PriceFetcher = () => {
             return <FillerHeader />
         
         return (        
-           <>
+           <div className="dotted">
                 <div className="wrap container-fluid">
                     <div className="row"> 
                         <div className="col-md-12 col-xs-12">
@@ -220,12 +237,14 @@ export const PriceFetcher = () => {
                                     })
                                 }
                                 <h2>{token0.symbol}-{token1.symbol}</h2>
+                                <div className="price--coingecko"><span>US${formatMoney(coinGeckoPrice)}</span>
+                                </div>
                                 <span className="contract-information">{token0.id}</span> <span className="contract-information">{token1.id}</span>
                            </div>
                         </div>
                     </div>
                 </div>
-           </>
+           </div>
         )
     }
 

@@ -116,6 +116,21 @@ header .search-field:focus {
   justify-content: flex-end;
 }
 
+.dotted {
+  background-image: url(../images/dots.svg)!important;
+  background-repeat: repeat-x!important;
+  background-size: inherit!important;
+  background-position: top 102% center,top 40% center;
+}
+
+.price--coingecko {
+  display: block;
+}
+
+.price--coingecko > span {
+  font-weight: 400;
+}
+
 code {
   padding: .2em .4em;
   border-radius: 3px;
