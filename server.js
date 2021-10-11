@@ -6,7 +6,7 @@ const app = express()
 app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
 
     // check to see if marketPair is in Ethereum correct format
-    if(!req.params.marketPair || !/0x[a-fA-F0-9]{40}/.test(req.params.marketPair)) {
+    if(!req.params.marketPair.toLowerCase() || !/0x[a-fA-F0-9]{40}/.test(req.params.marketPair.toLowerCase())) {
         try {
             throw new Error('Invalid market_pair identifier: must be of format Ethereum Token Address')
         } catch (err) {
@@ -14,7 +14,7 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
         }
     }
 
-    const address = req.params.marketPair
+    const address = req.params.marketPair.toLowerCase()
     const displayTrades = req.params.maxTrades
     // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
     const joeQuery = (address) => `{
@@ -68,7 +68,8 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
 
     const resp = await response.json()
     res.json(resp)
+    console.log(resp)
 })
 
-const PORT = process.env.PORT || 5000
+const PORT = process.env.PORT || 3001
 app.listen(PORT, () => console.log(`listening on ${PORT}`))

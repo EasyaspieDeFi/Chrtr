@@ -18,7 +18,7 @@ export const PriceFetcher = () => {
     const [highlightOrderSize, setHighlightOrderSize] = useState(10000)
     const [displayTrades, setDisplayTrades] = useState(100)
     const [isMenuOpened, setMenuIsOpened] = useState(false)
-    const [refreshInterval, setRefreshInterval] = useState(60)
+    const [refreshInterval, setRefreshInterval] = useState(10) // default to 60s
 
     // eslint-disable-next-line
     const [tokenList, setTokenList] = useState()
