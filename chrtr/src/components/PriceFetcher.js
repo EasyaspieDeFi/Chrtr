@@ -17,7 +17,7 @@ export const PriceFetcher = () => {
     const [items, setData] = useState()
     const [isLoading, setIsLoading] = useState(true)
     const [minUSDSize, setMinUSDSize] = useState(0)
-    const [highlightOrderSize, setHighlightOrderSize] = useState(10000)
+    const [highlightOrderSize, setHighlightOrderSize] = useState(100000)
     const [displayTrades, setDisplayTrades] = useState(100)
     const [isMenuOpened, setMenuIsOpened] = useState(false)
     const [refreshInterval, setRefreshInterval] = useState(30)
@@ -303,7 +303,7 @@ export const PriceFetcher = () => {
     )
 
     const ErrorState = () => {
-        return appError.code === 1 ? (window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15') :  <p>Could not fetch data ... {appError.message} </p>
+        return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>Could not fetch data ... {appError.message} </p>
     }
 
     const TradeInformation = () => (
