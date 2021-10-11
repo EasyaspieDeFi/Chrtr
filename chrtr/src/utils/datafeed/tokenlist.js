@@ -61,7 +61,13 @@ const tokens = [{
 {
     name: 'USDT.e/DAI.e',
     address: '0xa6908C7E3Be8F4Cd2eB704B5cB73583eBF56Ee62'
+},
+{
+    name: 'Teddy/wavax',
+    address: '0x91f0963873bbcA2e58d21bB0941c0D859Db3ca31'
 }
 ]
+
+
 
 export default tokens

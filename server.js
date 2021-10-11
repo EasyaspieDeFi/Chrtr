@@ -68,7 +68,6 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
 
     const resp = await response.json()
     res.json(resp)
-    console.log(resp)
 })
 
 const PORT = process.env.PORT || 3001

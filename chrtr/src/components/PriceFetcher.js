@@ -4,6 +4,7 @@ import { formatMoney } from "../utils/formatmoney"
 import tokens from "../utils/datafeed/tokenlist"
 import joeTokenList from "../utils/datafeed/joe.tokenlist"
 import { FillerLoadingData, FillerHeader } from "../utils/preloadElements"
+import * as storage from '../utils/localstorage'
 import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
 import settingsIcon from '../assets/images/settings_white_24dp.svg'
@@ -19,7 +20,8 @@ export const PriceFetcher = () => {
     const [highlightOrderSize, setHighlightOrderSize] = useState(10000)
     const [displayTrades, setDisplayTrades] = useState(100)
     const [isMenuOpened, setMenuIsOpened] = useState(false)
-    const [refreshInterval, setRefreshInterval] = useState(60) // default to 60s
+    const [refreshInterval, setRefreshInterval] = useState(30)
+    const [, forceUpdate] = React.useReducer(x => x + 1, 0)
 
     // eslint-disable-next-line
     const [tokenList, setTokenList] = useState()
@@ -29,7 +31,7 @@ export const PriceFetcher = () => {
     const [token1, setToken1] = useState({ id: "", name: "", symbol: "" })
 
     const displayList = [{ value: 10, label: 10 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
-    const refreshList = [{ value: 10, label: 10 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
+    const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
 
 
     useEffect(() => {
@@ -49,7 +51,6 @@ export const PriceFetcher = () => {
         async function fetchMarketPairData(marketPair, displayTradesMAX) {
 
             const API_URL = `api/${marketPair}/${displayTradesMAX}`
-            console.log(API_URL)
             const response = await fetch(API_URL)
             await response.json().then(res => {
                 setData(res.data)
@@ -67,19 +68,14 @@ export const PriceFetcher = () => {
             .catch((err) => setAppError({ status: true, message: "Err: 3005 [server]" }))
         }
 
-        // BUG
-        // can't set parsed.symbol to a state, returns undefined on refresh..
-
-        // todo;
-        // max show stays on selection, last selection saved in localstorage
-
-        fetchMarketPairData(parsed.symbol, displayTrades) 
+        let tradeStorage = storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')
+        let refreshStorage = storage.loadStorageState('refreshInterval') === undefined ? refreshInterval : storage.loadStorageState('refreshInterval')
+        fetchMarketPairData(parsed.symbol, tradeStorage) 
 
         // interval, fetch new data
         const interval = setInterval(() => {
-            fetchMarketPairData(parsed.symbol, displayTrades) 
-            console.log('Run again!')
-        }, refreshInterval * 1000)
+            fetchMarketPairData(parsed.symbol, tradeStorage) 
+        }, refreshStorage * 1000)
           
         return () => clearInterval(interval)
 
@@ -100,7 +96,7 @@ export const PriceFetcher = () => {
         const isSell = side === "sell" ? true : false
 
         const swapEntries = items.swaps
-        const countTotalSwapsEntries = swapEntries.filter(swap => swap.amountUSD > minUSDSize && (isSell ? swap.amount0In : swap.amount0Out) > 0 && swap.amountUSD) 
+        const countTotalSwapsEntries = swapEntries.filter(swap => swap.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize')) && (isSell ? swap.amount0In : swap.amount0Out) > 0 && swap.amountUSD) 
         const totalSwaps = countTotalSwapsEntries.map(count => (isSell ? count.amount0In : count.amount0Out) > 0 && count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
         
         
@@ -114,9 +110,10 @@ export const PriceFetcher = () => {
         <>
             <select 
                 className="input-field" 
-                value={displayTrades}
+                value={storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')}
                 onChange={e => {
                     setDisplayTrades(Number(e.target.value))
+                    storage.setStorageState('showTrades', Number(e.target.value))
                     setIsLoading(true)
                 }}
             >
@@ -131,9 +128,10 @@ export const PriceFetcher = () => {
         <>
             <select 
                 className="input-field" 
-                value={refreshInterval}
+                value={storage.loadStorageState('refreshInterval') === undefined ? refreshInterval : storage.loadStorageState('refreshInterval')}
                 onChange={e => {
                     setRefreshInterval(Number(e.target.value))
+                    storage.setStorageState('refreshInterval', Number(e.target.value))
                 }}
             >
                 {refreshList.map(item => { 
@@ -150,7 +148,7 @@ export const PriceFetcher = () => {
         const countSwapsPerEntity = swaps.map(swapAddr => swapAddr.to)
         const totalCountPerEntity = _.map(_.countBy(countSwapsPerEntity), (val, key) => ({ address: key, total: val }))
        
-        return swaps.filter(f => f.amountUSD > minUSDSize).map((swap, key) => {
+        return swaps.filter(f => f.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize'))).map((swap, key) => {
 
             let countByAddress = null
             totalCountPerEntity.map(swapCount => {
@@ -177,7 +175,7 @@ export const PriceFetcher = () => {
             const type = isBuy ? 'buy' : isSell ? 'sell' : isAddBoth ? 'borrow-both' : '[liq pool]'
 
             // !== 0 check to prevent from every swap being highlighted on input reset (defaults to 0)
-            const isHighlight = usdTradeValue > highlightOrderSize && highlightOrderSize !== 0 
+            const isHighlight = usdTradeValue > (storage.loadStorageState('highlightOrder') === undefined ? highlightOrderSize : storage.loadStorageState('highlightOrder')) &&  (storage.loadStorageState('highlightOrder') === undefined ? highlightOrderSize : storage.loadStorageState('highlightOrder')) !== 0 
 
             const baseAmount = aOut ? swap.amount0Out : swap.amount0In
             const quoteAmount = bOut ? swap.amount1Out : swap.amount1In
@@ -285,11 +283,14 @@ export const PriceFetcher = () => {
        </>
     )
 
-    const ErrorState = () => (
-        <p>Could not fetch data ... {appError.message} </p>
-    )
+    // const ErrorState = () => (
+    //     // <p>Could not fetch data ... {appError.message} </p>
+    // )
 
-    /* <h4>Last {displayTrades} trades:</h4> around-md middle-md */
+    const ErrorState = () => {
+        window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15';
+    }
+
     const TradeInformation = () => (
         <div className="totals">
             <div className="wrap container-fluid">
@@ -340,16 +341,23 @@ export const PriceFetcher = () => {
                                                 className="input-field" 
                                                 type="text" 
                                                 placeholder="10000" 
-                                                onChange={e => setMinUSDSize(Number(e.target.value))} 
+                                                value={storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize')}
+                                                onChange={e => {
+                                                    setMinUSDSize(Number(e.target.value)) 
+                                                    storage.setStorageState('orderSize', Number(e.target.value))
+                                                }} 
                                             />
                                             
                                             <span className="setting--text">Highlight orders above</span>
                                             <input 
                                                 className="input-field" 
                                                 type="text" 
-                                                value={highlightOrderSize}
+                                                value={storage.loadStorageState('highlightOrder') === undefined ? highlightOrderSize : storage.loadStorageState('highlightOrder')}
                                                 placeholder="0" 
-                                                onChange={e => setHighlightOrderSize(Number(e.target.value))} 
+                                                onChange={e => {
+                                                    setHighlightOrderSize(Number(e.target.value))
+                                                    storage.setStorageState('highlightOrder', Number(e.target.value))
+                                                }} 
                                             />
                                             
                                             <span className="setting--text">Show trades</span>
@@ -357,6 +365,13 @@ export const PriceFetcher = () => {
                                             <hr className="line" />
                                             <span className="setting--text">Refresh rate</span>
                                             <SelectInterval />
+                                            
+                                            {Object.keys(localStorage).length === 0 ? '' : <><hr className="line" /><small className="reset" onClick={() => { 
+                                                localStorage.clear()
+                                                forceUpdate()
+                                                setDisplayTrades(100)
+                                            }}>Reset to default</small></>}
+                                            
                                         </div> 
                                     : null }
 
