@@ -26,7 +26,7 @@ export const PriceFetcher = () => {
 
     // eslint-disable-next-line
     const [tokenList, setTokenList] = useState()
-    const [appError, setAppError] = useState({ status: false, message: ""})
+    const [appError, setAppError] = useState({ status: false, message: "", code: ""})
 
     const [token0, setToken0] = useState({ id: "", name: "", symbol: "" })
     const [token1, setToken1] = useState({ id: "", name: "", symbol: "" })
@@ -39,13 +39,11 @@ export const PriceFetcher = () => {
 
         // Parse 
         const parsed = queryString.parse(window.location.search)
-
-        if(!parsed.symbol || !/0x[a-fA-F0-9]{40}/.test(parsed.symbol)) {
+        if(!parsed.symbol || !/0x[a-fA-F0-9]{40}/.test(parsed.symbol) || Object.keys(parsed).length === 0) {
             try {
                 throw new Error('Invalid pair identifier: must be of format Ethereum Token Address')
             } catch (err) {
-                // could redirect to default pair
-                return setAppError({ status: true, message: err.toString() })
+                return setAppError({ status: true, message: err.toString(), code: Object.keys(parsed).length === 0 ? 1 : 0 })
             }
         } 
 
@@ -66,8 +64,7 @@ export const PriceFetcher = () => {
                 // Set title
                 document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.to`
 
-                //
-
+      
                 async function coinGeckoPrice() {         
                     let tokenContractAddress = res.data.swaps[0].pair.token0.id
                     const url = `https://api.coingecko.com/api/v3/simple/token_price/avalanche?contract_addresses=${tokenContractAddress}&vs_currencies=usd`
@@ -81,7 +78,10 @@ export const PriceFetcher = () => {
                 coinGeckoPrice()
         
             })
-            .catch((err) => setAppError({ status: true, message: "Err: 3005 [server]" }))
+            .catch((err) => {
+                console.log(err)
+                setAppError({ status: true, message: "Err: 3005 [server]" })
+            })
         }
 
         let tradeStorage = storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')
@@ -302,12 +302,8 @@ export const PriceFetcher = () => {
        </>
     )
 
-    // const ErrorState = () => (
-    //     // <p>Could not fetch data ... {appError.message} </p>
-    // )
-
     const ErrorState = () => {
-        window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15';
+        return appError.code === 1 ? (window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15') :  <p>Could not fetch data ... {appError.message} </p>
     }
 
     const TradeInformation = () => (
