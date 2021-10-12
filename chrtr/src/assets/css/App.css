@@ -132,6 +132,14 @@ header .search-field:focus {
   vertical-align: middle;
 }
 
+.editicon {
+  width: 12px;
+  height: 12px;
+  margin-right: 4px;
+  margin-bottom: -2px;
+  vertical-align: middle;
+}
+
 code {
   padding: .2em .4em;
   border-radius: 3px;
@@ -139,6 +147,11 @@ code {
   font-weight: 400;
   background-color: hsla(0,0%,100%,.1);
   color: currentColor;
+}
+
+code.custom {
+  color: #fff!important;
+  background-color: #168fff;
 }
 
 .wrapper--settings {

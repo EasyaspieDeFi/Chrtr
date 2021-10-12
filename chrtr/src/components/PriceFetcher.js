@@ -9,6 +9,8 @@ import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
 import settingsIcon from '../assets/images/settings_white_24dp.svg'
 import closeIcon from '../assets/images/close_white_24dp.svg'
+import editIcon from '../assets/images/edit_white_18dp.svg'
+
 import queryString from 'query-string'
 import _ from 'lodash'
 
@@ -179,19 +181,68 @@ export const PriceFetcher = () => {
         </>
     )
 
+    const customLabelPrompt = (address,) => {
+        const newLabel = prompt (`Enter a custom label for ${address}`)
+        
+        if(newLabel === null) 
+            return
+
+        addCustomLabel(address, newLabel)
+        forceUpdate()
+    }
+
+    const addCustomLabel = function (address, label) {
+
+        const oldItems = JSON.parse(localStorage.getItem('customLabels')) || []
+        
+        const newItem = {
+            'address': address,
+            'customlabel': label,
+        }
+
+        const resetLabel = label
+        const getIndexOfDuplicateLabel = oldItems.findIndex(addr => addr.address === address)
+        
+        if(getIndexOfDuplicateLabel !== -1) {
+        
+            if(resetLabel === "") {
+                oldItems.splice(getIndexOfDuplicateLabel, 1)
+                return localStorage.setItem('customLabels', JSON.stringify(oldItems))
+            }
+
+            let replacedArr = oldItems.splice(getIndexOfDuplicateLabel, 1)
+        }
+
+        oldItems.push(newItem)
+        localStorage.setItem('customLabels', JSON.stringify(oldItems))
+    }
+
     const SwapData = () => {
 
         let swaps = items.swaps
 
         const countSwapsPerEntity = swaps.map(swapAddr => swapAddr.to)
         const totalCountPerEntity = _.map(_.countBy(countSwapsPerEntity), (val, key) => ({ address: key, total: val }))
-       
+
+        const retrievedObject = localStorage.getItem('customLabels')
+        const labelStorage = JSON.parse(retrievedObject)
+        const customLabels = _.map(labelStorage)
+
         return swaps.filter(f => f.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize'))).map((swap, key) => {
 
             let countByAddress = null
             totalCountPerEntity.map(swapCount => {
                 if(swapCount.address === swap.to && swapCount.total > 1) { 
                     return countByAddress = swapCount.total
+                }
+
+                return null
+            })
+
+            let customLabelAddr = null
+            customLabels.map(cLabel => {
+                if(cLabel.address === swap.to) {
+                    return customLabelAddr = cLabel.customlabel
                 }
 
                 return null
@@ -219,7 +270,7 @@ export const PriceFetcher = () => {
             const quoteAmount = bOut ? swap.amount1Out : swap.amount1In
             const executionTimestamp = moment.unix(swap.timestamp).fromNow()
             const swapAddress = swap.to
-            const swapAddressShortened = swapAddress.substr(0, 5) + "..." + swapAddress.substr(-3)
+            const swapAddressShortened = customLabelAddr === null ? swapAddress.substr(0, 5) + "..." + swapAddress.substr(-3) : customLabelAddr
 
             const swapPerEntity = countByAddress > 1 ? `(${countByAddress})` : ''
 
@@ -236,7 +287,12 @@ export const PriceFetcher = () => {
                 <td>{formatMoney(executionPrice, 8, ".", ",")}</td>
                 <td>{formatMoney(baseAmount)} </td>
                 <td>{formatMoney(quoteAmount)}</td>
-                <td title={swapAddress}><code><a href={'https://debank.com/profile/' + swapAddress} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a> {swapPerEntity}</code></td>
+                <td title={swapAddress}>
+                    <span className="edit" onClick={() => customLabelPrompt(swapAddress)}>
+                        <img src={editIcon} alt="buy" className="editicon"/>
+                    </span>
+                    <code className={customLabelAddr !== null ? 'custom' : ''}><a href={'https://debank.com/profile/' + swapAddress} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a> {swapPerEntity}</code>
+                </td>
                 <td>{executionTimestamp}</td>
                 <td><a href={'https://avascan.info/blockchain/c/tx/' + swap.transaction.id} target="_blank" rel="noreferrer">View</a></td>
             </tr>
@@ -421,9 +477,14 @@ export const PriceFetcher = () => {
                                             
                                             {Object.keys(localStorage).length === 0 ? '' : <><hr className="line" /><small className="reset" onClick={() => { 
                                                 localStorage.clear()
+                                                // storage.removeStorageState('tradeSide')
+                                                // storage.removeStorageState('orderSize')
+                                                // storage.removeStorageState('highlightOrder')
+                                                // storage.removeStorageState('showTrades')
+                                                // storage.removeStorageState('refreshInterval')
                                                 forceUpdate()
                                                 setDisplayTrades(100)
-                                            }}>Reset to default</small></>}
+                                            }}>Reset website defaults</small></>}
                                             
                                         </div> 
                                     : null }
