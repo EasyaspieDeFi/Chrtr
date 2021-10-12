@@ -10,9 +10,14 @@ import upArrow from '../assets/images/up.svg'
 import settingsIcon from '../assets/images/settings_white_24dp.svg'
 import closeIcon from '../assets/images/close_white_24dp.svg'
 import editIcon from '../assets/images/edit_white_18dp.svg'
-
+import northWestIcon from '../assets/images/north_west_white_18dp.svg'
+import northEastIcon from '../assets/images/north_east_white_18dp.svg'
 import queryString from 'query-string'
 import _ from 'lodash'
+
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
+
+
 
 export const PriceFetcher = () => {
 
@@ -36,6 +41,9 @@ export const PriceFetcher = () => {
 
     const displayList = [{ value: 10, label: 10 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
     const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
+
+    const [chartData, setChartData] = useState()
+    //http://localhost:3001/chart/1/1
 
 
     useEffect(() => {
@@ -74,7 +82,6 @@ export const PriceFetcher = () => {
                     // exclude wavax price fetch since it's most of the time the first pair.
                     let getPairPrice = tokenContractAddress.toLowerCase() === wavaxAddress.toLowerCase() ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
 
-                    //const url = `https://api.coingecko.com/api/v3/simple/token_price/avalanche?contract_addresses=${tokenContractAddress}&vs_currencies=usd`
                     const url = `https://api.coingecko.com/api/v3/coins/avalanche/contract/${getPairPrice}`
                     const response = await fetch(url)
         
@@ -84,6 +91,17 @@ export const PriceFetcher = () => {
                 }
         
                 coinGeckoPrice()
+
+                async function fetchCandles(token0, token1) {
+                    const API_URL = `chart/1/1`
+                    const response = await fetch(API_URL)
+            
+                    await response.json().then(res => {
+                        setChartData(res.data.candles)
+                    })
+                }
+        
+                fetchCandles()
         
             })
             .catch((err) => {
@@ -294,7 +312,7 @@ export const PriceFetcher = () => {
                     <code className={customLabelAddr !== null ? 'custom' : ''}><a href={'https://debank.com/profile/' + swapAddress} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a> {swapPerEntity}</code>
                 </td>
                 <td>{executionTimestamp}</td>
-                <td><a href={'https://avascan.info/blockchain/c/tx/' + swap.transaction.id} target="_blank" rel="noreferrer">View</a></td>
+                <td><a href={'https://cchain.explorer.avax.network/tx/' + swap.transaction.id + '/token-transfers'}  target="_blank" rel="noreferrer">View</a></td>
             </tr>
         })
     }
@@ -320,13 +338,10 @@ export const PriceFetcher = () => {
                                                 return null
                                             })
                                         }
-                                              <div className="price--coingecko">
+                                            <div className="price--coingecko">
                                                 <span>${formatMoney(coinGeckoPrice.price)} </span>
                                                 <span className={Number(coinGeckoPrice.priceChange) < 0 ? 'pricechange negative' : 'pricechange positive'}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
                                             </div>
-                                        </div>
-                                        <div className="col-md-6 col-xs-6">
-                                      
                                         </div>
                                 </div>
                                 <h2>{token0.symbol}-{token1.symbol}</h2>
@@ -334,6 +349,9 @@ export const PriceFetcher = () => {
                            </div>
                         </div>
                     </div>
+                </div>
+                <div className="chartarea"> 
+                    <RenderLineChart />
                 </div>
            </div>
         )
@@ -414,6 +432,17 @@ export const PriceFetcher = () => {
                 </div>
             </div>
         </div>
+    )
+
+    const data = chartData && chartData
+
+    console.log(data)
+    const RenderLineChart = () => (
+        <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={data} >
+            <Area type="monotone" dataKey="close" stroke="#3f9aee" fill="#232323" />
+            </AreaChart>
+        </ResponsiveContainer>
     )
 
     return(

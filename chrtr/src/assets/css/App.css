@@ -273,10 +273,7 @@ code.custom {
   font-weight: bold;
   text-transform: uppercase;
 }
-  
-.token--information {
-  margin: 20px 0;
-}
+
 
 .token--information h2 {
   font-size: 2.4rem;
@@ -463,4 +460,40 @@ a {
 .pricechange.positive {
   color: #00e08e;
   background-color: #063312;
+}
+
+
+
+.token--information {
+  position: relative;
+  padding: 20px 0;
+}
+
+.recharts-responsive-container {
+  width: 101%!important;
+}
+
+.chartarea {
+  overflow: hidden;
+  width: 100%;
+  min-width: 100%;
+  position: absolute;
+  top: 0;
+  bottom: -6px;
+  left: 0px;
+  right: 0;
+  /* left: -6px;
+  right: -15px;
+  bottom: -6px; */
+}
+
+
+
+.dotted {
+  position: relative;
+}
+
+.padding-info {
+  
+  z-index: 99999;
 }
