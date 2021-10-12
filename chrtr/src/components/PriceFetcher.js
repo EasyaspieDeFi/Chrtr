@@ -19,9 +19,10 @@ export const PriceFetcher = () => {
     const [minUSDSize, setMinUSDSize] = useState(0)
     const [highlightOrderSize, setHighlightOrderSize] = useState(100000)
     const [displayTrades, setDisplayTrades] = useState(100)
+    const [tradeSide, setTradeSide] = useState(0)
     const [isMenuOpened, setMenuIsOpened] = useState(false)
     const [refreshInterval, setRefreshInterval] = useState(30)
-    const [coinGeckoPrice, setCoinGeckoPrice] = useState()
+    const [coinGeckoPrice, setCoinGeckoPrice] = useState({ price: 0, priceChange: 0})
     const [, forceUpdate] = React.useReducer(x => x + 1, 0)
 
     // eslint-disable-next-line
@@ -66,12 +67,18 @@ export const PriceFetcher = () => {
 
       
                 async function coinGeckoPrice() {         
+                    let wavaxAddress = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
                     let tokenContractAddress = res.data.swaps[0].pair.token0.id
-                    const url = `https://api.coingecko.com/api/v3/simple/token_price/avalanche?contract_addresses=${tokenContractAddress}&vs_currencies=usd`
+
+                    // exclude wavax price fetch since it's most of the time the first pair.
+                    let getPairPrice = tokenContractAddress.toLowerCase() === wavaxAddress.toLowerCase() ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
+
+                    //const url = `https://api.coingecko.com/api/v3/simple/token_price/avalanche?contract_addresses=${tokenContractAddress}&vs_currencies=usd`
+                    const url = `https://api.coingecko.com/api/v3/coins/avalanche/contract/${getPairPrice}`
                     const response = await fetch(url)
         
                     await response.json().then((res) => {
-                        setCoinGeckoPrice(res[tokenContractAddress].usd)
+                        setCoinGeckoPrice({ price: res.market_data.current_price.usd, priceChange: res.market_data.price_change_percentage_24h })
                     })
                 }
         
@@ -123,6 +130,8 @@ export const PriceFetcher = () => {
         </>
     }
 
+    //
+
     const TradeSelectSize = () => (
         <>
             <select 
@@ -140,6 +149,24 @@ export const PriceFetcher = () => {
             </select>
         </>
     )
+
+    const TradeSideSelect = () => (
+        <>
+            <select 
+                className="input-field" 
+                value={storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide')}
+                onChange={e => {
+                    setTradeSide(Number(e.target.value))
+                    storage.setStorageState('tradeSide', Number(e.target.value))
+                }}
+            >
+                {["Both", "Buys", "Sells"].map((side, key) => { 
+                    return <option key={key} value={key}>{side}</option>;
+                })}
+            </select>
+        </>
+    )
+
 
     const SelectInterval = () => (
         <>
@@ -205,8 +232,12 @@ export const PriceFetcher = () => {
             // gets execution swap price
             const executionPrice = baseAmount !== '0' ? (Number(quoteAmount) / Number(baseAmount)).toString() : undefined
             
-            return <tr key={key} className={isSell ? '_row row-sell' + (isHighlight ? ' big' : '') : isBuy ? '_row row-buy' + (isHighlight ? ' big' : '') : null}>      
-                <td>{isHighlight ? <span className="animate__animated animate__flash animate__slow">⭐</span> : isSell ? <img src={downArrow} alt="sell" className="arrow down"/> : <img src={upArrow} alt="buy" className="arrow up"/>}</td>
+            const showSide = storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide')
+            // 0 = both, 1 = bids, 2 = asks
+
+            const displaySwapDirection = showSide === 1 ? isBuy : showSide === 2 ? isSell : showSide === 0 ? (isSell || isBuy) : undefined
+            return displaySwapDirection && <tr key={key} className={isSell ? '_row row-sell' + (isHighlight ? ' big' : '') : isBuy ? '_row row-buy' + (isHighlight ? ' big' : '') : '_row lp'}>      
+                <td> { isSell ? <img src={downArrow} alt="sell" className="arrow down"/> : isBuy ? <img src={upArrow} alt="buy" className="arrow up"/> : 'LP' }</td>
                 <td>${formatMoney(usdTradeValue)}</td>
                 <td>{formatMoney(executionPrice, 8, ".", ",")}</td>
                 <td>{formatMoney(baseAmount)} </td>
@@ -229,16 +260,25 @@ export const PriceFetcher = () => {
                     <div className="row"> 
                         <div className="col-md-12 col-xs-12">
                            <div className="token--information">
-                                {
-                                    joeTokenList.tokens.map((token, key) => {
-                                        if(token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) { 
-                                            return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI}></img> 
+                                <div className="row">
+                                    <div className="col-md-6 col-xs-6">
+                                        {
+                                            joeTokenList.tokens.map((token, key) => {
+                                                if(token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) { 
+                                                    return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI}></img> 
+                                                }
+                                            })
                                         }
-                                    })
-                                }
-                                <h2>{token0.symbol}-{token1.symbol}</h2>
-                                <div className="price--coingecko"><span>US${formatMoney(coinGeckoPrice)}</span>
+                                              <div className="price--coingecko">
+                                                <span>${formatMoney(coinGeckoPrice.price)} </span>
+                                                <span className={Number(coinGeckoPrice.priceChange) < 0 ? 'pricechange negative' : 'pricechange positive'}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
+                                            </div>
+                                        </div>
+                                        <div className="col-md-6 col-xs-6">
+                                      
+                                        </div>
                                 </div>
+                                <h2>{token0.symbol}-{token1.symbol}</h2>
                                 <span className="contract-information">{token0.id}</span> <span className="contract-information">{token1.id}</span>
                            </div>
                         </div>
@@ -351,6 +391,9 @@ export const PriceFetcher = () => {
                                     </div>
                                     { isMenuOpened ? 
                                         <div className="settingsmenu">
+                                            <span className="setting--text">Trade side</span>
+                                            <TradeSideSelect />
+
                                             <span className="setting--text">Min. order size</span>
                                             <input 
                                                 className="input-field" 

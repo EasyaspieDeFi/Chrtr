@@ -65,8 +65,33 @@ const tokens = [{
 {
     name: 'Teddy/wavax',
     address: '0x91f0963873bbcA2e58d21bB0941c0D859Db3ca31'
+},
+{
+    name: 'wavax/spell',
+    address: '0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99'
+},
+{
+    name: 'syn/wavax',
+    address: '0x20ABdC20758990b6afc90dA2f2D30CD0aa3F73c6'
+},
+{
+    name: 'LINK.e/USDT.e',
+    address: '0x59E4e5501764a293B829902D9CF01967FA80eff2'
+},
+{
+    name: 'WET/wavax',
+    address: '0xEe25009C093A06896aCf29Cf93386EcC00b1714B'
+},
+{
+    name: 'lyd/wavax',
+    address: '0x61268404ce4C36999A08274401BBeA3d1d7f0092'
 }
+
+
+
 ]
+
+
 
 
 

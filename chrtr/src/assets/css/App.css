@@ -63,7 +63,6 @@ header .search-field:focus {
   background:#111111;
   border-bottom: 1px solid #181818;
   position: relative;
-
   width: 100%;
   height: 100%;
 }
@@ -96,11 +95,12 @@ header .search-field:focus {
 }
 
 .token-name {
+  font-size: 1rem;
   font-weight: bold;
 }
 
 .token-address {
-  font-size: .8rem;
+  font-size: .6rem;
 }
 
 .token-name, .token-address {
@@ -129,6 +129,7 @@ header .search-field:focus {
 
 .price--coingecko > span {
   font-weight: 400;
+  vertical-align: middle;
 }
 
 code {
@@ -354,7 +355,7 @@ th {
 }
 
 ._row.row-sell {
-  background-color: rgb(250 0 42 / 5%);
+  background-color: rgb(250 0 42 / 12%);
   color: rgb(250, 0, 42);
 }
 
@@ -363,13 +364,15 @@ th {
 }
 
 ._row.row-buy.big > td {
-  color: #fff;
-  /* color: #00e08e; */
+  color: #7bf383;
+  background-color: rgba(24, 123, 36, 0.445);
 }
 
 ._row.row-sell.big > td {
-  color: #fff;
-  /* color: #ff0015; */
+  color: #ff9595;
+  /* color: rgb(255 0 42 / 97%); */
+  background-color: rgb(153 16 11 / 40%);
+  
 }
 
 ._row.row-sell > td:first-child {
@@ -396,8 +399,8 @@ a {
 .arrow {
   color: #fff;
   height: 16px;
+  vertical-align: middle;
 }
-
 
 
 @keyframes skeleton-pulse {
@@ -426,4 +429,25 @@ a {
   line-height: 1;
   border-radius: 6px;
   letter-spacing: .5px
+}
+
+.pricechange.positive,
+.pricechange.negative {
+  font-size: .8rem;
+  font-weight: bold;
+  padding: .2em .4em;
+  border-radius: 3px;
+  font-size: .6rem;
+  font-weight: 400;
+}
+
+.pricechange.negative {
+  color: rgb(250, 0, 42);
+  background-color: #3e1010;
+
+}
+
+.pricechange.positive {
+  color: #00e08e;
+  background-color: #063312;
 }
