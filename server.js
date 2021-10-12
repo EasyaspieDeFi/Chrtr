@@ -16,6 +16,7 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
 
     const address = req.params.marketPair.toLowerCase()
     const displayTrades = req.params.maxTrades
+    console.log(`Call made: contract address: ${address} - ${new Date()}`)
     // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
     const joeQuery = (address) => `{
         swaps(first: ${displayTrades}, orderBy: timestamp, orderDirection: desc,
@@ -57,17 +58,21 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
         }
     }`
 
-    const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange'
-    const response = await fetch(SG_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-            query: joeQuery(address)
+    try {
+        const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange'
+        const response = await fetch(SG_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                query: joeQuery(address)
+            })
         })
-    })
 
-    const resp = await response.json()
-    res.json(resp)
+        const resp = await response.json()
+        res.json(resp)
+    } catch (error) {
+        console.log(error)
+    }
 })
 
 const PORT = process.env.PORT || 3001

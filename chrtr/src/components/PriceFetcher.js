@@ -65,7 +65,6 @@ export const PriceFetcher = () => {
                 // Set title
                 document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.to`
 
-      
                 async function coinGeckoPrice() {         
                     let wavaxAddress = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
                     let tokenContractAddress = res.data.swaps[0].pair.token0.id
@@ -113,24 +112,20 @@ export const PriceFetcher = () => {
 
         if(isLoading)
             return <>
-                    <span className="token-side__info"><div className="skeleton">buys 30</div></span>
-                    <span className="totalswaps"><div className="skeleton">$137,025.02</div></span>
-                </>
+                <span className="token-side__info"><div className="skeleton">buys 30</div></span>
+                <span className="totalswaps"><div className="skeleton">$137,025.02</div></span>
+            </>
 
         const isSell = side === "sell" ? true : false
-
         const swapEntries = items.swaps
         const countTotalSwapsEntries = swapEntries.filter(swap => swap.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize')) && (isSell ? swap.amount0In : swap.amount0Out) > 0 && swap.amountUSD) 
         const totalSwaps = countTotalSwapsEntries.map(count => (isSell ? count.amount0In : count.amount0Out) > 0 && count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
-        
         
         return <>
             <span className="token-side__info">{placeholder} {countTotalSwapsEntries.length} </span>
             <span className="totalswaps">${formatMoney(totalSwaps)} </span>
         </>
     }
-
-    //
 
     const TradeSelectSize = () => (
         <>
@@ -166,7 +161,6 @@ export const PriceFetcher = () => {
             </select>
         </>
     )
-
 
     const SelectInterval = () => (
         <>
@@ -267,6 +261,7 @@ export const PriceFetcher = () => {
                                                 if(token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) { 
                                                     return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI}></img> 
                                                 }
+                                                return null
                                             })
                                         }
                                               <div className="price--coingecko">
