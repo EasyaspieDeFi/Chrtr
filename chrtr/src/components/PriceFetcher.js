@@ -10,14 +10,12 @@ import upArrow from '../assets/images/up.svg'
 import settingsIcon from '../assets/images/settings_white_24dp.svg'
 import closeIcon from '../assets/images/close_white_24dp.svg'
 import editIcon from '../assets/images/edit_white_18dp.svg'
-import northWestIcon from '../assets/images/north_west_white_18dp.svg'
-import northEastIcon from '../assets/images/north_east_white_18dp.svg'
+// import northWestIcon from '../assets/images/north_west_white_18dp.svg'
+// import northEastIcon from '../assets/images/north_east_white_18dp.svg'
 import queryString from 'query-string'
 import _ from 'lodash'
 
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-
-
+import { AreaChart, Area, ResponsiveContainer } from 'recharts';
 
 export const PriceFetcher = () => {
 
@@ -43,8 +41,7 @@ export const PriceFetcher = () => {
     const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
 
     const [chartData, setChartData] = useState()
-    //http://localhost:3001/chart/1/1
-
+    const [chartRendered, setChartRendered] = useState(false)
 
     useEffect(() => {
 
@@ -91,18 +88,6 @@ export const PriceFetcher = () => {
                 }
         
                 coinGeckoPrice()
-
-                async function fetchCandles(token0, token1) {
-                    const API_URL = `chart/1/1`
-                    const response = await fetch(API_URL)
-            
-                    await response.json().then(res => {
-                        setChartData(res.data.candles)
-                    })
-                }
-        
-                fetchCandles()
-        
             })
             .catch((err) => {
                 console.log(err)
@@ -122,6 +107,29 @@ export const PriceFetcher = () => {
         return () => clearInterval(interval)
 
     }, [displayTrades, minUSDSize, refreshInterval])
+
+
+    useEffect(() => {
+          async function fetchCandles(token0, token1) {
+            
+            if(token0 === "" || token1 === "")   
+                return 
+
+            if(chartRendered)
+                return
+
+              const API_URL = `chart/${token0}/${token1}`
+              const response = await fetch(API_URL)
+  
+              await response.json().then(res => {
+                  setChartData(res)
+                  setChartRendered(true)
+              })
+          }
+  
+          fetchCandles(token0.id, token1.id)
+
+      }, [token0, token1])
 
 
     // ideas;
@@ -228,7 +236,7 @@ export const PriceFetcher = () => {
                 return localStorage.setItem('customLabels', JSON.stringify(oldItems))
             }
 
-            let replacedArr = oldItems.splice(getIndexOfDuplicateLabel, 1)
+            oldItems.splice(getIndexOfDuplicateLabel, 1)
         }
 
         oldItems.push(newItem)
@@ -435,12 +443,10 @@ export const PriceFetcher = () => {
     )
 
     const data = chartData && chartData
-
-    console.log(data)
     const RenderLineChart = () => (
         <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={data} >
-            <Area type="monotone" dataKey="close" stroke="#3f9aee" fill="#232323" />
+                <Area type="monotone" dataKey="close" stroke="#168fff" fill="#202020" />
             </AreaChart>
         </ResponsiveContainer>
     )
@@ -514,7 +520,10 @@ export const PriceFetcher = () => {
                                                 forceUpdate()
                                                 setDisplayTrades(100)
                                             }}>Reset website defaults</small></>}
-                                            
+                                            <hr className="line" />
+                                            <span className="setting--text twitter">
+                                                <a href="https://twitter.com/VirtualQuery" target="_blank" rel="noreferrer">Created by VQ</a>
+                                            </span>
                                         </div> 
                                     : null }
 

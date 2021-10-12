@@ -16,7 +16,7 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
 
     const address = req.params.marketPair.toLowerCase()
     const displayTrades = req.params.maxTrades
-    //console.log(`Call made: contract address: ${address} - ${new Date()}`)
+    console.log(`Call made: contract address: ${address} - ${new Date()}`)
     // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
     const joeQuery = (address) => `{
         swaps(first: ${displayTrades}, orderBy: timestamp, orderDirection: desc,
@@ -75,29 +75,30 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
     }
 })
 
-app.get('/chart/:marketPair/:maxTrades', async (req, res, next) => {
+app.get('/chart/:token0/:token1', async (req, res, next) => {
 
-    // check to see if marketPair is in Ethereum correct format
-    // if(!req.params.marketPair.toLowerCase() || !/0x[a-fA-F0-9]{40}/.test(req.params.marketPair.toLowerCase())) {
-    //     try {
-    //         throw new Error('Invalid market_pair identifier: must be of format Ethereum Token Address')
-    //     } catch (err) {
-    //         return res.status(400).json({ error: err.toString() })
-    //     }
-    // }
+    //check to see if marketPair is in Ethereum correct format
+    if(!req.params.token0.toLowerCase() || !/0x[a-fA-F0-9]{40}/.test(req.params.token1.toLowerCase())) {
+        try {
+            throw new Error('Invalid market_pair identifier: must be of format Ethereum Token Address')
+        } catch (err) {
+            return res.status(400).json({ error: err.toString() })
+        }
+    }
 
-    const address = req.params.marketPair.toLowerCase()
-    const displayTrades = req.params.maxTrades
-    //console.log(`Call made: contract address: ${address} - ${new Date()}`)
+    const token0 = req.params.token0.toLowerCase()
+    const token1 = req.params.token1.toLowerCase()
+    
     // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
-    const joeQuery = (address) => `{
-        candles(where: {token0: "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd", 
-          token1: "0xc7198437980c041c805a1edcba50c1ce5db95118", 
-          period: 14400}, 
+    const joeQuery = (_token0, _token1) => `{
+        candles(where: {token0: "${_token0}", 
+          token1: "${_token1}", 
+          period: 86400}, 
           orderBy: time, 
-          orderDirection: desc, 
-          first: 400) {
+          orderDirection: asc, 
+          first: 42) {
           close
+          open
         }
       }
       `
@@ -108,13 +109,14 @@ app.get('/chart/:marketPair/:maxTrades', async (req, res, next) => {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                query: joeQuery(address)
+                query: joeQuery(token0, token1)
             })
         })
 
         const resp = await response.json()
-        res.json(resp)
-
+        
+        res.json(resp.data.candles) //.map(v => ({...v, name: Number(v.close).toString()})
+        
     } catch (error) {
         console.log(error)
     }
