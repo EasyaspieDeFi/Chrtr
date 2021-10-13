@@ -54,6 +54,21 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
             transaction {
                 id
                 timestamp
+                swaps {
+                    pair{
+                        token0{
+                            id
+                            symbol
+                        }
+                        token1{
+                            id
+                            symbol
+                        }
+                        token0Price
+                        token1Price
+                    }
+                    to
+                }   
             }
         }
     }`

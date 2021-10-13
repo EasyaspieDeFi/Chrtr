@@ -29,6 +29,7 @@ export const PriceFetcher = () => {
     const [refreshInterval, setRefreshInterval] = useState(30)
     const [coinGeckoPrice, setCoinGeckoPrice] = useState({ price: 0, priceChange: 0})
     const [, forceUpdate] = React.useReducer(x => x + 1, 0)
+    const [filteredTokens, setFilterTokens] = useState('')
 
     // eslint-disable-next-line
     const [tokenList, setTokenList] = useState()
@@ -217,7 +218,7 @@ export const PriceFetcher = () => {
         forceUpdate()
     }
 
-    const addCustomLabel = function (address, label) {
+    const addCustomLabel = (address, label) => {
 
         const oldLabels = JSON.parse(localStorage.getItem('customLabels')) || []
         
@@ -247,7 +248,7 @@ export const PriceFetcher = () => {
 
         let swaps = items.swaps
 
-        const countSwapsPerEntity = swaps.map(swapAddr => swapAddr.to)
+        const countSwapsPerEntity = swaps.map(swapAddr => swapAddr.to) 
         const totalCountPerEntity = _.map(_.countBy(countSwapsPerEntity), (val, key) => ({ address: key, total: val }))
 
         const retrievedObject = localStorage.getItem('customLabels')
@@ -258,7 +259,7 @@ export const PriceFetcher = () => {
 
             let countByAddress = null
             totalCountPerEntity.map(swapCount => {
-                if(swapCount.address === swap.to && swapCount.total > 1) { 
+                if(swapCount.address === swap.transaction.swaps[swap.transaction.swaps.length - 1].to && swapCount.total > 1) { 
                     return countByAddress = swapCount.total
                 }
 
@@ -267,7 +268,7 @@ export const PriceFetcher = () => {
 
             let customLabelAddr = null
             customLabels.map(cLabel => {
-                if(cLabel.address === swap.to) {
+                if(cLabel.address === swap.transaction.swaps[swap.transaction.swaps.length - 1].to) {
                     return customLabelAddr = cLabel.customlabel
                 }
 
@@ -295,7 +296,7 @@ export const PriceFetcher = () => {
             const baseAmount = aOut ? swap.amount0Out : swap.amount0In
             const quoteAmount = bOut ? swap.amount1Out : swap.amount1In
             const executionTimestamp = moment.unix(swap.timestamp).fromNow()
-            const swapAddress = swap.to
+            const swapAddress = swap.transaction.swaps[swap.transaction.swaps.length - 1].to //swap.to
             const swapAddressShortened = customLabelAddr === null ? swapAddress.substr(0, 5) + "..." + swapAddress.substr(-3) : customLabelAddr
             const swapPerEntity = countByAddress > 1 ? `(${countByAddress})` : ''
             const executionPrice = baseAmount !== '0' ? (Number(quoteAmount) / Number(baseAmount)).toString() : undefined
@@ -380,9 +381,6 @@ export const PriceFetcher = () => {
         </>
     )
 
-    // Export from other file, move!
- 
-    const [filteredTokens, setFilterTokens] = useState('')
     const SearchBlock = () => (
         
        <>
@@ -390,7 +388,7 @@ export const PriceFetcher = () => {
                 <div className="searchresults">
                    <ul>
                         {filteredTokens && tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '').map((token, key) => (
-                            <li key={key}>
+                            <li key={['recipient', key].join('_')}>
                                 <a href={'?symbol=' + token.address}>
                                     <div className="wrap container-fluid">
                                         <div className="row middle-xs">
@@ -411,6 +409,8 @@ export const PriceFetcher = () => {
                 </div> : '' }
        </>
     )
+
+    
 
     const ErrorState = () => {
         return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>Could not fetch data ... {appError.message} </p>
@@ -444,6 +444,21 @@ export const PriceFetcher = () => {
         </ResponsiveContainer>
     )
 
+    const handleSearch = (e) => {
+        setFilterTokens(e.target.value.toLowerCase())
+        console.log("I am here")
+    }
+
+    const RenderSearchInput = () => (
+        <input 
+            value={filteredTokens}
+            onChange={e => handleSearch(e)}
+            className="search-field" 
+            type="text" 
+            placeholder="Search token" 
+        />
+    )
+
     return(
         <>  
         { appError.status === true ? <ErrorState /> : 
@@ -455,13 +470,13 @@ export const PriceFetcher = () => {
                                 <h1>CHRTR</h1>
                             </div>
                             <div className="col-md-6 col-xs-6">
-                                <input 
-                                    value={filteredTokens}
-                                    onChange={e => setFilterTokens(e.target.value.toLowerCase())}
-                                    className="search-field" 
-                                    type="text" 
-                                    placeholder="Search token" 
-                                />
+                            <input 
+            value={filteredTokens}
+            onChange={e => setFilterTokens(e.target.value.toLowerCase())}
+            className="search-field" 
+            type="text" 
+            placeholder="Search token" 
+        />
                             </div>
                             <div className="col-md col-xs col-end">
                                <div className="wrapper--settings">
@@ -505,11 +520,6 @@ export const PriceFetcher = () => {
                                             
                                             {Object.keys(localStorage).length === 0 ? '' : <><hr className="line" /><small className="reset" onClick={() => { 
                                                 localStorage.clear()
-                                                // storage.removeStorageState('tradeSide')
-                                                // storage.removeStorageState('orderSize')
-                                                // storage.removeStorageState('highlightOrder')
-                                                // storage.removeStorageState('showTrades')
-                                                // storage.removeStorageState('refreshInterval')
                                                 forceUpdate()
                                                 setDisplayTrades(100)
                                             }}>Reset website defaults</small></>}
