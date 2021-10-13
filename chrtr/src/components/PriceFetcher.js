@@ -28,9 +28,8 @@ export const PriceFetcher = () => {
     const [isMenuOpened, setMenuIsOpened] = useState(false)
     const [refreshInterval, setRefreshInterval] = useState(30)
     const [coinGeckoPrice, setCoinGeckoPrice] = useState({ price: 0, priceChange: 0})
-    const [, forceUpdate] = React.useReducer(x => x + 1, 0)
     const [filteredTokens, setFilterTokens] = useState('')
-
+    const [, forceUpdate] = React.useReducer(x => x + 1, 0)
     // eslint-disable-next-line
     const [tokenList, setTokenList] = useState()
     const [appError, setAppError] = useState({ status: false, message: "", code: ""})
@@ -77,18 +76,22 @@ export const PriceFetcher = () => {
                 document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.to`
 
                 async function coinGeckoPrice() {         
-                    let wavaxAddress = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
-                    let tokenContractAddress = res.data.swaps[0].pair.token0.id
+                    try {
+                        let wavaxAddress = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+                        let tokenContractAddress = res.data.swaps[0].pair.token0.id
 
-                    // exclude wavax price fetch since it's most of the time the first pair.
-                    let getPairPrice = tokenContractAddress.toLowerCase() === wavaxAddress.toLowerCase() ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
+                        // exclude wavax price fetch since it's most of the time the first pair.
+                        let getPairPrice = tokenContractAddress.toLowerCase() === wavaxAddress.toLowerCase() ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
 
-                    const url = `https://api.coingecko.com/api/v3/coins/avalanche/contract/${getPairPrice}`
-                    const response = await fetch(url)
-        
-                    await response.json().then((res) => {
-                        setCoinGeckoPrice({ price: res.market_data.current_price.usd, priceChange: res.market_data.price_change_percentage_24h })
-                    })
+                        const url = `https://api.coingecko.com/api/v3/coins/avalanche/contract/${getPairPrice}`
+                        const response = await fetch(url)
+            
+                        await response.json().then((res) => {
+                            setCoinGeckoPrice({ price: res.market_data.current_price.usd, priceChange: res.market_data.price_change_percentage_24h })
+                        })
+                    } catch (error) {
+                        console.log("Could not fetch price")
+                    }
                 }
         
                 coinGeckoPrice()
@@ -220,28 +223,28 @@ export const PriceFetcher = () => {
 
     const addCustomLabel = (address, label) => {
 
-        const oldLabels = JSON.parse(localStorage.getItem('customLabels')) || []
+        const savedLabels = JSON.parse(localStorage.getItem('customLabels')) || []
         
-        const newItem = {
+        const newLabel = {
             'address': address,
             'customlabel': label,
         }
 
         const resetLabel = label
-        const getIndexExisitingLabel = oldLabels.findIndex(addr => addr.address === address)
+        const indexExisitingLabel = savedLabels.findIndex(addr => addr.address === address)
         
-        if(getIndexExisitingLabel !== -1) {
+        if(indexExisitingLabel !== -1) {
         
             if(resetLabel === "") {
-                oldLabels.splice(getIndexExisitingLabel, 1)
-                return localStorage.setItem('customLabels', JSON.stringify(oldLabels))
+                savedLabels.splice(indexExisitingLabel, 1)
+                return localStorage.setItem('customLabels', JSON.stringify(savedLabels))
             }
 
-            oldLabels.splice(getIndexExisitingLabel, 1)
+            savedLabels.splice(indexExisitingLabel, 1)
         }
 
-        oldLabels.push(newItem)
-        localStorage.setItem('customLabels', JSON.stringify(oldLabels))
+        savedLabels.push(newLabel)
+        localStorage.setItem('customLabels', JSON.stringify(savedLabels))
     }
 
     const SwapData = () => {
@@ -251,8 +254,8 @@ export const PriceFetcher = () => {
         const countSwapsPerEntity = swaps.map(swapAddr => swapAddr.to) 
         const totalCountPerEntity = _.map(_.countBy(countSwapsPerEntity), (val, key) => ({ address: key, total: val }))
 
-        const retrievedObject = localStorage.getItem('customLabels')
-        const labelStorage = JSON.parse(retrievedObject)
+        const localStorageLabels = localStorage.getItem('customLabels')
+        const labelStorage = JSON.parse(localStorageLabels)
         const customLabels = _.map(labelStorage)
 
         return swaps.filter(f => f.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize'))).map((swap, key) => {
@@ -303,6 +306,7 @@ export const PriceFetcher = () => {
             const showSide = storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide')
 
             const displaySwapDirection = showSide === 1 ? isBuy : showSide === 2 ? isSell : showSide === 0 ? (isSell || isBuy) : undefined
+
             return displaySwapDirection && <tr key={key} className={isSell ? '_row row-sell' + (isHighlight ? ' big' : '') : isBuy ? '_row row-buy' + (isHighlight ? ' big' : '') : '_row lp'}>      
                 <td> { isSell ? <img src={downArrow} alt="sell" className="arrow down"/> : isBuy ? <img src={upArrow} alt="buy" className="arrow up"/> : 'LP' }</td>
                 <td>${formatMoney(usdTradeValue)}</td>
@@ -359,7 +363,7 @@ export const PriceFetcher = () => {
     }
 
     const DataParser = () => (
-        <>
+        <div className="rtable">
             <table>
                 <thead>
                     <tr>
@@ -377,37 +381,38 @@ export const PriceFetcher = () => {
                     {isLoading ?  <FillerLoadingData />  : <SwapData />}
                 </tbody>
             </table>
-        </>
+        </div>
     )
 
     const SearchBlock = () => (
         
-        
+
        <>
             {filteredTokens ? 
                 <div className="searchresults">
                    <ul>
-                        {
-                          
-                        tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '')
-                        .map((token, key) => (
-                            <li key={key}>
-                                <a href={'?symbol=' + token.address}>
-                                    <div className="wrap container-fluid">
-                                        <div className="row middle-xs">
-                                            <div className="col-md-12">
+                        <div className="wrap container-fluid">
+                            <div className="row">
+                            { tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '')
+                                .map((token, key) => (
+                                    <div className="col-md-4 col-xs-12" key={key}>
+                                        <li>
+                                            <a href={'?symbol=' + token.address}>
+                                                <span className={token.exchange === "pangolin".toLowerCase() ? 'token-exchange png' : 'token-exchange tj'}>
+                                                    {token.exchange}
+                                                </span>
                                                 <span className="token-name">
                                                     {token.name.toUpperCase()}
                                                 </span>
                                                 <span className="token-address">
                                                     {token.address}
                                                 </span>
-                                            </div>
-                                        </div>
+                                            </a>
+                                        </li>
                                     </div>
-                                </a>
-                            </li>
-                        ))}
+                                ))}
+                            </div>
+                        </div>
                         {
                             tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '').length === 0 
                             ? <li key={1}>
@@ -461,11 +466,14 @@ export const PriceFetcher = () => {
 
     const data = chartData && chartData
     const RenderLineChart = () => (
-        <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} >
-                <Area type="monotone" dataKey="close" stroke="#168fff" fill="#202020" />
-            </AreaChart>
-        </ResponsiveContainer>
+        <>
+              
+                <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={data} >
+                        <Area type="monotone" dataKey="close" stroke="#168fff" fill="#202020" />
+                    </AreaChart>
+                </ResponsiveContainer>
+        </>
     )
 
     return(
@@ -487,6 +495,7 @@ export const PriceFetcher = () => {
                                     placeholder="Search token name or address" 
                                 />
                             </div>
+
                             <div className="col-md col-xs col-end">
                                <div className="wrapper--settings">
                                 <div className="settings">
@@ -496,7 +505,6 @@ export const PriceFetcher = () => {
                                         <div className="settingsmenu">
                                             <span className="setting--text">Trade side</span>
                                             <TradeSideSelect />
-
                                             <span className="setting--text">Min. order size</span>
                                             <input 
                                                 className="input-field" 

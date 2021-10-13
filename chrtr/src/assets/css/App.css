@@ -73,21 +73,27 @@ header .search-field:focus {
 
 .searchresults ul li {
   padding: 10px;
-  border-bottom: 1px solid #252525;
-  transition: background 0.33s ease-in-out; 
+  /* border-bottom: 1px solid #252525;
+  transition: background 0.33s ease-in-out;  */
 }
 
-.searchresults ul li:hover {
+/* .searchresults ul li:hover {
   background: radial-gradient(48rem 28rem at center,rgb(49 70 210 / 40%),transparent);
-}
+} */
 
 .token-name {
   font-size: 1rem;
   font-weight: bold;
 }
 
-.token-address {
+.token-address,
+.token-exchange {
   font-size: .6rem;
+}
+
+.token-exchange {
+  text-transform: uppercase;
+  color: #e84142;
 }
 
 .token-address.not-found {
@@ -221,18 +227,8 @@ span.setting--text.twitter a  {
   cursor: pointer;
 }
 
-
 .settings-icon:hover {
   animation: spinner 1.5s infinite;
-}
-
-@keyframes spinner {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(359deg);
-  }
 }
 
 .totals {
@@ -323,6 +319,10 @@ table {
   position: relative;
 }
 
+.rtable {
+  overflow-x: auto;
+}
+
 table thead {
   position: sticky;
   top: 0; 
@@ -404,17 +404,6 @@ a {
   vertical-align: middle;
 }
 
-
-@keyframes skeleton-pulse {
-  0%,
-  100% {
-    opacity: 0.5;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
 .skeleton {
   color: transparent!important;
   background-color: #1c2023!important;
@@ -491,10 +480,32 @@ a {
   margin-bottom: 10px;
 }
 
-.exchange.png {
+.exchange.png,
+.token-exchange.png {
   color: #f97316;
 }
 
-.exchange.tj {
+.exchange.tj,
+.token-exchange.tj {
   color: #e84142;
+}
+
+
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes spinner {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(359deg);
+  }
 }

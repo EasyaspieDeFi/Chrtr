@@ -1,95 +1,236 @@
-const tokens = [{
+const tokens = [
+    {
+        name: 'MIM/TIME',
+        address: '0x113f413371fc4cc4c9d6416cf1de9dfd7bf747df',
+        exchange: "trader joe"
+    },
+    {
+        name: 'BNB/WAVAX',
+        address: '0xeb8eb6300c53c3addbb7382ff6c6fbc4165b0742',
+        exchange: "trader joe"
+    },
+    {
     name: "joe/wavax",
-    address: "0x454e67025631c065d3cfad6d71e6892f74487a15"
+    address: "0x454e67025631c065d3cfad6d71e6892f74487a15",
+    exchange: "trader joe"
 },
 {
     name: 'wavax/time',
-    address: '0xf64e1c5b6e17031f5504481ac8145f4c3eab4917'
+    address: '0xf64e1c5b6e17031f5504481ac8145f4c3eab4917',
+    exchange: "trader joe"
 },
 {
     name: 'joe/usdc.e',
-    address: '0x67926d973cd8ee876ad210faaf7dffa99e414acf'
+    address: '0x67926d973cd8ee876ad210faaf7dffa99e414acf',
+    exchange: "trader joe"
 },
 {
     name: 'joe/usdt.e',
-    address: '0x1643de2efb8e35374d796297a9f95f64c082a8ce'
+    address: '0x1643de2efb8e35374d796297a9f95f64c082a8ce',
+    exchange: "trader joe"
 },
 {
     name: 'png/wavax',
-    address: '0x3dAF1C6268362214eBB064647555438c6f365F96'
+    address: '0x3dAF1C6268362214eBB064647555438c6f365F96',
+    exchange: "trader joe"
 },
 {
     name: 'wavax/pefi',
-    address: '0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755'
+    address: '0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755',
+    exchange: "trader joe"
 },
 {
     name: 'spore/wavax',
-    address: '0x7012aE2B092F12Be1820acd5F1aed5d73e3116E6'
+    address: '0x7012aE2B092F12Be1820acd5F1aed5d73e3116E6',
+    exchange: "trader joe"
 },
 {
     name: 'vso/wavax',
-    address: '0x00979Bd14bD5Eb5c456c5478d3BF4b6E9212bA7d'
+    address: '0x00979Bd14bD5Eb5c456c5478d3BF4b6E9212bA7d',
+    exchange: "trader joe"
 },
 {
     name: 'wavax/elk',
-    address: '0x88D000E853d03E7D59CE602dff736Dc39aD118fb'
+    address: '0x88D000E853d03E7D59CE602dff736Dc39aD118fb',
+    exchange: "trader joe"
 },
 {
     name: 'husky/wavax',
-    address: '0x91B62FB52C9fdF27aD18BBe1c4a8fF52df6104CC'
+    address: '0x91B62FB52C9fdF27aD18BBe1c4a8fF52df6104CC',
+    exchange: "trader joe"
 },
 {
     name: 'png/joe',
-    address: '0xE4B66cA7a32DDc21df3c1233866957573e7EC744'
+    address: '0xE4B66cA7a32DDc21df3c1233866957573e7EC744',
+    exchange: "trader joe"
 },
 {
     name: 'sherpa/wavax',
-    address: '0xf0d7EC33147Ec3bEfd24B880472307bF3a01BB8A'
+    address: '0xf0d7EC33147Ec3bEfd24B880472307bF3a01BB8A',
+    exchange: "trader joe"
 },
 {
     name: 'yak/wavax',
-    address: '0xb5c9e891AF3063004a441BA4FaB4cA3D6DEb5626'
+    address: '0xb5c9e891AF3063004a441BA4FaB4cA3D6DEb5626',
+    exchange: "trader joe"
 },
 {
     name: 'WBTC.e/WAVAX',
-    address: '0xd5a37dC5C9A396A03dd1136Fc76A1a02B1c88Ffa'
+    address: '0xd5a37dC5C9A396A03dd1136Fc76A1a02B1c88Ffa',
+    exchange: "trader joe"
 },
 {
     name: 'LINK.e/WAVAX',
-    address: '0x6F3a0C89f611Ef5dC9d96650324ac633D02265D3'
+    address: '0x6F3a0C89f611Ef5dC9d96650324ac633D02265D3',
+    exchange: "trader joe"
 },
 {
     name: 'USDT.e/DAI.e',
-    address: '0xa6908C7E3Be8F4Cd2eB704B5cB73583eBF56Ee62'
+    address: '0xa6908C7E3Be8F4Cd2eB704B5cB73583eBF56Ee62',
+    exchange: "trader joe"
 },
 {
     name: 'Teddy/wavax',
-    address: '0x91f0963873bbcA2e58d21bB0941c0D859Db3ca31'
+    address: '0x91f0963873bbcA2e58d21bB0941c0D859Db3ca31',
+    exchange: "trader joe"
 },
 {
     name: 'wavax/spell',
-    address: '0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99'
+    address: '0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99',
+    exchange: "trader joe"
 },
 {
     name: 'syn/wavax',
-    address: '0x20ABdC20758990b6afc90dA2f2D30CD0aa3F73c6'
+    address: '0x20ABdC20758990b6afc90dA2f2D30CD0aa3F73c6',
+    exchange: "trader joe"
 },
 {
     name: 'LINK.e/USDT.e',
-    address: '0x59E4e5501764a293B829902D9CF01967FA80eff2'
+    address: '0x59E4e5501764a293B829902D9CF01967FA80eff2',
+    exchange: "trader joe"
 },
 {
     name: 'WET/wavax',
-    address: '0xEe25009C093A06896aCf29Cf93386EcC00b1714B'
+    address: '0xEe25009C093A06896aCf29Cf93386EcC00b1714B',
+    exchange: "trader joe"
 },
 {
     name: 'lyd/wavax',
-    address: '0x61268404ce4C36999A08274401BBeA3d1d7f0092'
-}
-
-
-
+    address: '0x61268404ce4C36999A08274401BBeA3d1d7f0092',
+    exchange: "trader joe"
+},
+{
+    name: 'png/wavax',
+    address: '0xd7538cabbf8605bde1f4901b47b8d42c61de0367',
+    exchange: "pangolin"
+},
+{
+    name: 'WETH.e/WAVAX',
+    address: '0x7c05d54fc5cb6e4ad87c6f5db3b807c94bb89c52',
+    exchange: "pangolin"
+},
+{
+    name: 'WAVAX/USDT.e',
+    address: '0xe28984e1ee8d431346d32bec9ec800efb643eef4',
+    exchange: "pangolin"
+},
+{
+    name: 'USDC.e/WAVAX',
+    address: '0xbd918ed441767fe7924e99f6a0e0b568ac1970d9',
+    exchange: "pangolin"
+},
+{
+    name: 'QI/WAVAX',
+    address: '0xe530dc2095ef5653205cf5ea79f8979a7028065c',
+    exchange: "pangolin"
+},
+{
+    name: 'WAVAX/DAI.e',
+    address: '0xba09679ab223c6bdaf44d45ba2d7279959289ab0',
+    exchange: "pangolin"
+},
+{
+    name: 'LINK.e/WAVAX',
+    address: '0x5875c368cddd5fb9bf2f410666ca5aad236dabd4',
+    exchange: "pangolin"
+},
+{
+    name: 'YAK/WAVAX',
+    address: '0xd2f01cd87a43962fd93c21e07c1a420714cc94c9',
+    exchange: "pangolin"
+},
+{
+    name: 'WBTC.e/WAVAX',
+    address: '0x5764b8d8039c6e32f1e5d8de8da05ddf974ef5d3',
+    exchange: "pangolin"
+},
+{
+    name: 'WAVAX/ETH',
+    address: '0x1acf1583bebdca21c8025e172d8e8f2817343d65',
+    exchange: "pangolin"
+},
+{
+    name: 'WET/WAVAX',
+    address: '0xb714d14ee6b5b194644e206c2342b8d95efb6379',
+    exchange: "pangolin"
+},
+{
+    name: 'WALBT/WAVAX',
+    address: '0x4555328746f1b6a9b03de964c90ecd99d75bffbc',
+    exchange: "pangolin"
+},
+{
+    name: 'PNG-SNOB',
+    address: '0x97b4957df08e185502a0ac624f332c7f8967ee8d',
+    exchange: "pangolin"
+},
+{
+    name: 'APEIN/WAVAX',
+    address: '0x8ded946a4b891d81a8c662e07d49e4daee7ab7d3',
+    exchange: "pangolin"
+},
+{
+    name: 'AAVE.e/WAVAX',
+    address: '0xc3e6d9f7a3a5e3e223356383c7c055ee3f26a34f',
+    exchange: "trader joe"
+},
+{
+    name: 'LINK/e-USDC.e',
+    address: '0xb9f425bc9af072a91c423e31e9eb7e04f226b39d',
+    exchange: "trader joe"
+},
+{
+    name: 'WETH/e-WAVAX',
+    address: '0xfe15c2695f1f920da45c30aae47d11de51007af9',
+    exchange: "trader joe"
+},
+{
+    name: 'USDC/e-WAVAX',
+    address: '0xa389f9430876455c36478deea9769b7ca4e3ddb1',
+    exchange: "trader joe"
+},
+{
+    name: 'WAVAX/SNOB',
+    address: '0x8fb5bd3ac8efd05dacae82f512dd03e14aadab73',
+    exchange: "trader joe"
+},
+{
+    name: 'GB/WAVAX',
+    address: '0x7ec396ecbe2186bc7d624527c776a66c55aa86d6',
+    exchange: "trader joe"
+},
+{
+    name: 'WAVAX/BIFI',
+    address: '0x361221991b3b6282ff3a62bc874d018bfaf1f8c8',
+    exchange: "trader joe"
+},
+{
+    name: 'WAVAX/XAVA',
+    address: '0x72c3438cf1c915ecf5d9f17a6ed346b273d5bf71',
+    exchange: "trader joe"
+},
 ]
+
 
 
 
