@@ -219,7 +219,7 @@ export const PriceFetcher = () => {
 
     const addCustomLabel = function (address, label) {
 
-        const oldItems = JSON.parse(localStorage.getItem('customLabels')) || []
+        const oldLabels = JSON.parse(localStorage.getItem('customLabels')) || []
         
         const newItem = {
             'address': address,
@@ -227,20 +227,20 @@ export const PriceFetcher = () => {
         }
 
         const resetLabel = label
-        const getIndexOfDuplicateLabel = oldItems.findIndex(addr => addr.address === address)
+        const getIndexExisitingLabel = oldLabels.findIndex(addr => addr.address === address)
         
-        if(getIndexOfDuplicateLabel !== -1) {
+        if(getIndexExisitingLabel !== -1) {
         
             if(resetLabel === "") {
-                oldItems.splice(getIndexOfDuplicateLabel, 1)
-                return localStorage.setItem('customLabels', JSON.stringify(oldItems))
+                oldLabels.splice(getIndexExisitingLabel, 1)
+                return localStorage.setItem('customLabels', JSON.stringify(oldLabels))
             }
 
-            oldItems.splice(getIndexOfDuplicateLabel, 1)
+            oldLabels.splice(getIndexExisitingLabel, 1)
         }
 
-        oldItems.push(newItem)
-        localStorage.setItem('customLabels', JSON.stringify(oldItems))
+        oldLabels.push(newItem)
+        localStorage.setItem('customLabels', JSON.stringify(oldLabels))
     }
 
     const SwapData = () => {
@@ -297,14 +297,9 @@ export const PriceFetcher = () => {
             const executionTimestamp = moment.unix(swap.timestamp).fromNow()
             const swapAddress = swap.to
             const swapAddressShortened = customLabelAddr === null ? swapAddress.substr(0, 5) + "..." + swapAddress.substr(-3) : customLabelAddr
-
             const swapPerEntity = countByAddress > 1 ? `(${countByAddress})` : ''
-
-            // gets execution swap price
             const executionPrice = baseAmount !== '0' ? (Number(quoteAmount) / Number(baseAmount)).toString() : undefined
-            
             const showSide = storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide')
-            // 0 = both, 1 = bids, 2 = asks
 
             const displaySwapDirection = showSide === 1 ? isBuy : showSide === 2 ? isSell : showSide === 0 ? (isSell || isBuy) : undefined
             return displaySwapDirection && <tr key={key} className={isSell ? '_row row-sell' + (isHighlight ? ' big' : '') : isBuy ? '_row row-buy' + (isHighlight ? ' big' : '') : '_row lp'}>      
@@ -338,19 +333,17 @@ export const PriceFetcher = () => {
                            <div className="token--information">
                                 <div className="row">
                                     <div className="col-md-6 col-xs-6">
-                                        {
-                                            joeTokenList.tokens.map((token, key) => {
-                                                if(token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) { 
-                                                    return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI}></img> 
-                                                }
-                                                return null
-                                            })
-                                        }
-                                            <div className="price--coingecko">
-                                                <span>${formatMoney(coinGeckoPrice.price)} </span>
-                                                <span className={Number(coinGeckoPrice.priceChange) < 0 ? 'pricechange negative' : 'pricechange positive'}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
-                                            </div>
+                                        {joeTokenList.tokens.map((token, key) => {
+                                            if(token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) { 
+                                                return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI}></img> 
+                                            }
+                                            return null
+                                        })}
+                                        <div className="price--coingecko">
+                                            <span>${formatMoney(coinGeckoPrice.price)} </span>
+                                            <span className={Number(coinGeckoPrice.priceChange) < 0 ? 'pricechange negative' : 'pricechange positive'}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
                                         </div>
+                                    </div>
                                 </div>
                                 <h2>{token0.symbol}-{token1.symbol}</h2>
                                 <span className="contract-information">{token0.id}</span> <span className="contract-information">{token1.id}</span>
