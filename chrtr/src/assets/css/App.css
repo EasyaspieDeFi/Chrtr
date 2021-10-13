@@ -90,6 +90,11 @@ header .search-field:focus {
   font-size: .6rem;
 }
 
+.token-address.not-found {
+  font-weight: bold;
+  color: #3146D2;
+}
+
 .token-name, .token-address {
   display: block;
 }
@@ -476,4 +481,20 @@ a {
 
 .padding-info {
   z-index: 99999;
+}
+
+.exchange {
+  font-size: .8rem;
+  font-weight: bold;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 10px;
+}
+
+.exchange.png {
+  color: #f97316;
+}
+
+.exchange.tj {
+  color: #e84142;
 }

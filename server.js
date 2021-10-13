@@ -73,6 +73,61 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
         }
     }`
 
+    const pngQuery = (address) => `{
+        swaps(first: ${displayTrades}, orderBy: timestamp, orderDirection: desc,
+            where: {
+                pair: "${address}"
+            }) {
+                amountUSD
+                timestamp
+                amount0In
+                amount1In
+                amount0Out
+                amount1Out
+                to
+                sender
+                logIndex
+                pair {
+                    id
+                    
+                    token0Price
+                    token1Price
+                    token0 {
+                        symbol
+                        id
+                        decimals
+                        name
+                    }
+        
+                    token1 {
+                        symbol
+                        id
+                        decimals
+                        name
+                    }
+                }
+            transaction {
+                id
+                timestamp
+                swaps {
+                    pair{
+                        token0{
+                            id
+                            symbol
+                        }
+                        token1{
+                            id
+                            symbol
+                        }
+                        token0Price
+                        token1Price
+                    }
+                    to
+                }   
+            }
+        }
+    }`
+
     try {
         const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange'
         const response = await fetch(SG_URL, {
@@ -84,10 +139,34 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
         })
 
         const resp = await response.json()
-        res.json(resp)
+        
+        // If it's empty lets try to find the coin on Pangolin?
+        if(resp.data.swaps.length === 0) {
+            console.log(`[PNG] Call made: contract address: ${address} - ${new Date()}`)
+            try {
+                const SG_URL = 'https://api.thegraph.com/subgraphs/name/dasconnor/pangolin-dex'
+                const response = await fetch(SG_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query: pngQuery(address)
+                    })
+                })
+        
+                const resp = await response.json()
+                let manipulateArr = Object.assign(resp, { exchange: "pangolin" })
+                res.json(manipulateArr)
+            } catch (error) {
+                console.log(error)
+            }
+        } else {
+            res.json(resp)
+        }
+
     } catch (error) {
         console.log(error)
     }
+    
 })
 
 app.get('/chart/:token0/:token1', async (req, res, next) => {

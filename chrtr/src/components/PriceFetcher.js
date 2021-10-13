@@ -43,10 +43,10 @@ export const PriceFetcher = () => {
 
     const [chartData, setChartData] = useState()
     const [chartRendered, setChartRendered] = useState(false)
+    const [exchange, setExchange] = useState()
 
     useEffect(() => {
 
-        // Parse 
         const parsed = queryString.parse(window.location.search)
         if(!parsed.symbol || !/0x[a-fA-F0-9]{40}/.test(parsed.symbol) || Object.keys(parsed).length === 0) {
             try {
@@ -60,8 +60,11 @@ export const PriceFetcher = () => {
 
             const API_URL = `api/${marketPair}/${displayTradesMAX}`
             const response = await fetch(API_URL)
+            
             await response.json().then(res => {
+                setExchange(res.exchange === undefined ? "trader joe" : res.exchange) // For now
                 setData(res.data)
+                
                 setIsLoading(false)
 
                 let getToken0Info = res.data.swaps[0].pair.token0
@@ -98,6 +101,7 @@ export const PriceFetcher = () => {
 
         let tradeStorage = storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')
         let refreshStorage = storage.loadStorageState('refreshInterval') === undefined ? refreshInterval : storage.loadStorageState('refreshInterval')
+        
         fetchMarketPairData(parsed.symbol, tradeStorage) 
 
         // interval, fetch new data
@@ -111,6 +115,7 @@ export const PriceFetcher = () => {
 
 
     useEffect(() => {
+
           async function fetchCandles(token0, token1) {
             
             if(token0 === "" || token1 === "")   
@@ -131,11 +136,6 @@ export const PriceFetcher = () => {
           fetchCandles(token0.id, token1.id)
 
       }, [token0, token1])
-
-
-    // ideas;
-    // - search input for specific addresses "from" (to in api)
-    // - current addresses are sliced atm, option to copy full address on click?
 
     const CountTotals = ({ side, placeholder }) => {
 
@@ -334,6 +334,7 @@ export const PriceFetcher = () => {
                            <div className="token--information">
                                 <div className="row">
                                     <div className="col-md-6 col-xs-6">
+                                        <span className={exchange === "trader joe" ? 'exchange tj' : 'exchange png'}>{exchange}</span>
                                         {joeTokenList.tokens.map((token, key) => {
                                             if(token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) { 
                                                 return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI}></img> 
@@ -352,9 +353,7 @@ export const PriceFetcher = () => {
                         </div>
                     </div>
                 </div>
-                <div className="chartarea"> 
-                    <RenderLineChart />
-                </div>
+                <div className="chartarea"> <RenderLineChart /> </div>
            </div>
         )
     }
@@ -383,12 +382,16 @@ export const PriceFetcher = () => {
 
     const SearchBlock = () => (
         
+        
        <>
             {filteredTokens ? 
                 <div className="searchresults">
                    <ul>
-                        {filteredTokens && tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '').map((token, key) => (
-                            <li key={['recipient', key].join('_')}>
+                        {
+                          
+                        tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '')
+                        .map((token, key) => (
+                            <li key={key}>
                                 <a href={'?symbol=' + token.address}>
                                     <div className="wrap container-fluid">
                                         <div className="row middle-xs">
@@ -405,13 +408,34 @@ export const PriceFetcher = () => {
                                 </a>
                             </li>
                         ))}
+                        {
+                            tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '').length === 0 
+                            ? <li key={1}>
+                            <a href={'?symbol=' + filteredTokens}>
+                                <div className="wrap container-fluid">
+                                    <div className="row middle-xs">
+                                        <div className="col-md-12">
+                                        <span className="token-address not-found">
+                                            GO TO
+                                        </span>
+                                        <span className="token-name">
+                                            {filteredTokens}
+                                        </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                            : ''
+                            
+                        }
+                        
                     </ul>
                 </div> : '' }
        </>
     )
 
     
-
     const ErrorState = () => {
         return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>Could not fetch data ... {appError.message} </p>
     }
@@ -444,21 +468,6 @@ export const PriceFetcher = () => {
         </ResponsiveContainer>
     )
 
-    const handleSearch = (e) => {
-        setFilterTokens(e.target.value.toLowerCase())
-        console.log("I am here")
-    }
-
-    const RenderSearchInput = () => (
-        <input 
-            value={filteredTokens}
-            onChange={e => handleSearch(e)}
-            className="search-field" 
-            type="text" 
-            placeholder="Search token" 
-        />
-    )
-
     return(
         <>  
         { appError.status === true ? <ErrorState /> : 
@@ -470,13 +479,13 @@ export const PriceFetcher = () => {
                                 <h1>CHRTR</h1>
                             </div>
                             <div className="col-md-6 col-xs-6">
-                            <input 
-            value={filteredTokens}
-            onChange={e => setFilterTokens(e.target.value.toLowerCase())}
-            className="search-field" 
-            type="text" 
-            placeholder="Search token" 
-        />
+                                <input 
+                                    value={filteredTokens}
+                                    onChange={e => setFilterTokens(e.target.value.toLowerCase())}
+                                    className="search-field" 
+                                    type="text" 
+                                    placeholder="Search token name or address" 
+                                />
                             </div>
                             <div className="col-md col-xs col-end">
                                <div className="wrapper--settings">
