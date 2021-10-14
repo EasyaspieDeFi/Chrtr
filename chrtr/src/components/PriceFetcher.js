@@ -5,15 +5,16 @@ import tokens from "../utils/datafeed/tokenlist"
 import joeTokenList from "../utils/datafeed/joe.tokenlist"
 import { FillerLoadingData, FillerHeader } from "../utils/preloadElements"
 import * as storage from '../utils/localstorage'
+// Clean up the icons
 import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
 import settingsIcon from '../assets/images/settings_white_24dp.svg'
 import closeIcon from '../assets/images/close_white_24dp.svg'
 import editIcon from '../assets/images/edit_white_18dp.svg'
-// import northWestIcon from '../assets/images/north_west_white_18dp.svg'
-// import northEastIcon from '../assets/images/north_east_white_18dp.svg'
+// Clean up the icons
 import queryString from 'query-string'
 import _ from 'lodash'
+import 'animate.css'
 
 import { AreaChart, Area, ResponsiveContainer } from 'recharts';
 
@@ -26,6 +27,7 @@ export const PriceFetcher = () => {
     const [displayTrades, setDisplayTrades] = useState(100)
     const [tradeSide, setTradeSide] = useState(0)
     const [isMenuOpened, setMenuIsOpened] = useState(false)
+    const [isBookmarksOpened, setBookmarksIsOpened] = useState(false)
     const [refreshInterval, setRefreshInterval] = useState(30)
     const [coinGeckoPrice, setCoinGeckoPrice] = useState({ price: 0, priceChange: 0})
     const [filteredTokens, setFilterTokens] = useState('')
@@ -43,6 +45,7 @@ export const PriceFetcher = () => {
     const [chartData, setChartData] = useState()
     const [chartRendered, setChartRendered] = useState(false)
     const [exchange, setExchange] = useState()
+    const [currentAddress, setCurrentAddress] = useState()
 
     useEffect(() => {
 
@@ -54,6 +57,8 @@ export const PriceFetcher = () => {
                 return setAppError({ status: true, message: err.toString(), code: Object.keys(parsed).length === 0 ? 1 : 0 })
             }
         } 
+
+        setCurrentAddress(parsed.symbol)
 
         async function fetchMarketPairData(marketPair, displayTradesMAX) {
 
@@ -327,11 +332,48 @@ export const PriceFetcher = () => {
         })
     }
 
+    const AddBookmark = (tokenPair1, tokenPair2, tokenAddress, exchange) => {
+
+        const savedBookmarks = JSON.parse(localStorage.getItem('bookmarks')) || []
+        
+        const newBookmark = {
+            'address': tokenAddress,
+            'pair1': tokenPair1,
+            'pair2': tokenPair2,
+            'exchange': exchange
+        }
+
+        const indexExisitingBookmark = savedBookmarks.findIndex(addr => addr.address === tokenAddress)
+        
+        if(indexExisitingBookmark !== -1) {       
+            savedBookmarks.splice(indexExisitingBookmark, 1)
+            forceUpdate()
+            return localStorage.setItem('bookmarks', JSON.stringify(savedBookmarks))
+        }
+
+        savedBookmarks.push(newBookmark)
+        localStorage.setItem('bookmarks', JSON.stringify(savedBookmarks))
+        forceUpdate()
+    }
+
     const TokenInformation =  () => {
         
         if(isLoading)
             return <FillerHeader />
         
+        const localStorageBookmarks = localStorage.getItem('bookmarks')
+        const cBookmarks = JSON.parse(localStorageBookmarks)
+        const lsBookmarks = _.map(cBookmarks)
+    
+        let bookmarkAddress = null
+        lsBookmarks.map(bookmark => {
+            if(bookmark.address === currentAddress) {
+                return bookmarkAddress = bookmark.address
+            }
+    
+            return null
+        })
+
         return (        
            <div className="dotted">
                 <div className="wrap container-fluid">
@@ -341,16 +383,25 @@ export const PriceFetcher = () => {
                                 <div className="row">
                                     <div className="col-md-6 col-xs-6">
                                         <span className={exchange === "trader joe" ? 'exchange tj' : 'exchange png'}>{exchange}</span>
-                                        {joeTokenList.tokens.map((token, key) => {
-                                            if(token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) { 
-                                                return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI}></img> 
-                                            }
-                                            return null
-                                        })}
+                                        <div className="icons-wrapper">
+                                            {joeTokenList.tokens.map((token, key) => {
+                                                if(token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) { 
+                                                    return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI}></img> 
+                                                }
+                                                return null
+                                            })}
+                                        </div>
                                         <div className="price--coingecko">
                                             <span>${formatMoney(coinGeckoPrice.price)} </span>
                                             <span className={Number(coinGeckoPrice.priceChange) < 0 ? 'pricechange negative' : 'pricechange positive'}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
                                         </div>
+                                    </div>
+                                    <div className="col-md-6 col-xs-6 end-md">
+                                        {  
+                                            <div className="bookmark-wrapper">
+                                                <span className={bookmarkAddress === null ? 'animate__animated animate__fadeIn bookmark add' : 'animate__animated animate__fadeIn bookmark remove'} onClick={() => AddBookmark(token0.symbol, token1.symbol, currentAddress, exchange)}></span>
+                                            </div>
+                                        }
                                     </div>
                                 </div>
                                 <h2>{token0.symbol}-{token1.symbol}</h2>
@@ -371,7 +422,7 @@ export const PriceFetcher = () => {
                     <tr>
                         <th>SIDE</th>
                         <th>TOTAL USD</th>
-                        <th>PRICE (AVAX)</th>
+                        <th>PRICE</th>
                         <th>AMOUNT {token0.symbol}</th>
                         <th>TOTAL {token1.symbol}</th>
                         <th>FROM</th>
@@ -386,9 +437,49 @@ export const PriceFetcher = () => {
         </div>
     )
 
-    const SearchBlock = () => (
-        
+    const BookmarksBlock = () => {
+        const localStorageBookmarks = localStorage.getItem('bookmarks')
+        const cBookmarks = JSON.parse(localStorageBookmarks)
+        const lsBookmarks = _.map(cBookmarks)
+    
+        return (
+            (isBookmarksOpened && storage.loadStorageState('bookmarks') !== undefined && (storage.loadStorageState('bookmarks')).length !== 0 ) ?
+               <div className="searchresults no-padding">
+                <ul>
+                    <div className="wrap container-fluid">
+                        <div className="row">
+                            <div className="col-md-12 col-xs-12">
+                                <span className="bookmarked-title">
+                                    <span className="bookmark-icon_small"></span>
+                                    <span className="title">Bookmarked</span>
+                                </span>
+                            </div>
+                            { lsBookmarks.map((bookmark, key) => (
+                                <div className="col-md-4 col-xs-12" key={key}>
+                                    <li>
+                                        <a href={'?symbol=' + bookmark.address}>
+                                            <span className={bookmark.exchange === "pangolin".toLowerCase() ? 'token-exchange png' : 'token-exchange tj'}>
+                                                {bookmark.exchange}
+                                            </span>
+                                            <span className="token-name">
+                                                {bookmark.pair1.toUpperCase()}/{bookmark.pair2.toUpperCase()}
+                                            </span>
+                                            <span className="token-address">
+                                                {bookmark.address}
+                                            </span>
+                                        </a>
+                                    </li>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </ul>
+            </div> : ''
+        )
+    }
 
+    const SearchBlock = () => (
+    
        <>
             {filteredTokens ? 
                 <div className="searchresults">
@@ -442,7 +533,6 @@ export const PriceFetcher = () => {
        </>
     )
 
-    
     const ErrorState = () => {
         return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>Could not fetch data ... {appError.message} </p>
     }
@@ -499,7 +589,8 @@ export const PriceFetcher = () => {
 
                             <div className="col-md col-xs col-end">
                                <div className="wrapper--settings">
-                                <div className="settings">
+                                <div className="settings"> 
+                                        {storage.loadStorageState('bookmarks') !== undefined && (storage.loadStorageState('bookmarks')).length !== 0  && <span className={!isBookmarksOpened ? 'bookmarked animate__animated animate__fadeIn' : 'bookmarked close animate__animated animate__fadeIn'} onClick={() => setBookmarksIsOpened(wasOpened => !wasOpened)}></span> }
                                         <img src={!isMenuOpened ? settingsIcon : closeIcon} alt="buy" className="settings-icon" onClick={() => setMenuIsOpened(wasOpened => !wasOpened)}/>
                                     </div>
                                     { isMenuOpened ? 
@@ -553,6 +644,7 @@ export const PriceFetcher = () => {
                         </div>
                     </div>
                 </header>
+                <BookmarksBlock />
                 <SearchBlock />
                 <TradeInformation />
                 <TokenInformation />

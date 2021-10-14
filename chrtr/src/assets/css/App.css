@@ -72,7 +72,7 @@ header .search-field:focus {
 }
 
 .searchresults ul li {
-  padding: 10px;
+  padding-bottom: 10px;
   /* border-bottom: 1px solid #252525;
   transition: background 0.33s ease-in-out;  */
 }
@@ -488,6 +488,93 @@ a {
 .exchange.tj,
 .token-exchange.tj {
   color: #e84142;
+}
+
+.icons-wrapper {
+  position: relative;
+}
+
+.icons-wrapper img:nth-child(1) {
+  z-index: 2;
+}
+
+.icons-wrapper img:nth-child(2) {
+  z-index: -1;
+  position: absolute;
+  left: 16px;
+}
+
+.bookmark {
+  cursor: pointer;
+  height: 18px;
+  width: 18px;
+  display: inline-block;
+}
+
+.bookmarked {
+  cursor: pointer;
+  height: 24px;
+  width: 24px;
+  display: block;
+  margin-right: 5px;
+}
+
+.bookmarked-title {
+  font-weight: 400;
+  color: #f2cc60;
+  font-size: .7rem;
+  text-transform: uppercase;
+}
+
+.bookmarked-title > span.title {
+  vertical-align: middle;
+
+}
+
+.bookmark-icon_small {
+  opacity: 0.8;
+  height: 18px;
+  width: 18px;
+  vertical-align: middle;
+  display: inline-block;
+  background: url('../images/bookmark_white_18dp.svg');
+}
+
+.no-padding {
+  font-family: 'Roboto', sans-serif;
+  font-weight: 300;
+  background-image: url(../images/dots.svg)!important;
+  background-repeat: repeat-x!important;
+  background-size: inherit!important;
+  background-position: top 100% center,top 80% center;
+}
+
+/* .bookmark-wrapper {
+  background: #e3b341;
+  display: inline-block;
+  border-radius: 5px;
+} */
+
+.searchresults.no-padding ul li {
+  padding: 0;
+  padding-bottom: 15px;
+}
+
+
+.bookmarked {
+  background: url('../images/bookmarks_white_24dp.svg');
+}
+
+.bookmarked.close {
+  background: url('../images/bookmarks_close.svg');
+}
+
+.bookmark.add {
+  background: url('../images/bookmark_add_white_18dp.svg') no-repeat;
+}
+
+.bookmark.remove {
+  background: url('../images/bookmark_remove_white_18dp.svg') no-repeat;
 }
 
 
