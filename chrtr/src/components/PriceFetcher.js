@@ -1,22 +1,24 @@
 import React, { useState, useEffect } from "react"
-import moment from 'moment'
-import { formatMoney } from "../utils/formatmoney"
-import tokens from "../utils/datafeed/tokenlist"
-import joeTokenList from "../utils/datafeed/joe.tokenlist"
-import { FillerLoadingData, FillerHeader } from "../utils/preloadElements"
-import * as storage from '../utils/localstorage'
-// Clean up the icons
+// Images
 import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
 import settingsIcon from '../assets/images/settings_white_24dp.svg'
 import closeIcon from '../assets/images/close_white_24dp.svg'
 import editIcon from '../assets/images/edit_white_18dp.svg'
-// Clean up the icons
+// Vendors
+import moment from 'moment'
+import { AreaChart, Area, ResponsiveContainer } from 'recharts'
 import queryString from 'query-string'
 import _ from 'lodash'
 import 'animate.css'
-
-import { AreaChart, Area, ResponsiveContainer } from 'recharts';
+// Utils 
+import { formatMoney } from "../utils/formatmoney"
+import tokens from "../utils/datafeed/tokenlist"
+import joeTokenList from "../utils/datafeed/joe.tokenlist"
+import { FillerLoadingData, FillerHeader } from "../utils/preloadElements"
+import * as storage from '../utils/localstorage'
+import getCandlestickData from "../utils/chartFetch"
+import getMarketPairData from "../utils/marketPair"
 
 export const PriceFetcher = () => {
 
@@ -32,8 +34,7 @@ export const PriceFetcher = () => {
     const [coinGeckoPrice, setCoinGeckoPrice] = useState({ price: 0, priceChange: 0})
     const [filteredTokens, setFilterTokens] = useState('')
     const [, forceUpdate] = React.useReducer(x => x + 1, 0)
-    // eslint-disable-next-line
-    const [tokenList, setTokenList] = useState()
+
     const [appError, setAppError] = useState({ status: false, message: "", code: ""})
 
     const [token0, setToken0] = useState({ id: "", name: "", symbol: "" })
@@ -43,7 +44,6 @@ export const PriceFetcher = () => {
     const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
 
     const [chartData, setChartData] = useState()
-    const [chartRendered, setChartRendered] = useState(false)
     const [exchange, setExchange] = useState()
     const [currentAddress, setCurrentAddress] = useState()
 
@@ -58,29 +58,31 @@ export const PriceFetcher = () => {
             }
         } 
 
+        let tradeStorage = storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')
+        let refreshStorage = storage.loadStorageState('refreshInterval') === undefined ? refreshInterval : storage.loadStorageState('refreshInterval')
+
         setCurrentAddress(parsed.symbol)
 
-        async function fetchMarketPairData(marketPair, displayTradesMAX) {
+        function getMarketPair() {
+            const marketData = getMarketPairData(parsed.symbol, tradeStorage)
+            marketData.then(res => {
 
-            const API_URL = `api/${marketPair}/${displayTradesMAX}`
-            const response = await fetch(API_URL)
-            
-            await response.json().then(res => {
                 setExchange(res.exchange === undefined ? "trader joe" : res.exchange) // For now
                 setData(res.data)
                 
                 setIsLoading(false)
-
+        
                 let getToken0Info = res.data.swaps[0].pair.token0
                 let getToken1Info = res.data.swaps[1].pair.token1
-
+        
                 setToken0({ id: getToken0Info.id, name: getToken0Info.name, symbol: getToken0Info.symbol })
                 setToken1({ id: getToken1Info.id, name: getToken1Info.name, symbol: getToken1Info.symbol })
-
+        
                 // Set title
                 document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.to`
 
-                async function coinGeckoPrice() {         
+                // Move
+                async function getCoinGeckoPricing() {         
                     try {
                         let wavaxAddress = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
                         let tokenContractAddress = res.data.swaps[0].pair.token0.id
@@ -99,22 +101,19 @@ export const PriceFetcher = () => {
                     }
                 }
         
-                coinGeckoPrice()
-            })
-            .catch((err) => {
+                getCoinGeckoPricing()
+                
+            }).catch((err) => {
                 console.log(err)
                 setAppError({ status: true, message: "Err: 3005 [server]" })
             })
         }
 
-        let tradeStorage = storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')
-        let refreshStorage = storage.loadStorageState('refreshInterval') === undefined ? refreshInterval : storage.loadStorageState('refreshInterval')
-        
-        fetchMarketPairData(parsed.symbol, tradeStorage) 
+        getMarketPair()
 
         // interval, fetch new data
         const interval = setInterval(() => {
-            fetchMarketPairData(parsed.symbol, tradeStorage) 
+            getMarketPair()
         }, refreshStorage * 1000)
           
         return () => clearInterval(interval)
@@ -122,30 +121,15 @@ export const PriceFetcher = () => {
     }, [displayTrades, minUSDSize, refreshInterval])
 
 
-    useEffect(() => {
+    useEffect(() => {     
 
-          async function fetchCandles(token0, token1) {
-            
-            if(token0 === "" || token1 === "")   
-                return 
-
-            if(chartRendered)
-                return
-
-              const API_URL = `chart/${token0}/${token1}`
-              const response = await fetch(API_URL)
-  
-              await response.json().then(res => {
-                  setChartData(res)
-                  setChartRendered(true)
-              }).catch((err) => {
-                console.log(err)
-            })
-          }
-  
-          fetchCandles(token0.id, token1.id)
+        getCandlestickData(token0.id, token1.id).then(res => {
+            setChartData(res) 
+        }).catch((err) => {
+          console.log(err)
+        })
         // eslint-disable-next-line
-      }, [token0, token1])
+      }, [token0, token1]) 
 
     const CountTotals = ({ side, placeholder }) => {
 
@@ -479,7 +463,6 @@ export const PriceFetcher = () => {
     }
 
     const SearchBlock = () => (
-    
        <>
             {filteredTokens ? 
                 <div className="searchresults">
@@ -525,7 +508,6 @@ export const PriceFetcher = () => {
                             </a>
                         </li>
                             : ''
-                            
                         }
                         
                     </ul>
@@ -575,7 +557,10 @@ export const PriceFetcher = () => {
                     <div className="wrap container-fluid">
                         <div className="row around-md middle-md">
                             <div className="col-md-4 col-xs-4">
-                                <h1>CHRTR</h1>
+                                <h1>
+                                    CHRTR
+                                    <span className="alpha">Alpha</span>
+                                </h1>
                             </div>
                             <div className="col-md-6 col-xs-6">
                                 <input 
