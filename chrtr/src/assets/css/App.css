@@ -152,6 +152,17 @@ code.custom {
   background-color: #168fff;
 }
 
+.alpha {
+  padding: .2em .4em;
+  border-radius: 3px;
+  font-size: .5rem;
+  font-weight: 400;
+  background-color: #206feb;
+  color: currentColor;
+  vertical-align: middle;
+  margin-left: 5px;
+}
+
 .wrapper--settings {
   position: relative;
 }
