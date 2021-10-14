@@ -133,11 +133,13 @@ export const PriceFetcher = () => {
               await response.json().then(res => {
                   setChartData(res)
                   setChartRendered(true)
-              })
+              }).catch((err) => {
+                console.log(err)
+            })
           }
   
           fetchCandles(token0.id, token1.id)
-
+        // eslint-disable-next-line
       }, [token0, token1])
 
     const CountTotals = ({ side, placeholder }) => {
@@ -466,13 +468,12 @@ export const PriceFetcher = () => {
 
     const data = chartData && chartData
     const RenderLineChart = () => (
-        <>
-              
-                <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={data} >
-                        <Area type="monotone" dataKey="close" stroke="#168fff" fill="#202020" />
-                    </AreaChart>
-                </ResponsiveContainer>
+        <>       
+            <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={data} >
+                    <Area type="monotone" dataKey="close" stroke="#168fff" fill="#202020" />
+                </AreaChart>
+            </ResponsiveContainer>
         </>
     )
 
