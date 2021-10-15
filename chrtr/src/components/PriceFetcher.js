@@ -5,12 +5,14 @@ import upArrow from '../assets/images/up.svg'
 import settingsIcon from '../assets/images/settings_white_24dp.svg'
 import closeIcon from '../assets/images/close_white_24dp.svg'
 import editIcon from '../assets/images/edit_white_18dp.svg'
+import infoIcon from '../assets/images/info_black_18dp.svg'
 // Vendors
 import moment from 'moment'
 import { AreaChart, Area, ResponsiveContainer } from 'recharts'
 import queryString from 'query-string'
 import _ from 'lodash'
 import 'animate.css'
+import ReactTooltip from 'react-tooltip'
 // Utils 
 import { formatMoney } from "../utils/formatmoney"
 import tokens from "../utils/datafeed/tokenlist"
@@ -19,6 +21,13 @@ import { FillerLoadingData, FillerHeader } from "../utils/preloadElements"
 import * as storage from '../utils/localstorage'
 import getCandlestickData from "../utils/chartFetch"
 import getMarketPairData from "../utils/marketPair"
+
+// chart
+// import Chart from 'kaktana-react-lightweight-charts'
+// import { createChart } from 'lightweight-charts';
+
+import BigNumber from 'bignumber.js'
+
 
 export const PriceFetcher = () => {
 
@@ -139,8 +148,17 @@ export const PriceFetcher = () => {
                 <span className="totalswaps"><div className="skeleton">$137,025.02</div></span>
             </>
 
-        const isSell = side === "sell" ? true : false
+
+        let isSell = side === "sell" ? false : true
+
+        if(queryString.parse(window.location.search).symbol === "0x454e67025631c065d3cfad6d71e6892f74487a15" 
+        || queryString.parse(window.location.search).symbol === "0xb5c9e891AF3063004a441BA4FaB4cA3D6DEb5626" 
+        || queryString.parse(window.location.search).symbol === "0xd7538cabbf8605bde1f4901b47b8d42c61de0367") {
+            isSell = side === "sell" ? true : false
+        }
+
         const swapEntries = items.swaps
+        
         const countTotalSwapsEntries = swapEntries.filter(swap => swap.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize')) && (isSell ? swap.amount0In : swap.amount0Out) > 0 && swap.amountUSD) 
         const totalSwaps = countTotalSwapsEntries.map(count => (isSell ? count.amount0In : count.amount0Out) > 0 && count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
         
@@ -269,10 +287,10 @@ export const PriceFetcher = () => {
                 return null
             })
             
-            const aIn = swap.amount0In !== '0'
+            const aIn = swap.amount0In !== '0' 
             const aOut = swap.amount0Out !== '0'
             const bIn = swap.amount1In !== '0'
-            const bOut = swap.amount1Out !== '0'
+            const bOut = swap.amount1Out !== '0' 
 
             const usdTradeValue = swap.amountUSD
 
@@ -280,6 +298,18 @@ export const PriceFetcher = () => {
             const isBuy = aOut && bIn && !aIn && !bOut
             const isSell = !aOut && !bIn && aIn && bOut
             const isAddBoth = aOut && bOut && aIn && bIn // sometimes there's a "add" swap which add both a / b pairs (for example in a liquidity pool)
+
+            // New attempt
+            
+            const amount0In = new BigNumber(swap.amount0In)
+            const amount1In = new BigNumber(swap.amount1In)
+            const amount0Out = new BigNumber(swap.amount0Out)
+            const amount1Out = new BigNumber(swap.amount1Out)
+            // wavax pair
+            const token0 = swap.pair.token0.id.toLowerCase() === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7".toLowerCase() ? swap.pair.token1.id : swap.pair.token0.id
+            const direction = (
+                (token0 === swap.transaction.swaps[0].pair.token0.id && !amount0Out.eq(0)) ||
+                (token0 !== swap.transaction.swaps[0].pair.token0.id && !amount1Out.eq(0))) ? "buy" : "sell"
 
             // eslint-disable-next-line
             const type = isBuy ? 'buy' : isSell ? 'sell' : isAddBoth ? 'borrow-both' : '[liq pool]'
@@ -293,17 +323,32 @@ export const PriceFetcher = () => {
             const swapAddress = swap.transaction.swaps[swap.transaction.swaps.length - 1].to //swap.to
             const swapAddressShortened = customLabelAddr === null ? swapAddress.substr(0, 5) + "..." + swapAddress.substr(-3) : customLabelAddr
             const swapPerEntity = countByAddress > 1 ? `(${countByAddress})` : ''
-            const executionPrice = baseAmount !== '0' ? (Number(quoteAmount) / Number(baseAmount)).toString() : undefined
+            //const executionPrice = baseAmount !== '0' ? (Number(quoteAmount) / Number(baseAmount)).toString() : undefined
+
+            const executionPrice = baseAmount !== '0' ? new BigNumber(quoteAmount).dividedBy(baseAmount).toString() : undefined
             const showSide = storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide')
 
-            const displaySwapDirection = showSide === 1 ? isBuy : showSide === 2 ? isSell : showSide === 0 ? (isSell || isBuy) : undefined
+            const displaySwapDirection = showSide === 1 ? direction === 'buy' : showSide === 2 ? direction === 'sell' : showSide === 0 ? (direction === 'sell' || direction === 'buy') : undefined
+            // <tr key={key} className={isSell ? '_row row-sell' + (isHighlight ? ' big' : '') : isBuy ? '_row row-buy' + (isHighlight ? ' big' : '') : '_row lp'}>      
+            // {direction} -{token0} 
+            
+            let directionSwapped = direction === 'sell' ? '_row row-sell' + (isHighlight ? ' big' : '') : direction === 'buy' ? '_row row-buy' + (isHighlight ? ' big' : '') : '_row lp'
+            let arrowDirection = direction === "sell" ? <img src={downArrow} alt="sell" className="arrow down"/> : direction === "buy" ? <img src={upArrow} alt="buy" className="arrow up"/> : 'LP' 
+            
+            // Some pairs seem to be different, temp fix
+            if(queryString.parse(window.location.search).symbol === "0x454e67025631c065d3cfad6d71e6892f74487a15" 
+            || queryString.parse(window.location.search).symbol === "0xb5c9e891AF3063004a441BA4FaB4cA3D6DEb5626" 
+            || queryString.parse(window.location.search).symbol === "0xd7538cabbf8605bde1f4901b47b8d42c61de0367") {
+                directionSwapped = isSell ? '_row row-sell' + (isHighlight ? ' big' : '') : isBuy ? '_row row-buy' + (isHighlight ? ' big' : '') : '_row lp'
+                arrowDirection = isSell ? <img src={downArrow} alt="sell" className="arrow down"/> : isBuy ? <img src={upArrow} alt="buy" className="arrow up"/> : 'LP'
+            }
 
-            return displaySwapDirection && <tr key={key} className={isSell ? '_row row-sell' + (isHighlight ? ' big' : '') : isBuy ? '_row row-buy' + (isHighlight ? ' big' : '') : '_row lp'}>      
-                <td> { isSell ? <img src={downArrow} alt="sell" className="arrow down"/> : isBuy ? <img src={upArrow} alt="buy" className="arrow up"/> : 'LP' }</td>
+            return displaySwapDirection && <tr key={key} className={directionSwapped}>      
+                <td>{arrowDirection}</td>
                 <td>${formatMoney(usdTradeValue)}</td>
                 <td>{formatMoney(executionPrice, 8, ".", ",")}</td>
-                <td>{formatMoney(baseAmount)} </td>
                 <td>{formatMoney(quoteAmount)}</td>
+                <td>{formatMoney(baseAmount, 8, ".", ",")} </td>
                 <td title={swapAddress}>
                     <span className="edit" onClick={() => customLabelPrompt(swapAddress)}>
                         <img src={editIcon} alt="buy" className="editicon"/>
@@ -380,10 +425,13 @@ export const PriceFetcher = () => {
                                             <span className={Number(coinGeckoPrice.priceChange) < 0 ? 'pricechange negative' : 'pricechange positive'}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
                                         </div>
                                     </div>
-                                    <div className="col-md-6 col-xs-6 end-md">
+                                    <div className="col-md-6 col-xs-6 end-md end-xs">
                                         {  
                                             <div className="bookmark-wrapper">
-                                                <span className={bookmarkAddress === null ? 'animate__animated animate__fadeIn bookmark add' : 'animate__animated animate__fadeIn bookmark remove'} onClick={() => AddBookmark(token0.symbol, token1.symbol, currentAddress, exchange)}></span>
+                                                <span data-tip={bookmarkAddress === null ? 'Add to bookmarks' : 'Remove from bookmarks'} className={bookmarkAddress === null ? 'animate__animated animate__fadeIn bookmark add' : 'animate__animated animate__fadeIn bookmark remove'} 
+                                                onClick={() => AddBookmark(token0.symbol, token1.symbol, currentAddress, exchange)}
+                                                ></span>
+
                                             </div>
                                         }
                                     </div>
@@ -407,9 +455,9 @@ export const PriceFetcher = () => {
                         <th>SIDE</th>
                         <th>TOTAL USD</th>
                         <th>PRICE</th>
-                        <th>AMOUNT {token0.symbol}</th>
                         <th>TOTAL {token1.symbol}</th>
-                        <th>FROM</th>
+                        <th>AMOUNT ({token0.symbol})</th>
+                        <th>FROM <img src={infoIcon} alt="information" className="information--tooltip" data-tip="The number represents the amount of transactions made by the address."></img><ReactTooltip place="bottom" type="dark" effect="solid"/></th>
                         <th>TIME</th>
                         <th>TX</th>
                     </tr>

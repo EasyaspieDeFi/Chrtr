@@ -1,5 +1,6 @@
 import express from 'express'
 import fetch from 'cross-fetch'
+import moment from 'moment'
 
 const app = express()
 
@@ -23,6 +24,7 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
             where: {
                 pair: "${address}"
             }) {
+                id
                 amountUSD
                 timestamp
                 amount0In
@@ -78,6 +80,7 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
             where: {
                 pair: "${address}"
             }) {
+                id
                 amountUSD
                 timestamp
                 amount0In
@@ -186,16 +189,20 @@ app.get('/chart/:token0/:token1', async (req, res, next) => {
     const token0 = req.params.token0.toLowerCase()
     const token1 = req.params.token1.toLowerCase()
     
+    //86400
     // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
     const joeQuery = (_token0, _token1) => `{
         candles(where: {token0: "${_token0}", 
           token1: "${_token1}", 
-          period: 86400}, 
+          period: 14400}, 
           orderBy: time, 
-          orderDirection: asc, 
+          orderDirection: desc, 
           first: 42) {
-          close
-          open
+            time
+            high
+            low
+            open
+            close
         }
       }
       `
@@ -211,8 +218,8 @@ app.get('/chart/:token0/:token1', async (req, res, next) => {
         })
 
         const resp = await response.json()
-        
-        res.json(resp.data.candles) //.map(v => ({...v, name: Number(v.close).toString()})
+        console.log(resp)
+        res.json(resp.data.candles) //.map(v => ({...v, time: moment.unix(1629100800).format('YYYY-MM-DD'), close: Number(v.close), high: Number(v.high), low: Number(v.high), open: Number(v.open)}))
         
     } catch (error) {
         console.log(error)

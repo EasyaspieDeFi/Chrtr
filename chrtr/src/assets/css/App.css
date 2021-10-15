@@ -138,6 +138,12 @@ header .search-field:focus {
   vertical-align: middle;
 }
 
+.information--tooltip {
+  vertical-align: sub;
+  width: 14px;
+  height: 14px;
+}
+
 code {
   padding: .2em .4em;
   border-radius: 3px;
