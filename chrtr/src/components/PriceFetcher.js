@@ -269,57 +269,87 @@ export const PriceFetcher = () => {
         savedLabels.push(newLabel)
         localStorage.setItem('customLabels', JSON.stringify(savedLabels))
     }
+    
 
     const SwapData = () => {
 
         let transactions = items.swaps
 
         const now = new Date()
+
+        const countSwapsPerAddress = transactions.map(swapAddr => swapAddr.to) 
+        const totalPerAddress = _.map(_.countBy(countSwapsPerAddress), (val, key) => ({ address: key, total: val }))
+
+        console.log(totalPerAddress)
+
         return transactions.map((swap, key) => {
-            let token1 = swap.pair.token1.symbol
-            let token0 = swap.pair.token0.symbol    
-            
-            console.log(token0)
+            let token1 = swap.pair.token1.id
+            let token0 = swap.pair.token0.id    
+
+            const countByAddress = totalPerAddress.reduce((counter, obj) => obj.address === swap.transaction.swaps[swap.transaction.swaps.length - 1].to && obj.total > 1 ? obj.total : counter, 0)
+            const swapsPerAddress= countByAddress > 1 ? `(${countByAddress})` : ''
+
             // base amount 
-            
             const baseTokenAmount = swap.amount0Out !== "0" ? swap.amount0Out : swap.amount0In
             const quoteTokenAmount = swap.amount1Out !== "0" ? swap.amount1Out : swap.amount1In
+            const executionPrice = baseTokenAmount !== "0" ? new BigNumber(quoteTokenAmount).dividedBy(new BigNumber(baseTokenAmount)).toString() : undefined
+            
+            const WAVAX_ADDRESS = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" // Can't be the base pair 
+            let baseToken = token0 === WAVAX_ADDRESS ? token1 :  token0
+            const type = swap.amount0In === "0" ? "Buy" : "Sell"
+
+            //ICE, BOOFI added
+
+            // 0 = buy, 1 sell
+            let swapSide = 0
+            let isSell = null
+            let isBuy = null
+            if(swap.amount0In !== "0" && baseToken !== token0) {
+                swapSide = 0
+                isBuy = true
+            } else if(swap.amount0In === "0" && baseToken === token0) {
+                swapSide = 0
+                isBuy = true
+            } else {
+                swapSide = 1
+                isSell = true
+            }
+
+            //const isSell = swapSide === 1
+            //const isBuy = swapSide === 0
+
+            //let swapSide = "0" !== swap.amount0In && baseToken !== token0 || "0" === swap.amount0In && baseToken === token0 ? "BUY" : "SELL"
+            //  directionSwapped = isSell ? '_row row-sell' + (isHighlight ? ' big' : '') : isBuy ? '_row row-buy' + (isHighlight ? ' big' : '') : '_row lp'
+
+            const rowColor = isBuy ? "buy" : "sell"
+            const isHighlight = swap.amountUSD > (storage.loadStorageState('highlightOrder') === undefined 
+                                ? highlightOrderSize 
+                                    : storage.loadStorageState('highlightOrder')) && (storage.loadStorageState('highlightOrder') === undefined 
+                                    ? highlightOrderSize : storage.loadStorageState('highlightOrder')) !== 0 
+
+            const swapSymbol0 = swap.amount0In === "0" ? swap.pair.token1.symbol : swap.pair.token0.symbol 
+            const swapSymbol1 = swap.amount1Out === "0" ? swap.pair.token0.symbol: swap.pair.token1.symbol
+
+            const swapDirection = `${swapSymbol0} for ${swapSymbol1}`
+            const arrowDirection = isSell ? <img data-tip={`${swapDirection}`} src={downArrow} alt="sell" className="arrow down"/> : isBuy ? <img data-tip={`${swapDirection}`} src={upArrow} alt="buy" className="arrow up"/> : 'LP'
+
+            // Swap.to and custom labels
+            let customLabelAddr = null
+
+            const swapAddress = swap.transaction.swaps[swap.transaction.swaps.length - 1].to
+            const swapAddressShortened = customLabelAddr === null ? swapAddress.substr(0, 5) + "..." + swapAddress.substr(-3) : customLabelAddr
 
             return (
-                <tr key={key}>
-                    {/* <td>
-                        {token0}{" "}
-                        {token1}
-                    </td> */}
-                    <td>
-                        SWAP {swap.amount0In === "0" 
-                        ? swap.pair.token1.symbol 
-                        : swap.pair.token0.symbol
-                    }{" "}for{" "}
-                    {swap.amount1Out === "0"
-                        ? swap.pair.token0.symbol
-                        : swap.pair.token1.symbol}
-                    </td>
+                <tr key={key} className={`_row row-${rowColor} ${(isHighlight ? ' big' : '')}`}>
+                    <td>{arrowDirection}</td>
                     <td>{currencyFormatter.format(swap.amountUSD)}</td>
+                    <td>{decimalFormatter.format(executionPrice)}</td>
                     <td>{decimalFormatter.format(baseTokenAmount)}</td>
                     <td>{decimalFormatter.format(quoteTokenAmount)}</td>
-                    <td>
-                        {decimalFormatter.format(swap.amount0In === "0" ? swap.amount1In : swap.amount0In)}{" "}
-                        {swap.amount1In === "0" 
-                            ? swap.pair.token0.symbol
-                            : swap.pair.token1.symbol
-                        }   
-                    </td>
-                    <td>
-                        {decimalFormatter.format(swap.amount1Out === "0" ? swap.amount0Out : swap.amount1Out)}{" "}
-                        {swap.amount0Out === "0" || !swap.amount0Out 
-                            ? swap.pair.token1.symbol
-                            : swap.pair.token0.symbol
-                        }
-                    </td>
-                    {/* <td>{formatDistance(now, new Date(swap.timestamp * 1000))} ago</td> */}
-                    <td>6</td>
-                    <td>7</td>
+                    <td><code className={customLabelAddr !== null ? 'custom' : ''}><a href={'https://debank.com/profile/' + swapAddress} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a> {swapsPerAddress}</code></td>
+
+                    <td>{formatDistance(now, new Date(swap.timestamp * 1000))} ago</td>
+                    <td><a href={'https://cchain.explorer.avax.network/tx/' + swap.transaction.id + '/token-transfers'}  target="_blank" rel="noreferrer">View</a></td>
                 </tr>
             )     
 
@@ -527,8 +557,8 @@ export const PriceFetcher = () => {
                         <th>SIDE</th>
                         <th>TOTAL USD</th>
                         <th>PRICE</th>
-                        <th>TOTAL {token1.symbol}</th>
                         <th>AMOUNT ({token0.symbol})</th>
+                        <th>TOTAL {token1.symbol}</th>
                         <th>FROM <img src={infoIcon} alt="information" className="information--tooltip" data-tip="The number represents the amount of transactions made by the address."></img><ReactTooltip place="bottom" type="dark" effect="solid"/></th>
                         <th>TIME</th>
                         <th>TX</th>
