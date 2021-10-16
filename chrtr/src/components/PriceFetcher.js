@@ -28,7 +28,6 @@ import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/sh
 
 import BigNumber from 'bignumber.js'
 import { formatDistance } from 'date-fns'
-import { timeFormat } from "d3-time-format"
 
 export const PriceFetcher = () => {
 
@@ -76,8 +75,8 @@ export const PriceFetcher = () => {
         function getMarketPair() {
             const marketData = getMarketPairData(parsed.symbol, tradeStorage)
             marketData.then(res => {
-
-                setExchange(res.exchange === undefined ? "trader joe" : res.exchange) // For now
+                
+                setExchange(res.data.exchange === undefined ? "trader joe" : res.data.exchange) 
                 setData(res.data)
                 
                 setIsLoading(false)
@@ -144,49 +143,26 @@ export const PriceFetcher = () => {
 
       const CountTotals = ({ side, placeholder }) => {
 
+        if(isLoading)
+            return <>
+                <span className="token-side__info"><div className="skeleton">buys 30</div></span>
+                <span className="totalswaps"><div className="skeleton">$137,025.02</div></span>
+            </>
 
-        return <p>w9</p>
-        // if(isLoading)
-        //     return <>
-        //         <span className="token-side__info"><div className="skeleton">buys 30</div></span>
-        //         <span className="totalswaps"><div className="skeleton">$137,025.02</div></span>
-        //     </>
+        const DISPLAY_CONDITIONS = (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize')) 
 
+        const swapEntries = items.swaps
+        const countTotalSwapsEntries = swapEntries.filter(swap => 
+                swap.amountUSD > DISPLAY_CONDITIONS && (side === "sell" 
+                ? swap.isSell 
+                : swap.isBuy) && swap.amountUSD) 
 
-        // let isSell = side === "sell" ? false : true
-
-        // const swapEntries = items.swaps
-
-        // //
-        // // const token1 = swap.pair.token1.id
-        // // const token0 = swap.pair.token0.id    
-
-        // // let swapSide = 0,
-        // //         isSell = null, 
-        // //         isBuy = null
-
-        // // swapSide = swap.amount0In !== "0" && baseToken !== token0 || swap.amount0In === "0" && baseToken === token0 ? (swapSide = 0, isBuy =! 0 ) : (swapSide = 1, isSell =! 0)
-
-        // // const rowColor = isBuy ? "buy" : "sell"
-
-        // //
+        const totalSwaps = countTotalSwapsEntries.map(count => count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
         
-        // const countTotalSwapsEntries = swapEntries.filter(swap => 
-        //         swap.amountUSD > (storage.loadStorageState('orderSize') === undefined 
-        //         ? minUSDSize 
-        //         : storage.loadStorageState('orderSize')) 
-        //         && (isSell ? swap.amount0In : swap.amount0Out) > 0 && swap.amountUSD
-        //     ) 
-
-        // const totalSwaps = countTotalSwapsEntries.map(count => (isSell ? count.amount0In : count.amount0Out) > 0 && count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
-        
-        //     console.log(countSells)
-
- 
-        // return <>
-        //     <span className="token-side__info">{placeholder} {countTotalSwapsEntries.length} </span>
-        //     <span className="totalswaps">${formatMoney(totalSwaps)} </span>
-        // </>
+        return <>
+            <span className="token-side__info">{placeholder} {countTotalSwapsEntries.length} </span>
+            <span className="totalswaps">${formatMoney(totalSwaps)} </span>
+        </>
     }
 
     const TradeSelectSize = () => (
@@ -277,24 +253,10 @@ export const PriceFetcher = () => {
         localStorage.setItem('customLabels', JSON.stringify(savedLabels))
     }
     
-    // const CountTotals = ({ side, placeholder }) => {
 
-
-    //     let transactions = items.swaps
-    //     transactions.filter(f => f.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize'))).map((swap, key) => {
-    //         console.log(swap)
-    //     })
-
-    //     return <p>What the fuck</p>
-    // }
-
-
-    let [countSells, setCountSells] = useState([])
-    let [countBuys, setCountBuys] = useState(0)
     const SwapData = () => {
 
         let transactions = items.swaps
-
         const now = new Date()
 
         // Totals per address
@@ -307,9 +269,6 @@ export const PriceFetcher = () => {
         const customLabels = _.map(labelStorage)
 
         return transactions.filter(f => f.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize'))).map((swap, key) => {
-
-            const token1 = swap.pair.token1.id
-            const token0 = swap.pair.token0.id    
 
             const countByAddress = totalPerAddress.reduce((counter, obj) => obj.address === swap.transaction.swaps[swap.transaction.swaps.length - 1].to && obj.total > 1 ? obj.total : counter, 0)
             const swapsPerAddress= countByAddress > 1 ? `(${countByAddress})` : ''
@@ -365,8 +324,6 @@ export const PriceFetcher = () => {
                     <td><a href={'https://cchain.explorer.avax.network/tx/' + swap.transaction.id + '/token-transfers'}  target="_blank" rel="noreferrer">View</a></td>
                 </tr>
             )     
-
-            console.log(swap)
         })
     }
 

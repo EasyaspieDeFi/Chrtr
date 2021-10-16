@@ -181,7 +181,6 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
                     return ({
                         ...swap,
                         swapSide: identifySide,
-                        exchange: "pangolin",
                         isSell: isSell ? true : false,
                         isBuy: isBuy ? true : false
                     })
@@ -190,6 +189,7 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
                 res.json({
                     "data": {
                         "swaps": result,
+                        exchange: "pangolin"
                     }
                 })
 
