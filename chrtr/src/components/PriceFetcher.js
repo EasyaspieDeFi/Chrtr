@@ -21,28 +21,15 @@ import { FillerLoadingData, FillerHeader } from "../utils/preloadElements"
 import * as storage from '../utils/localstorage'
 import getCandlestickData from "../utils/chartFetch"
 import getMarketPairData from "../utils/marketPair"
-import { timeFormat } from "d3-time-format"
+import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/shortenAddress'
 // chart
 // import Chart from 'kaktana-react-lightweight-charts'
 // import { createChart } from 'lightweight-charts';
 
 import BigNumber from 'bignumber.js'
-import { format, formatDistance, formatRelative, subDays } from 'date-fns'
+import { formatDistance } from 'date-fns'
+import { timeFormat } from "d3-time-format"
 
-
-const locales = ["en-US"]
-export const currencyFormatter = new Intl.NumberFormat(locales, {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-})
-
-export const decimalFormatter = new Intl.NumberFormat(locales, {
-    style: "decimal",
-    minimumSignificantDigits: 1,
-    maximumSignificantDigits: 4,
-})
-  
 export const PriceFetcher = () => {
 
     const [items, setData] = useState()
@@ -154,32 +141,52 @@ export const PriceFetcher = () => {
         // eslint-disable-next-line
       }, [token0, token1]) 
 
-    const CountTotals = ({ side, placeholder }) => {
 
-        if(isLoading)
-            return <>
-                <span className="token-side__info"><div className="skeleton">buys 30</div></span>
-                <span className="totalswaps"><div className="skeleton">$137,025.02</div></span>
-            </>
+      const CountTotals = ({ side, placeholder }) => {
 
 
-        let isSell = side === "sell" ? false : true
+        return <p>w9</p>
+        // if(isLoading)
+        //     return <>
+        //         <span className="token-side__info"><div className="skeleton">buys 30</div></span>
+        //         <span className="totalswaps"><div className="skeleton">$137,025.02</div></span>
+        //     </>
 
-        const reversedPairs = ["0x454e67025631c065d3cfad6d71e6892f74487a15", "0xb5c9e891AF3063004a441BA4FaB4cA3D6DEb5626", "0xd7538cabbf8605bde1f4901b47b8d42c61de0367", "0x113f413371fc4cc4c9d6416cf1de9dfd7bf747df"]
-        let checkReversed = reversedPairs.includes(queryString.parse(window.location.search).symbol)
 
-        if(checkReversed) {
-            isSell = side === "sell" ? true : false
-        }
+        // let isSell = side === "sell" ? false : true
 
-        const swapEntries = items.swaps
-        const countTotalSwapsEntries = swapEntries.filter(swap => swap.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize')) && (isSell ? swap.amount0In : swap.amount0Out) > 0 && swap.amountUSD) 
-        const totalSwaps = countTotalSwapsEntries.map(count => (isSell ? count.amount0In : count.amount0Out) > 0 && count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
+        // const swapEntries = items.swaps
+
+        // //
+        // // const token1 = swap.pair.token1.id
+        // // const token0 = swap.pair.token0.id    
+
+        // // let swapSide = 0,
+        // //         isSell = null, 
+        // //         isBuy = null
+
+        // // swapSide = swap.amount0In !== "0" && baseToken !== token0 || swap.amount0In === "0" && baseToken === token0 ? (swapSide = 0, isBuy =! 0 ) : (swapSide = 1, isSell =! 0)
+
+        // // const rowColor = isBuy ? "buy" : "sell"
+
+        // //
         
-        return <>
-            <span className="token-side__info">{placeholder} {countTotalSwapsEntries.length} </span>
-            <span className="totalswaps">${formatMoney(totalSwaps)} </span>
-        </>
+        // const countTotalSwapsEntries = swapEntries.filter(swap => 
+        //         swap.amountUSD > (storage.loadStorageState('orderSize') === undefined 
+        //         ? minUSDSize 
+        //         : storage.loadStorageState('orderSize')) 
+        //         && (isSell ? swap.amount0In : swap.amount0Out) > 0 && swap.amountUSD
+        //     ) 
+
+        // const totalSwaps = countTotalSwapsEntries.map(count => (isSell ? count.amount0In : count.amount0Out) > 0 && count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
+        
+        //     console.log(countSells)
+
+ 
+        // return <>
+        //     <span className="token-side__info">{placeholder} {countTotalSwapsEntries.length} </span>
+        //     <span className="totalswaps">${formatMoney(totalSwaps)} </span>
+        // </>
     }
 
     const TradeSelectSize = () => (
@@ -270,58 +277,57 @@ export const PriceFetcher = () => {
         localStorage.setItem('customLabels', JSON.stringify(savedLabels))
     }
     
+    // const CountTotals = ({ side, placeholder }) => {
 
+
+    //     let transactions = items.swaps
+    //     transactions.filter(f => f.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize'))).map((swap, key) => {
+    //         console.log(swap)
+    //     })
+
+    //     return <p>What the fuck</p>
+    // }
+
+
+    let [countSells, setCountSells] = useState([])
+    let [countBuys, setCountBuys] = useState(0)
     const SwapData = () => {
 
         let transactions = items.swaps
 
         const now = new Date()
 
+        // Totals per address
         const countSwapsPerAddress = transactions.map(swapAddr => swapAddr.to) 
         const totalPerAddress = _.map(_.countBy(countSwapsPerAddress), (val, key) => ({ address: key, total: val }))
 
-        console.log(totalPerAddress)
+        // Custom labels
+        const localStorageLabels = localStorage.getItem('customLabels')
+        const labelStorage = JSON.parse(localStorageLabels)
+        const customLabels = _.map(labelStorage)
 
-        return transactions.map((swap, key) => {
-            let token1 = swap.pair.token1.id
-            let token0 = swap.pair.token0.id    
+        return transactions.filter(f => f.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize'))).map((swap, key) => {
+
+            const token1 = swap.pair.token1.id
+            const token0 = swap.pair.token0.id    
 
             const countByAddress = totalPerAddress.reduce((counter, obj) => obj.address === swap.transaction.swaps[swap.transaction.swaps.length - 1].to && obj.total > 1 ? obj.total : counter, 0)
             const swapsPerAddress= countByAddress > 1 ? `(${countByAddress})` : ''
+
+            let customLabelAddr = null
+            customLabels.map(cLabel => {
+                if(cLabel.address === swap.transaction.swaps[swap.transaction.swaps.length - 1].to) {
+                    return customLabelAddr = cLabel.customlabel
+                }
+
+                return null
+            })
 
             // base amount 
             const baseTokenAmount = swap.amount0Out !== "0" ? swap.amount0Out : swap.amount0In
             const quoteTokenAmount = swap.amount1Out !== "0" ? swap.amount1Out : swap.amount1In
             const executionPrice = baseTokenAmount !== "0" ? new BigNumber(quoteTokenAmount).dividedBy(new BigNumber(baseTokenAmount)).toString() : undefined
             
-            const WAVAX_ADDRESS = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" // Can't be the base pair 
-            let baseToken = token0 === WAVAX_ADDRESS ? token1 :  token0
-            const type = swap.amount0In === "0" ? "Buy" : "Sell"
-
-            //ICE, BOOFI added
-
-            // 0 = buy, 1 sell
-            let swapSide = 0
-            let isSell = null
-            let isBuy = null
-            if(swap.amount0In !== "0" && baseToken !== token0) {
-                swapSide = 0
-                isBuy = true
-            } else if(swap.amount0In === "0" && baseToken === token0) {
-                swapSide = 0
-                isBuy = true
-            } else {
-                swapSide = 1
-                isSell = true
-            }
-
-            //const isSell = swapSide === 1
-            //const isBuy = swapSide === 0
-
-            //let swapSide = "0" !== swap.amount0In && baseToken !== token0 || "0" === swap.amount0In && baseToken === token0 ? "BUY" : "SELL"
-            //  directionSwapped = isSell ? '_row row-sell' + (isHighlight ? ' big' : '') : isBuy ? '_row row-buy' + (isHighlight ? ' big' : '') : '_row lp'
-
-            const rowColor = isBuy ? "buy" : "sell"
             const isHighlight = swap.amountUSD > (storage.loadStorageState('highlightOrder') === undefined 
                                 ? highlightOrderSize 
                                     : storage.loadStorageState('highlightOrder')) && (storage.loadStorageState('highlightOrder') === undefined 
@@ -330,25 +336,28 @@ export const PriceFetcher = () => {
             const swapSymbol0 = swap.amount0In === "0" ? swap.pair.token1.symbol : swap.pair.token0.symbol 
             const swapSymbol1 = swap.amount1Out === "0" ? swap.pair.token0.symbol: swap.pair.token1.symbol
 
-            const swapDirection = `${swapSymbol0} for ${swapSymbol1}`
-            const arrowDirection = isSell ? <img data-tip={`${swapDirection}`} src={downArrow} alt="sell" className="arrow down"/> : isBuy ? <img data-tip={`${swapDirection}`} src={upArrow} alt="buy" className="arrow up"/> : 'LP'
+            const swapDirection = `Sold ${swapSymbol0} for ${swapSymbol1}`
+            const arrowDirection = swap.isSell ? <img data-tip={`${swapDirection}`} src={downArrow} alt="sell" className="arrow down"/> : swap.isBuy ? <img data-tip={`${swapDirection}`} src={upArrow} alt="buy" className="arrow up"/> : 'LP'
 
             // Swap.to and custom labels
-            let customLabelAddr = null
-
             const swapAddress = swap.transaction.swaps[swap.transaction.swaps.length - 1].to
-            const swapAddressShortened = customLabelAddr === null ? swapAddress.substr(0, 5) + "..." + swapAddress.substr(-3) : customLabelAddr
+            const swapAddressShortened = customLabelAddr === null ? shortenAddress(swapAddress) : customLabelAddr
 
             return (
-                <tr key={key} className={`_row row-${rowColor} ${(isHighlight ? ' big' : '')}`}>
+                <tr key={key} className={`_row row-${swap.swapSide} ${(isHighlight ? ' big' : '')}`}>
                     <td>{arrowDirection}</td>
                     <td>{currencyFormatter.format(swap.amountUSD)}</td>
                     <td>{decimalFormatter.format(executionPrice)}</td>
                     <td>{decimalFormatter.format(baseTokenAmount)}</td>
                     <td>{decimalFormatter.format(quoteTokenAmount)}</td>
-                    <td><code className={customLabelAddr !== null ? 'custom' : ''}><a href={'https://debank.com/profile/' + swapAddress} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a> {swapsPerAddress}</code></td>
+                    <td>
+                        <span className="edit" onClick={() => customLabelPrompt(swapAddress)}>
+                            <img src={editIcon} alt="buy" className="editicon"/>
+                        </span>
+                        <code className={customLabelAddr !== null ? 'custom' : ''}><a href={'https://debank.com/profile/' + swapAddress} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a> {swapsPerAddress}</code>
+                    </td>
 
-                    <td>{formatDistance(now, new Date(swap.timestamp * 1000))} ago</td>
+                    <td><span data-tip={moment.unix(swap.timestamp).format('LLLL')}>{formatDistance(now, new Date(swap.timestamp * 1000))}</span> ago</td>
                     <td><a href={'https://cchain.explorer.avax.network/tx/' + swap.transaction.id + '/token-transfers'}  target="_blank" rel="noreferrer">View</a></td>
                 </tr>
             )     
@@ -539,7 +548,7 @@ export const PriceFetcher = () => {
                                     </div>
                                 </div>
                                 <h2>{token0.symbol}-{token1.symbol}</h2>
-                                <span className="contract-information">{token0.id}</span> <span className="contract-information">{token1.id}</span>
+                                <span className="contract-information" data-tip={token0.id}>{shortenAddress(token0.id)}</span> <span className="contract-information" data-tip={token1.id}>{shortenAddress(token1.id)}</span>
                            </div>
                         </div>
                     </div>
