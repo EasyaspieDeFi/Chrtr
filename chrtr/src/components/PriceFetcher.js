@@ -343,8 +343,12 @@ export const PriceFetcher = () => {
             const swapAddress = swap.transaction.swaps[swap.transaction.swaps.length - 1].to
             const swapAddressShortened = customLabelAddr === null ? shortenAddress(swapAddress) : customLabelAddr
 
+            // The tradeside e.g. buy/sell/both, 1 = buy. 2 = sell, 0, both
+            const showSide = storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide')
+            const displaySwapDirection = showSide === 1 ? swap.isBuy : showSide === 2 ? swap.isSell : showSide === 0 ? (swap.isSell || swap.isBuy) : undefined
+
             return (
-                <tr key={key} className={`_row row-${swap.swapSide} ${(isHighlight ? ' big' : '')}`}>
+                displaySwapDirection && <tr key={key} className={`_row row-${swap.swapSide} ${(isHighlight ? ' big' : '')}`}>
                     <td>{arrowDirection}</td>
                     <td>{currencyFormatter.format(swap.amountUSD)}</td>
                     <td>{decimalFormatter.format(executionPrice)}</td>
