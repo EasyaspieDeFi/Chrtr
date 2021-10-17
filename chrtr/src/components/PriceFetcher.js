@@ -472,7 +472,7 @@ export const PriceFetcher = () => {
                         </div>
                     </div>
                 </div>
-                {/* <div className="chartarea"> <RenderLineChart /> </div> */}
+                <div className="chartarea"> <RenderLineChart /> </div>
            </div>
         )
     }
@@ -656,7 +656,7 @@ export const PriceFetcher = () => {
                                <div className="wrapper--settings">
                                 <div className="settings"> 
                                         {storage.loadStorageState('bookmarks') !== undefined && (storage.loadStorageState('bookmarks')).length !== 0  && <span className={!isBookmarksOpened ? 'bookmarked animate__animated animate__fadeIn' : 'bookmarked close animate__animated animate__fadeIn'} onClick={() => setBookmarksIsOpened(wasOpened => !wasOpened)}></span> }
-                                        <img src={settingsIcon} alt="buy" className="settings-icon" onClick={(opt) => handleChange()}/>
+                                        <img src={settingsIcon} alt="buy" className="settings-icon" onClick={() => handleChange()}/>
                                         {/* setMenuIsOpened(wasOpened => !wasOpened) */}
                                     </div>
                                 </div>
@@ -673,15 +673,9 @@ export const PriceFetcher = () => {
                 {
                     isMenuOpened ? (
                         <div className="animate__animated animate__fadeIn animate__faster">
-                        <div aria-hidden="true" className="fadeout"></div>s
+                        <div aria-hidden="true" className="fadeout"></div>
                         <div className="settingsmenu" ref={node}>
-                            <img src={closeIcon} alt="buy" className="settings-icon close-modal" onClick={(opt) => handleChange()}/>
-                            
-                            <div className="global">
-                                Global Settings
-                                <p>You can customize the default settings for CHRTR.</p>
-                            </div>
-                            
+                            <img src={closeIcon} alt="buy" className="settings-icon close-modal" onClick={() => setMenuIsOpened(false)}/>
                             <span className="setting--text">Trade side</span>
                             <TradeSideSelect />
                             <span className="setting--text">Min. order size</span>

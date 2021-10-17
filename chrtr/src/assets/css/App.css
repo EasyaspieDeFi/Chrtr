@@ -201,16 +201,12 @@ code.custom {
   max-width: 100%;
   transform: translate(-50%, -50%);
   max-height: 100%;
-
   height: auto;
 }
 
 .fadeout {
-  /* z-index: -1;  */
   position: fixed; 
   inset: 0px; 
-  backdrop-filter: blur(5px);
-
   background-color: rgba(0, 0, 0, 0.5); 
   -webkit-tap-highlight-color: transparent;
 }
