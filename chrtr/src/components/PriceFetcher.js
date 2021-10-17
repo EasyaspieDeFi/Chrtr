@@ -351,112 +351,6 @@ export const PriceFetcher = () => {
         })
     }
 
-    // const SwapData = () => {
-
-    //     let swaps = items.swaps
-
-    //     const countSwapsPerEntity = swaps.map(swapAddr => swapAddr.to) 
-    //     const totalCountPerEntity = _.map(_.countBy(countSwapsPerEntity), (val, key) => ({ address: key, total: val }))
-
-    //     const localStorageLabels = localStorage.getItem('customLabels')
-    //     const labelStorage = JSON.parse(localStorageLabels)
-    //     const customLabels = _.map(labelStorage)
-
-    //     return swaps.filter(f => f.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize'))).map((swap, key) => {
-
-    //         let countByAddress = null
-    //         totalCountPerEntity.map(swapCount => {
-    //             if(swapCount.address === swap.transaction.swaps[swap.transaction.swaps.length - 1].to && swapCount.total > 1) { 
-    //                 return countByAddress = swapCount.total
-    //             }
-
-    //             return null
-    //         })
-
-    //         let customLabelAddr = null
-    //         customLabels.map(cLabel => {
-    //             if(cLabel.address === swap.transaction.swaps[swap.transaction.swaps.length - 1].to) {
-    //                 return customLabelAddr = cLabel.customlabel
-    //             }
-
-    //             return null
-    //         })
-            
-    //         const aIn = swap.amount0In !== '0' 
-    //         const aOut = swap.amount0Out !== '0'
-    //         const bIn = swap.amount1In !== '0'
-    //         const bOut = swap.amount1Out !== '0' 
-
-    //         const usdTradeValue = swap.amountUSD
-
-    //         // a is the base pair, if on swap a is sent and b === 0 than it's a buy swap.
-    //         const isBuy = aOut && bIn && !aIn && !bOut
-    //         const isSell = !aOut && !bIn && aIn && bOut
-    //         const isAddBoth = aOut && bOut && aIn && bIn // sometimes there's a "add" swap which add both a / b pairs (for example in a liquidity pool)
-
-    //         // New attempt
-    //         const amount0In = new BigNumber(swap.amount0In)
-    //         const amount1In = new BigNumber(swap.amount1In)
-    //         const amount0Out = new BigNumber(swap.amount0Out)
-    //         const amount1Out = new BigNumber(swap.amount1Out)
-    //         // wavax pair
-    //         const token0 = swap.pair.token0.id.toLowerCase() === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7".toLowerCase() ? swap.pair.token1.id : swap.pair.token0.id
-    //         const direction = (
-    //             (token0 === swap.transaction.swaps[0].pair.token0.id && !amount0Out.eq(0)) ||
-    //             (token0 !== swap.transaction.swaps[0].pair.token0.id && !amount1Out.eq(0))) ? "buy" : "sell"
-
-    //         // eslint-disable-next-line
-    //         const type = isBuy ? 'buy' : isSell ? 'sell' : isAddBoth ? 'borrow-both' : '[liq pool]'
-
-    //         // !== 0 check to prevent from every swap being highlighted on input reset (defaults to 0)
-    //         const isHighlight = usdTradeValue > (storage.loadStorageState('highlightOrder') === undefined ? highlightOrderSize : storage.loadStorageState('highlightOrder')) &&  (storage.loadStorageState('highlightOrder') === undefined ? highlightOrderSize : storage.loadStorageState('highlightOrder')) !== 0 
-
-    //         const baseAmount = aOut ? swap.amount0Out : swap.amount0In
-    //         const quoteAmount = bOut ? swap.amount1Out : swap.amount1In
-    //         const executionTimestamp = moment.unix(swap.timestamp).fromNow()
-    //         const swapAddress = swap.transaction.swaps[swap.transaction.swaps.length - 1].to //swap.to
-    //         const swapAddressShortened = customLabelAddr === null ? swapAddress.substr(0, 5) + "..." + swapAddress.substr(-3) : customLabelAddr
-    //         const swapPerEntity = countByAddress > 1 ? `(${countByAddress})` : ''
-    //         //const executionPrice = baseAmount !== '0' ? (Number(quoteAmount) / Number(baseAmount)).toString() : undefined
-
-    //         const executionPrice = baseAmount !== '0' ? new BigNumber(quoteAmount).dividedBy(baseAmount).toString() : undefined
-    //         const showSide = storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide')
-
-    //         let displaySwapDirection = showSide === 1 ? direction === 'buy' : showSide === 2 ? direction === 'sell' : showSide === 0 ? (direction === 'sell' || direction === 'buy') : undefined
-    //         // <tr key={key} className={isSell ? '_row row-sell' + (isHighlight ? ' big' : '') : isBuy ? '_row row-buy' + (isHighlight ? ' big' : '') : '_row lp'}>      
-    //         // {direction} -{token0} 
-            
-    //         let directionSwapped = direction === 'sell' ? '_row row-sell' + (isHighlight ? ' big' : '') : direction === 'buy' ? '_row row-buy' + (isHighlight ? ' big' : '') : '_row lp'
-    //         let arrowDirection = direction === "sell" ? <img src={downArrow} alt="sell" className="arrow down"/> : direction === "buy" ? <img src={upArrow} alt="buy" className="arrow up"/> : 'LP' 
-            
-    //         // Some pairs seem to be different, temp fix
-    //         const reversedPairs = ["0x454e67025631c065d3cfad6d71e6892f74487a15", "0xb5c9e891AF3063004a441BA4FaB4cA3D6DEb5626", "0xd7538cabbf8605bde1f4901b47b8d42c61de0367", "0x113f413371fc4cc4c9d6416cf1de9dfd7bf747df"]
-    //         let checkReversed = reversedPairs.includes(queryString.parse(window.location.search).symbol)
-            
-    //         if(checkReversed) {
-    //             directionSwapped = isSell ? '_row row-sell' + (isHighlight ? ' big' : '') : isBuy ? '_row row-buy' + (isHighlight ? ' big' : '') : '_row lp'
-    //             arrowDirection = isSell ? <img src={downArrow} alt="sell" className="arrow down"/> : isBuy ? <img src={upArrow} alt="buy" className="arrow up"/> : 'LP'
-    //             displaySwapDirection = showSide === 1 ? isBuy : showSide === 2 ? isSell : showSide === 0 ? (isSell || isBuy) : undefined
-    //         }
-
-    //         return displaySwapDirection && <tr key={key} className={directionSwapped}>      
-    //             <td>{arrowDirection}</td>
-    //             <td>${formatMoney(usdTradeValue)}</td>
-    //             <td>{formatMoney(executionPrice, 8, ".", ",")}</td>
-    //             <td>{formatMoney(quoteAmount)}</td>
-    //             <td>{formatMoney(baseAmount, 8, ".", ",")} </td>
-    //             <td title={swapAddress}>
-    //                 <span className="edit" onClick={() => customLabelPrompt(swapAddress)}>
-    //                     <img src={editIcon} alt="buy" className="editicon"/>
-    //                 </span>
-    //                 <code className={customLabelAddr !== null ? 'custom' : ''}><a href={'https://debank.com/profile/' + swapAddress} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a> {swapPerEntity}</code>
-    //             </td>
-    //             <td>{executionTimestamp}</td>
-    //             <td><a href={'https://cchain.explorer.avax.network/tx/' + swap.transaction.id + '/token-transfers'}  target="_blank" rel="noreferrer">View</a></td>
-    //         </tr>
-    //     })
-    // }
-
     const AddBookmark = (tokenPair1, tokenPair2, tokenAddress, exchange) => {
 
         const savedBookmarks = JSON.parse(localStorage.getItem('bookmarks')) || []
@@ -562,7 +456,7 @@ export const PriceFetcher = () => {
                         </div>
                     </div>
                 </div>
-                {/* <div className="chartarea"> <RenderLineChart /> </div> */}
+                <div className="chartarea"> <RenderLineChart /> </div>
            </div>
         )
     }
