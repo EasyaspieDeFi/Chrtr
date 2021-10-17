@@ -408,7 +408,8 @@ export const PriceFetcher = () => {
     
             return null
         })
-
+        
+        
         return (        
            <div className="dotted">
                 <div className="wrap container-fluid">
