@@ -148,7 +148,6 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
         
         // If it's empty lets try to find the coin on Pangolin?
         if(resp.data.swaps.length === 0) {
-            console.log(`[PNG] Call made: contract address: ${address} - ${new Date()}`)
             try {
                 const SG_URL = 'https://api.thegraph.com/subgraphs/name/dasconnor/pangolin-dex'
                 const response = await fetch(SG_URL, {
@@ -160,13 +159,73 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
                 })
         
                 const resp = await response.json()
-                let manipulateArr = Object.assign(resp, { exchange: "pangolin" })
-                res.json(manipulateArr)
+                // let manipulateArr = Object.assign(resp, { exchange: "pangolin" })
+
+                const WAVAX_ADDRESS = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" // wavax can't be the base pair 
+                let r = resp.data.swaps
+                let result = r.map(swap => {
+                    const token1 = swap.pair.token1.id
+                    const token0 = swap.pair.token0.id    
+    
+                    let baseToken = token0 === WAVAX_ADDRESS ? token1 :  token0
+                    let swapSide = 0,
+                        isSell = null, 
+                        isBuy = null
+    
+                    swapSide = swap.amount0In !== "0" && baseToken !== token0 || swap.amount0In === "0" && baseToken === token0 ? (swapSide = 0, isBuy =! 0 ) : (swapSide = 1, isSell =! 0)
+                    
+                    const identifySide = isBuy ? "buy" : "sell"
+                    console.log(`[PNG] ${identifySide} - ${swap.transaction.id} - ${swap.pair.token0.symbol}/${swap.pair.token1.symbol}`)
+    
+                    return ({
+                        ...swap,
+                        swapSide: identifySide,
+                        isSell: isSell ? true : false,
+                        isBuy: isBuy ? true : false
+                    })
+                })
+    
+                res.json({
+                    "data": {
+                        "swaps": result,
+                        exchange: "pangolin"
+                    }
+                })
+
             } catch (error) {
                 console.log(error)
             }
         } else {
-            res.json(resp)
+           
+            const WAVAX_ADDRESS = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" // wavax can't be the base pair 
+            let r = resp.data.swaps
+            let result = r.map(swap => {
+                const token1 = swap.pair.token1.id
+                const token0 = swap.pair.token0.id    
+
+                let baseToken = token0 === WAVAX_ADDRESS ? token1 :  token0
+                let swapSide = 0,
+                    isSell = null, 
+                    isBuy = null
+
+                swapSide = swap.amount0In !== "0" && baseToken !== token0 || swap.amount0In === "0" && baseToken === token0 ? (swapSide = 0, isBuy =!0 ) : (swapSide = 1, isSell =!0)
+                
+                const identifySide = isBuy ? "buy" : "sell"
+                console.log(`[JOE] ${identifySide} - ${swap.transaction.id} - ${swap.pair.token0.symbol}/${swap.pair.token1.symbol}`)
+
+                return ({
+                    ...swap,
+                    swapSide: identifySide,
+                    isSell: isSell ? true : false,
+                    isBuy: isBuy ? true : false
+                })
+            })
+
+            res.json({
+                "data": {
+                    "swaps": result
+                }
+            })
         }
 
     } catch (error) {
@@ -218,7 +277,6 @@ app.get('/chart/:token0/:token1', async (req, res, next) => {
         })
 
         const resp = await response.json()
-        console.log(resp)
         res.json(resp.data.candles) //.map(v => ({...v, time: moment.unix(1629100800).format('YYYY-MM-DD'), close: Number(v.close), high: Number(v.high), low: Number(v.high), open: Number(v.open)}))
         
     } catch (error) {

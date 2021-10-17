@@ -6,6 +6,10 @@ import settingsIcon from '../assets/images/settings_white_24dp.svg'
 import closeIcon from '../assets/images/close_white_24dp.svg'
 import editIcon from '../assets/images/edit_white_18dp.svg'
 import infoIcon from '../assets/images/info_black_18dp.svg'
+
+import clipboardIcon from '../assets/images/content_paste_white_18dp.svg'
+import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp.svg'
+
 // Vendors
 import moment from 'moment'
 import { AreaChart, Area, ResponsiveContainer } from 'recharts'
@@ -21,12 +25,14 @@ import { FillerLoadingData, FillerHeader } from "../utils/preloadElements"
 import * as storage from '../utils/localstorage'
 import getCandlestickData from "../utils/chartFetch"
 import getMarketPairData from "../utils/marketPair"
-
+import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/shortenAddress'
 // chart
 // import Chart from 'kaktana-react-lightweight-charts'
 // import { createChart } from 'lightweight-charts';
 
 import BigNumber from 'bignumber.js'
+import { formatDistance } from 'date-fns'
+import CopyToClipboard from "react-copy-to-clipboard";
 
 
 export const PriceFetcher = () => {
@@ -56,6 +62,24 @@ export const PriceFetcher = () => {
     const [exchange, setExchange] = useState()
     const [currentAddress, setCurrentAddress] = useState()
 
+    const [copied, setCopied] = useState();
+
+    useEffect(() => {
+      if (copied !== undefined) {
+        let cancelled = false;
+  
+        setTimeout(() => {
+          if (!cancelled) {
+            setCopied(undefined);
+          }
+        }, 2000);
+  
+        return () => {
+          cancelled = true;
+        };
+      }
+    }, [copied]);
+
     useEffect(() => {
 
         const parsed = queryString.parse(window.location.search)
@@ -76,7 +100,7 @@ export const PriceFetcher = () => {
             const marketData = getMarketPairData(parsed.symbol, tradeStorage)
             marketData.then(res => {
 
-                setExchange(res.exchange === undefined ? "trader joe" : res.exchange) // For now
+                setExchange(res.data.exchange === undefined ? "trader joe" : res.data.exchange) 
                 setData(res.data)
                 
                 setIsLoading(false)
@@ -140,7 +164,8 @@ export const PriceFetcher = () => {
         // eslint-disable-next-line
       }, [token0, token1]) 
 
-    const CountTotals = ({ side, placeholder }) => {
+
+      const CountTotals = ({ side, placeholder }) => {
 
         if(isLoading)
             return <>
@@ -148,19 +173,15 @@ export const PriceFetcher = () => {
                 <span className="totalswaps"><div className="skeleton">$137,025.02</div></span>
             </>
 
-
-        let isSell = side === "sell" ? false : true
-
-        if(queryString.parse(window.location.search).symbol === "0x454e67025631c065d3cfad6d71e6892f74487a15" 
-        || queryString.parse(window.location.search).symbol === "0xb5c9e891AF3063004a441BA4FaB4cA3D6DEb5626" 
-        || queryString.parse(window.location.search).symbol === "0xd7538cabbf8605bde1f4901b47b8d42c61de0367") {
-            isSell = side === "sell" ? true : false
-        }
+        const DISPLAY_CONDITIONS = (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize')) 
 
         const swapEntries = items.swaps
-        
-        const countTotalSwapsEntries = swapEntries.filter(swap => swap.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize')) && (isSell ? swap.amount0In : swap.amount0Out) > 0 && swap.amountUSD) 
-        const totalSwaps = countTotalSwapsEntries.map(count => (isSell ? count.amount0In : count.amount0Out) > 0 && count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
+        const countTotalSwapsEntries = swapEntries.filter(swap => 
+                swap.amountUSD > DISPLAY_CONDITIONS && (side === "sell" 
+                ? swap.isSell 
+                : swap.isBuy) && swap.amountUSD) 
+
+        const totalSwaps = countTotalSwapsEntries.map(count => count.amountUSD).reduce((prevVal, currentVal) => prevVal + Number(currentVal), 0)
         
         return <>
             <span className="token-side__info">{placeholder} {countTotalSwapsEntries.length} </span>
@@ -255,28 +276,26 @@ export const PriceFetcher = () => {
         savedLabels.push(newLabel)
         localStorage.setItem('customLabels', JSON.stringify(savedLabels))
     }
+    
 
     const SwapData = () => {
 
-        let swaps = items.swaps
+        let transactions = items.swaps
+        const now = new Date()
 
-        const countSwapsPerEntity = swaps.map(swapAddr => swapAddr.to) 
-        const totalCountPerEntity = _.map(_.countBy(countSwapsPerEntity), (val, key) => ({ address: key, total: val }))
+        // Totals per address
+        const countSwapsPerAddress = transactions.map(swapAddr => swapAddr.to) 
+        const totalPerAddress = _.map(_.countBy(countSwapsPerAddress), (val, key) => ({ address: key, total: val }))
 
+        // Custom labels
         const localStorageLabels = localStorage.getItem('customLabels')
         const labelStorage = JSON.parse(localStorageLabels)
         const customLabels = _.map(labelStorage)
 
-        return swaps.filter(f => f.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize'))).map((swap, key) => {
+        return transactions.filter(f => f.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize'))).map((swap, key) => {
 
-            let countByAddress = null
-            totalCountPerEntity.map(swapCount => {
-                if(swapCount.address === swap.transaction.swaps[swap.transaction.swaps.length - 1].to && swapCount.total > 1) { 
-                    return countByAddress = swapCount.total
-                }
-
-                return null
-            })
+            const countByAddress = totalPerAddress.reduce((counter, obj) => obj.address === swap.transaction.swaps[swap.transaction.swaps.length - 1].to && obj.total > 1 ? obj.total : counter, 0)
+            const swapsPerAddress= countByAddress > 1 ? `(${countByAddress})` : ''
 
             let customLabelAddr = null
             customLabels.map(cLabel => {
@@ -286,78 +305,49 @@ export const PriceFetcher = () => {
 
                 return null
             })
+
+            // base amount 
+            const baseTokenAmount = swap.amount0Out !== "0" ? swap.amount0Out : swap.amount0In
+            const quoteTokenAmount = swap.amount1Out !== "0" ? swap.amount1Out : swap.amount1In
+            const executionPrice = baseTokenAmount !== "0" ? new BigNumber(quoteTokenAmount).dividedBy(new BigNumber(baseTokenAmount)).toString() : undefined
             
-            const aIn = swap.amount0In !== '0' 
-            const aOut = swap.amount0Out !== '0'
-            const bIn = swap.amount1In !== '0'
-            const bOut = swap.amount1Out !== '0' 
+            const isHighlight = swap.amountUSD > (storage.loadStorageState('highlightOrder') === undefined 
+                                ? highlightOrderSize 
+                                    : storage.loadStorageState('highlightOrder')) && (storage.loadStorageState('highlightOrder') === undefined 
+                                    ? highlightOrderSize : storage.loadStorageState('highlightOrder')) !== 0 
 
-            const usdTradeValue = swap.amountUSD
+            const swapSymbol0 = swap.amount0In === "0" ? swap.pair.token1.symbol : swap.pair.token0.symbol 
+            const swapSymbol1 = swap.amount1Out === "0" ? swap.pair.token0.symbol: swap.pair.token1.symbol
 
-            // a is the base pair, if on swap a is sent and b === 0 than it's a buy swap.
-            const isBuy = aOut && bIn && !aIn && !bOut
-            const isSell = !aOut && !bIn && aIn && bOut
-            const isAddBoth = aOut && bOut && aIn && bIn // sometimes there's a "add" swap which add both a / b pairs (for example in a liquidity pool)
+            const swapDirection = `Sold ${swapSymbol0} for ${swapSymbol1}`
+            const arrowDirection = swap.isSell ? <img data-tip={`${swapDirection}`} src={downArrow} alt="sell" className="arrow down"/> : swap.isBuy ? <img data-tip={`${swapDirection}`} src={upArrow} alt="buy" className="arrow up"/> : 'LP'
 
-            // New attempt
-            
-            const amount0In = new BigNumber(swap.amount0In)
-            const amount1In = new BigNumber(swap.amount1In)
-            const amount0Out = new BigNumber(swap.amount0Out)
-            const amount1Out = new BigNumber(swap.amount1Out)
-            // wavax pair
-            const token0 = swap.pair.token0.id.toLowerCase() === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7".toLowerCase() ? swap.pair.token1.id : swap.pair.token0.id
-            const direction = (
-                (token0 === swap.transaction.swaps[0].pair.token0.id && !amount0Out.eq(0)) ||
-                (token0 !== swap.transaction.swaps[0].pair.token0.id && !amount1Out.eq(0))) ? "buy" : "sell"
+            // Swap.to and custom labels
+            const swapAddress = swap.transaction.swaps[swap.transaction.swaps.length - 1].to
+            const swapAddressShortened = customLabelAddr === null ? shortenAddress(swapAddress) : customLabelAddr
 
-            // eslint-disable-next-line
-            const type = isBuy ? 'buy' : isSell ? 'sell' : isAddBoth ? 'borrow-both' : '[liq pool]'
-
-            // !== 0 check to prevent from every swap being highlighted on input reset (defaults to 0)
-            const isHighlight = usdTradeValue > (storage.loadStorageState('highlightOrder') === undefined ? highlightOrderSize : storage.loadStorageState('highlightOrder')) &&  (storage.loadStorageState('highlightOrder') === undefined ? highlightOrderSize : storage.loadStorageState('highlightOrder')) !== 0 
-
-            const baseAmount = aOut ? swap.amount0Out : swap.amount0In
-            const quoteAmount = bOut ? swap.amount1Out : swap.amount1In
-            const executionTimestamp = moment.unix(swap.timestamp).fromNow()
-            const swapAddress = swap.transaction.swaps[swap.transaction.swaps.length - 1].to //swap.to
-            const swapAddressShortened = customLabelAddr === null ? swapAddress.substr(0, 5) + "..." + swapAddress.substr(-3) : customLabelAddr
-            const swapPerEntity = countByAddress > 1 ? `(${countByAddress})` : ''
-            //const executionPrice = baseAmount !== '0' ? (Number(quoteAmount) / Number(baseAmount)).toString() : undefined
-
-            const executionPrice = baseAmount !== '0' ? new BigNumber(quoteAmount).dividedBy(baseAmount).toString() : undefined
+            // The tradeside e.g. buy/sell/both, 1 = buy. 2 = sell, 0, both
             const showSide = storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide')
+            const displaySwapDirection = showSide === 1 ? swap.isBuy : showSide === 2 ? swap.isSell : showSide === 0 ? (swap.isSell || swap.isBuy) : undefined
 
-            const displaySwapDirection = showSide === 1 ? direction === 'buy' : showSide === 2 ? direction === 'sell' : showSide === 0 ? (direction === 'sell' || direction === 'buy') : undefined
-            // <tr key={key} className={isSell ? '_row row-sell' + (isHighlight ? ' big' : '') : isBuy ? '_row row-buy' + (isHighlight ? ' big' : '') : '_row lp'}>      
-            // {direction} -{token0} 
-            
-            let directionSwapped = direction === 'sell' ? '_row row-sell' + (isHighlight ? ' big' : '') : direction === 'buy' ? '_row row-buy' + (isHighlight ? ' big' : '') : '_row lp'
-            let arrowDirection = direction === "sell" ? <img src={downArrow} alt="sell" className="arrow down"/> : direction === "buy" ? <img src={upArrow} alt="buy" className="arrow up"/> : 'LP' 
-            
-            // Some pairs seem to be different, temp fix
-            if(queryString.parse(window.location.search).symbol === "0x454e67025631c065d3cfad6d71e6892f74487a15" 
-            || queryString.parse(window.location.search).symbol === "0xb5c9e891AF3063004a441BA4FaB4cA3D6DEb5626" 
-            || queryString.parse(window.location.search).symbol === "0xd7538cabbf8605bde1f4901b47b8d42c61de0367") {
-                directionSwapped = isSell ? '_row row-sell' + (isHighlight ? ' big' : '') : isBuy ? '_row row-buy' + (isHighlight ? ' big' : '') : '_row lp'
-                arrowDirection = isSell ? <img src={downArrow} alt="sell" className="arrow down"/> : isBuy ? <img src={upArrow} alt="buy" className="arrow up"/> : 'LP'
-            }
+            return (
+                displaySwapDirection && <tr key={key} className={`_row row-${swap.swapSide} ${(isHighlight ? ' big' : '')}`}>
+                    <td>{arrowDirection}</td>
+                    <td>{currencyFormatter.format(swap.amountUSD)}</td>
+                    <td>{decimalFormatter.format(executionPrice)}</td>
+                    <td>{decimalFormatter.format(baseTokenAmount)}</td>
+                    <td>{decimalFormatter.format(quoteTokenAmount)}</td>
+                    <td>
+                        <span className="edit" onClick={() => customLabelPrompt(swapAddress)}>
+                            <img src={editIcon} alt="buy" className="editicon"/>
+                        </span>
+                        <code className={customLabelAddr !== null ? 'custom' : ''}><a href={'https://debank.com/profile/' + swapAddress} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a> {swapsPerAddress}</code>
+                    </td>
 
-            return displaySwapDirection && <tr key={key} className={directionSwapped}>      
-                <td>{arrowDirection}</td>
-                <td>${formatMoney(usdTradeValue)}</td>
-                <td>{formatMoney(executionPrice, 8, ".", ",")}</td>
-                <td>{formatMoney(quoteAmount)}</td>
-                <td>{formatMoney(baseAmount, 8, ".", ",")} </td>
-                <td title={swapAddress}>
-                    <span className="edit" onClick={() => customLabelPrompt(swapAddress)}>
-                        <img src={editIcon} alt="buy" className="editicon"/>
-                    </span>
-                    <code className={customLabelAddr !== null ? 'custom' : ''}><a href={'https://debank.com/profile/' + swapAddress} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a> {swapPerEntity}</code>
-                </td>
-                <td>{executionTimestamp}</td>
-                <td><a href={'https://cchain.explorer.avax.network/tx/' + swap.transaction.id + '/token-transfers'}  target="_blank" rel="noreferrer">View</a></td>
-            </tr>
+                    <td><span data-tip={moment.unix(swap.timestamp).format('LLLL')}>{formatDistance(now, new Date(swap.timestamp * 1000))}</span> ago</td>
+                    <td><a href={'https://cchain.explorer.avax.network/tx/' + swap.transaction.id + '/token-transfers'}  target="_blank" rel="noreferrer">View</a></td>
+                </tr>
+            )     
         })
     }
 
@@ -437,7 +427,31 @@ export const PriceFetcher = () => {
                                     </div>
                                 </div>
                                 <h2>{token0.symbol}-{token1.symbol}</h2>
-                                <span className="contract-information">{token0.id}</span> <span className="contract-information">{token1.id}</span>
+                                
+
+                                <CopyToClipboard 
+                                    text={token0.id} 
+                                    onCopy={() => setCopied(token0.id)} 
+                                >
+                                    <span className="contract-information">
+                                        {shortenAddress(token0.id)}
+                                        <img className="copy-icon" src={copied === token0.id ? clipboardCheckIcon : clipboardIcon} />
+                                    </span> 
+                                    
+                                </CopyToClipboard>
+
+                                <CopyToClipboard 
+                                    text={token1.id} 
+                                    onCopy={() => setCopied(token1.id)} 
+                                >
+                                    <span className="contract-information">
+                                        {shortenAddress(token1.id)}
+                                        <img className="copy-icon" src={copied === token1.id ? clipboardCheckIcon : clipboardIcon} />
+                                    </span> 
+                                    
+                                </CopyToClipboard>
+
+
                            </div>
                         </div>
                     </div>
@@ -455,8 +469,8 @@ export const PriceFetcher = () => {
                         <th>SIDE</th>
                         <th>TOTAL USD</th>
                         <th>PRICE</th>
-                        <th>TOTAL {token1.symbol}</th>
                         <th>AMOUNT ({token0.symbol})</th>
+                        <th>TOTAL {token1.symbol}</th>
                         <th>FROM <img src={infoIcon} alt="information" className="information--tooltip" data-tip="The number represents the amount of transactions made by the address."></img><ReactTooltip place="bottom" type="dark" effect="solid"/></th>
                         <th>TIME</th>
                         <th>TX</th>

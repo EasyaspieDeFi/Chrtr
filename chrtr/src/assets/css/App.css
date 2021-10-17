@@ -144,6 +144,14 @@ header .search-field:focus {
   height: 14px;
 }
 
+.copy-icon {
+  vertical-align: sub;
+  width: 11px;
+  height: 11px;
+  margin-left: 3px;
+  cursor: pointer;
+}
+
 code {
   padding: .2em .4em;
   border-radius: 3px;
@@ -307,6 +315,7 @@ span.setting--text.twitter a  {
   font-weight: 400;
   background-color: #161819;
   color: currentColor;
+  margin-right: 5px;
 }
 
 hr.line {
