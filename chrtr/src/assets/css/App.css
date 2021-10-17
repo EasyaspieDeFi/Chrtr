@@ -518,6 +518,7 @@ a {
 
 .icons-wrapper {
   position: relative;
+  z-index: 1;
 }
 
 .icons-wrapper img:nth-child(1) {
@@ -621,4 +622,11 @@ a {
   100% {
     transform: rotate(359deg);
   }
+}
+
+
+.tt {
+  font-size: 12px;
+  display: block;
+  width: 500px;
 }

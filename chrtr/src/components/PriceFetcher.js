@@ -30,10 +30,6 @@ import getCandlestickData from "../utils/chartFetch"
 import getMarketPairData from "../utils/marketPair"
 import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/helpers'
 
-// chart
-// import Chart from 'kaktana-react-lightweight-charts'
-// import { createChart } from 'lightweight-charts'
-
 export const PriceFetcher = () => {
 
     const [items, setData] = useState()
@@ -150,7 +146,6 @@ export const PriceFetcher = () => {
 
 
     useEffect(() => {     
-
         getCandlestickData(token0.id, token1.id).then(res => {
             setChartData(res) 
         }).catch((err) => {
@@ -271,7 +266,6 @@ export const PriceFetcher = () => {
         savedLabels.push(newLabel)
         localStorage.setItem('customLabels', JSON.stringify(savedLabels))
     }
-    
 
     const SwapData = () => {
 
@@ -430,7 +424,7 @@ export const PriceFetcher = () => {
                                 >
                                     <span className="contract-information">
                                         {shortenAddress(token0.id)}
-                                        <img className="copy-icon" src={copied === token0.id ? clipboardCheckIcon : clipboardIcon} />
+                                        <img className="copy-icon" alt="copy to clipboard" src={copied === token0.id ? clipboardCheckIcon : clipboardIcon} />
                                     </span> 
                                     
                                 </CopyToClipboard>
@@ -441,7 +435,7 @@ export const PriceFetcher = () => {
                                 >
                                     <span className="contract-information">
                                         {shortenAddress(token1.id)}
-                                        <img className="copy-icon" src={copied === token1.id ? clipboardCheckIcon : clipboardIcon} />
+                                        <img className="copy-icon" alt="copy to clipboard" src={copied === token1.id ? clipboardCheckIcon : clipboardIcon} />
                                     </span> 
                                     
                                 </CopyToClipboard>
@@ -451,7 +445,7 @@ export const PriceFetcher = () => {
                         </div>
                     </div>
                 </div>
-                <div className="chartarea"> <RenderLineChart /> </div>
+                {/* <div className="chartarea"> <RenderLineChart /> </div> */}
            </div>
         )
     }
@@ -496,7 +490,7 @@ export const PriceFetcher = () => {
                                 </span>
                             </div>
                             { lsBookmarks.map((bookmark, key) => (
-                                <div className="col-md-4 col-xs-12" key={key}>
+                                <div className="col-md-4 col-xs-4" key={key}>
                                     <li>
                                         <a href={'?symbol=' + bookmark.address}>
                                             <span className={bookmark.exchange === "pangolin".toLowerCase() ? 'token-exchange png' : 'token-exchange tj'}>
@@ -528,7 +522,7 @@ export const PriceFetcher = () => {
                             <div className="row">
                             { tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '')
                                 .map((token, key) => (
-                                    <div className="col-md-4 col-xs-12" key={key}>
+                                    <div className="col-md-4 col-xs-4" key={key}>
                                         <li>
                                             <a href={'?symbol=' + token.address}>
                                                 <span className={token.exchange === "pangolin".toLowerCase() ? 'token-exchange png' : 'token-exchange tj'}>
@@ -595,19 +589,20 @@ export const PriceFetcher = () => {
         </div>
     )
 
-    const data = chartData && chartData
-    const RenderLineChart = () => (
-        <>       
+    const RenderLineChart = () => {
+        const data = chartData
+
+        return (
             <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={data} >
                     <Area type="monotone" dataKey="close" stroke="#168fff" fill="#202020" />
                 </AreaChart>
             </ResponsiveContainer>
-        </>
-    )
+        )
+    }
 
     return(
-        <>  
+        <> 
         { appError.status === true ? <ErrorState /> : 
             <>  
                 <header>

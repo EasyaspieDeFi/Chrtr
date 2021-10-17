@@ -24,6 +24,7 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
             where: {
                 pair: "${address}"
             }) {
+                __typename
                 id
                 amountUSD
                 timestamp
@@ -253,15 +254,18 @@ app.get('/chart/:token0/:token1', async (req, res, next) => {
     const joeQuery = (_token0, _token1) => `{
         candles(where: {token0: "${_token0}", 
           token1: "${_token1}", 
-          period: 14400}, 
+          period: 86400}, 
           orderBy: time, 
-          orderDirection: desc, 
-          first: 42) {
+          orderDirection: asc, 
+          first: 1000
+          skip:0) {
             time
             high
             low
             open
             close
+            __typename
+
         }
       }
       `
@@ -276,8 +280,8 @@ app.get('/chart/:token0/:token1', async (req, res, next) => {
             })
         })
 
-        const resp = await response.json()
-        res.json(resp.data.candles) //.map(v => ({...v, time: moment.unix(1629100800).format('YYYY-MM-DD'), close: Number(v.close), high: Number(v.high), low: Number(v.high), open: Number(v.open)}))
+        const resp = await response.json() //.map(v => ({...v, time: moment.unix(1629100800).format('YYYY-MM-DD')}))
+        res.json(resp.data.candles.map(v => ({...v, time: v.time}))) //.map(v => ({...v, time: moment.unix(1629100800).format('YYYY-MM-DD'), close: Number(v.close), high: Number(v.high), low: Number(v.high), open: Number(v.open)}))
         
     } catch (error) {
         console.log(error)
