@@ -6,6 +6,10 @@ import settingsIcon from '../assets/images/settings_white_24dp.svg'
 import closeIcon from '../assets/images/close_white_24dp.svg'
 import editIcon from '../assets/images/edit_white_18dp.svg'
 import infoIcon from '../assets/images/info_black_18dp.svg'
+
+import clipboardIcon from '../assets/images/content_paste_white_18dp.svg'
+import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp.svg'
+
 // Vendors
 import moment from 'moment'
 import { AreaChart, Area, ResponsiveContainer } from 'recharts'
@@ -28,6 +32,8 @@ import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/sh
 
 import BigNumber from 'bignumber.js'
 import { formatDistance } from 'date-fns'
+import CopyToClipboard from "react-copy-to-clipboard";
+
 
 export const PriceFetcher = () => {
 
@@ -56,6 +62,24 @@ export const PriceFetcher = () => {
     const [exchange, setExchange] = useState()
     const [currentAddress, setCurrentAddress] = useState()
 
+    const [copied, setCopied] = useState();
+
+    useEffect(() => {
+      if (copied !== undefined) {
+        let cancelled = false;
+  
+        setTimeout(() => {
+          if (!cancelled) {
+            setCopied(undefined);
+          }
+        }, 2000);
+  
+        return () => {
+          cancelled = true;
+        };
+      }
+    }, [copied]);
+
     useEffect(() => {
 
         const parsed = queryString.parse(window.location.search)
@@ -75,7 +99,7 @@ export const PriceFetcher = () => {
         function getMarketPair() {
             const marketData = getMarketPairData(parsed.symbol, tradeStorage)
             marketData.then(res => {
-                
+
                 setExchange(res.data.exchange === undefined ? "trader joe" : res.data.exchange) 
                 setData(res.data)
                 
@@ -509,7 +533,31 @@ export const PriceFetcher = () => {
                                     </div>
                                 </div>
                                 <h2>{token0.symbol}-{token1.symbol}</h2>
-                                <span className="contract-information" data-tip={token0.id}>{shortenAddress(token0.id)}</span> <span className="contract-information" data-tip={token1.id}>{shortenAddress(token1.id)}</span>
+                                
+
+                                <CopyToClipboard 
+                                    text={token0.id} 
+                                    onCopy={() => setCopied(token0.id)} 
+                                >
+                                    <span className="contract-information">
+                                        {shortenAddress(token0.id)}
+                                        <img className="copy-icon" src={copied === token0.id ? clipboardCheckIcon : clipboardIcon} />
+                                    </span> 
+                                    
+                                </CopyToClipboard>
+
+                                <CopyToClipboard 
+                                    text={token1.id} 
+                                    onCopy={() => setCopied(token1.id)} 
+                                >
+                                    <span className="contract-information">
+                                        {shortenAddress(token1.id)}
+                                        <img className="copy-icon" src={copied === token1.id ? clipboardCheckIcon : clipboardIcon} />
+                                    </span> 
+                                    
+                                </CopyToClipboard>
+
+
                            </div>
                         </div>
                     </div>

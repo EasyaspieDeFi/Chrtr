@@ -148,7 +148,6 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
         
         // If it's empty lets try to find the coin on Pangolin?
         if(resp.data.swaps.length === 0) {
-            console.log(`[PNG] Call made: contract address: ${address} - ${new Date()}`)
             try {
                 const SG_URL = 'https://api.thegraph.com/subgraphs/name/dasconnor/pangolin-dex'
                 const response = await fetch(SG_URL, {
@@ -176,7 +175,7 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
                     swapSide = swap.amount0In !== "0" && baseToken !== token0 || swap.amount0In === "0" && baseToken === token0 ? (swapSide = 0, isBuy =! 0 ) : (swapSide = 1, isSell =! 0)
                     
                     const identifySide = isBuy ? "buy" : "sell"
-                    console.log(identifySide)
+                    console.log(`[PNG] ${identifySide} - ${swap.transaction.id} - ${swap.pair.token0.symbol}/${swap.pair.token1.symbol}`)
     
                     return ({
                         ...swap,
@@ -212,7 +211,7 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
                 swapSide = swap.amount0In !== "0" && baseToken !== token0 || swap.amount0In === "0" && baseToken === token0 ? (swapSide = 0, isBuy =!0 ) : (swapSide = 1, isSell =!0)
                 
                 const identifySide = isBuy ? "buy" : "sell"
-                console.log(swapSide)
+                console.log(`[JOE] ${identifySide} - ${swap.transaction.id} - ${swap.pair.token0.symbol}/${swap.pair.token1.symbol}`)
 
                 return ({
                     ...swap,
