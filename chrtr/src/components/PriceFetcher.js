@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useRef } from "react"
 // Images
 import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
@@ -6,7 +6,6 @@ import settingsIcon from '../assets/images/settings_white_24dp.svg'
 import closeIcon from '../assets/images/close_white_24dp.svg'
 import editIcon from '../assets/images/edit_white_18dp.svg'
 import infoIcon from '../assets/images/info_black_18dp.svg'
-
 import clipboardIcon from '../assets/images/content_paste_white_18dp.svg'
 import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp.svg'
 
@@ -17,6 +16,10 @@ import queryString from 'query-string'
 import _ from 'lodash'
 import 'animate.css'
 import ReactTooltip from 'react-tooltip'
+import BigNumber from 'bignumber.js'
+import { formatDistance } from 'date-fns'
+import CopyToClipboard from "react-copy-to-clipboard"
+
 // Utils 
 import { formatMoney } from "../utils/formatmoney"
 import tokens from "../utils/datafeed/tokenlist"
@@ -25,15 +28,7 @@ import { FillerLoadingData, FillerHeader } from "../utils/preloadElements"
 import * as storage from '../utils/localstorage'
 import getCandlestickData from "../utils/chartFetch"
 import getMarketPairData from "../utils/marketPair"
-import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/shortenAddress'
-// chart
-// import Chart from 'kaktana-react-lightweight-charts'
-// import { createChart } from 'lightweight-charts';
-
-import BigNumber from 'bignumber.js'
-import { formatDistance } from 'date-fns'
-import CopyToClipboard from "react-copy-to-clipboard";
-
+import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/helpers'
 
 export const PriceFetcher = () => {
 
@@ -49,36 +44,59 @@ export const PriceFetcher = () => {
     const [coinGeckoPrice, setCoinGeckoPrice] = useState({ price: 0, priceChange: 0})
     const [filteredTokens, setFilterTokens] = useState('')
     const [, forceUpdate] = React.useReducer(x => x + 1, 0)
-
     const [appError, setAppError] = useState({ status: false, message: "", code: ""})
-
     const [token0, setToken0] = useState({ id: "", name: "", symbol: "" })
     const [token1, setToken1] = useState({ id: "", name: "", symbol: "" })
+    const [chartData, setChartData] = useState()
+    const [exchange, setExchange] = useState()
+    const [currentAddress, setCurrentAddress] = useState()
+    const [copied, setCopied] = useState()
 
     const displayList = [{ value: 10, label: 10 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
     const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
 
-    const [chartData, setChartData] = useState()
-    const [exchange, setExchange] = useState()
-    const [currentAddress, setCurrentAddress] = useState()
+    const node = useRef()
 
-    const [copied, setCopied] = useState();
+    const handleClickOutside = e => {
+        // clicked in target
+        if (node.current.contains(e.target)) {
+          return
+        }
+        // outside click
+        setMenuIsOpened(false)
+      }
+    
+      const handleChange = () => {
+        setMenuIsOpened(true)
+      }
+    
+      useEffect(() => {
+        if (isMenuOpened) {
+          document.addEventListener("mousedown", handleClickOutside)
+        } else {
+          document.removeEventListener("mousedown", handleClickOutside)
+        }
+    
+        return () => {
+          document.removeEventListener("mousedown", handleClickOutside)
+        }
+      }, [isMenuOpened])
 
     useEffect(() => {
       if (copied !== undefined) {
-        let cancelled = false;
+        let cancelled = false
   
         setTimeout(() => {
           if (!cancelled) {
-            setCopied(undefined);
+            setCopied(undefined)
           }
-        }, 2000);
+        }, 2000)
   
         return () => {
-          cancelled = true;
-        };
+          cancelled = true
+        }
       }
-    }, [copied]);
+    }, [copied])
 
     useEffect(() => {
 
@@ -138,7 +156,7 @@ export const PriceFetcher = () => {
                 
             }).catch((err) => {
                 console.log(err)
-                setAppError({ status: true, message: "Err: 3005 [server]" })
+                setAppError({ status: true, message: "Err: 3005. Refresh the webpage." })
             })
         }
 
@@ -155,7 +173,6 @@ export const PriceFetcher = () => {
 
 
     useEffect(() => {     
-
         getCandlestickData(token0.id, token1.id).then(res => {
             setChartData(res) 
         }).catch((err) => {
@@ -201,7 +218,7 @@ export const PriceFetcher = () => {
                 }}
             >
                 {displayList.map(item => { 
-                    return <option key={item.value} value={item.value}>{item.label}</option>;
+                    return <option key={item.value} value={item.value}>{item.label}</option>
                 })}
             </select>
         </>
@@ -218,7 +235,7 @@ export const PriceFetcher = () => {
                 }}
             >
                 {["Both", "Buys", "Sells"].map((side, key) => { 
-                    return <option key={key} value={key}>{side}</option>;
+                    return <option key={key} value={key}>{side}</option>
                 })}
             </select>
         </>
@@ -235,7 +252,7 @@ export const PriceFetcher = () => {
                 }}
             >
                 {refreshList.map(item => { 
-                    return <option key={item.value} value={item.value}>{item.label}s</option>;
+                    return <option key={item.value} value={item.value}>{item.label}s</option>
                 })}
             </select>
         </>
@@ -276,7 +293,6 @@ export const PriceFetcher = () => {
         savedLabels.push(newLabel)
         localStorage.setItem('customLabels', JSON.stringify(savedLabels))
     }
-    
 
     const SwapData = () => {
 
@@ -392,7 +408,8 @@ export const PriceFetcher = () => {
     
             return null
         })
-
+        
+        
         return (        
            <div className="dotted">
                 <div className="wrap container-fluid">
@@ -435,7 +452,7 @@ export const PriceFetcher = () => {
                                 >
                                     <span className="contract-information">
                                         {shortenAddress(token0.id)}
-                                        <img className="copy-icon" src={copied === token0.id ? clipboardCheckIcon : clipboardIcon} />
+                                        <img className="copy-icon" alt="copy to clipboard" src={copied === token0.id ? clipboardCheckIcon : clipboardIcon} />
                                     </span> 
                                     
                                 </CopyToClipboard>
@@ -446,7 +463,7 @@ export const PriceFetcher = () => {
                                 >
                                     <span className="contract-information">
                                         {shortenAddress(token1.id)}
-                                        <img className="copy-icon" src={copied === token1.id ? clipboardCheckIcon : clipboardIcon} />
+                                        <img className="copy-icon" alt="copy to clipboard" src={copied === token1.id ? clipboardCheckIcon : clipboardIcon} />
                                     </span> 
                                     
                                 </CopyToClipboard>
@@ -501,7 +518,7 @@ export const PriceFetcher = () => {
                                 </span>
                             </div>
                             { lsBookmarks.map((bookmark, key) => (
-                                <div className="col-md-4 col-xs-12" key={key}>
+                                <div className="col-md-4 col-xs-4" key={key}>
                                     <li>
                                         <a href={'?symbol=' + bookmark.address}>
                                             <span className={bookmark.exchange === "pangolin".toLowerCase() ? 'token-exchange png' : 'token-exchange tj'}>
@@ -533,7 +550,7 @@ export const PriceFetcher = () => {
                             <div className="row">
                             { tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '')
                                 .map((token, key) => (
-                                    <div className="col-md-4 col-xs-12" key={key}>
+                                    <div className="col-md-4 col-xs-4" key={key}>
                                         <li>
                                             <a href={'?symbol=' + token.address}>
                                                 <span className={token.exchange === "pangolin".toLowerCase() ? 'token-exchange png' : 'token-exchange tj'}>
@@ -600,19 +617,21 @@ export const PriceFetcher = () => {
         </div>
     )
 
-    const data = chartData && chartData
-    const RenderLineChart = () => (
-        <>       
+    const RenderLineChart = () => {
+        const data = chartData
+
+        return (
             <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={data} >
                     <Area type="monotone" dataKey="close" stroke="#168fff" fill="#202020" />
                 </AreaChart>
             </ResponsiveContainer>
-        </>
-    )
+        )
+    }
+
 
     return(
-        <>  
+        <> 
         { appError.status === true ? <ErrorState /> : 
             <>  
                 <header>
@@ -638,54 +657,9 @@ export const PriceFetcher = () => {
                                <div className="wrapper--settings">
                                 <div className="settings"> 
                                         {storage.loadStorageState('bookmarks') !== undefined && (storage.loadStorageState('bookmarks')).length !== 0  && <span className={!isBookmarksOpened ? 'bookmarked animate__animated animate__fadeIn' : 'bookmarked close animate__animated animate__fadeIn'} onClick={() => setBookmarksIsOpened(wasOpened => !wasOpened)}></span> }
-                                        <img src={!isMenuOpened ? settingsIcon : closeIcon} alt="buy" className="settings-icon" onClick={() => setMenuIsOpened(wasOpened => !wasOpened)}/>
+                                        <img src={settingsIcon} alt="buy" className="settings-icon" onClick={() => handleChange()}/>
+                                        {/* setMenuIsOpened(wasOpened => !wasOpened) */}
                                     </div>
-                                    { isMenuOpened ? 
-                                        <div className="settingsmenu">
-                                            <span className="setting--text">Trade side</span>
-                                            <TradeSideSelect />
-                                            <span className="setting--text">Min. order size</span>
-                                            <input 
-                                                className="input-field" 
-                                                type="text" 
-                                                placeholder="10000" 
-                                                value={storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize')}
-                                                onChange={e => {
-                                                    setMinUSDSize(Number(e.target.value)) 
-                                                    storage.setStorageState('orderSize', Number(e.target.value))
-                                                }} 
-                                            />
-                                            
-                                            <span className="setting--text">Highlight orders above</span>
-                                            <input 
-                                                className="input-field" 
-                                                type="text" 
-                                                value={storage.loadStorageState('highlightOrder') === undefined ? highlightOrderSize : storage.loadStorageState('highlightOrder')}
-                                                placeholder="0" 
-                                                onChange={e => {
-                                                    setHighlightOrderSize(Number(e.target.value))
-                                                    storage.setStorageState('highlightOrder', Number(e.target.value))
-                                                }} 
-                                            />
-                                            
-                                            <span className="setting--text">Show trades</span>
-                                            <TradeSelectSize />
-                                            <hr className="line" />
-                                            <span className="setting--text">Refresh rate</span>
-                                            <SelectInterval />
-                                            
-                                            {Object.keys(localStorage).length === 0 ? '' : <><hr className="line" /><small className="reset" onClick={() => { 
-                                                localStorage.clear()
-                                                forceUpdate()
-                                                setDisplayTrades(100)
-                                            }}>Reset website defaults</small></>}
-                                            <hr className="line" />
-                                            <span className="setting--text twitter">
-                                                <a href="https://twitter.com/VirtualQuery" target="_blank" rel="noreferrer">Created by VQ</a>
-                                            </span>
-                                        </div> 
-                                    : null }
-
                                 </div>
                             </div>
                         </div>
@@ -696,6 +670,85 @@ export const PriceFetcher = () => {
                 <TradeInformation />
                 <TokenInformation />
                 <DataParser />
+
+                {
+                    isMenuOpened ? (
+                        <div className="animate__animated animate__fadeIn animate__faster">
+                        <div aria-hidden="true" className="fadeout"></div>
+                        <div className="settingsmenu" ref={node}>
+                            <img src={closeIcon} alt="buy" className="settings-icon close-modal" onClick={() => setMenuIsOpened(false)}/>
+                            <span className="setting--text">Trade side</span>
+                            <TradeSideSelect />
+                            <span className="setting--text">Min. order size</span>
+                            <input
+                            className="input-field"
+                            type="text"
+                            placeholder="10000"
+                            value={
+                                storage.loadStorageState("orderSize") === undefined
+                                ? minUSDSize
+                                : storage.loadStorageState("orderSize")
+                            }
+                            onChange={(e) => {
+                                setMinUSDSize(Number(e.target.value));
+                                storage.setStorageState("orderSize", Number(e.target.value));
+                            }}
+                            />
+
+                            <span className="setting--text">Highlight orders above</span>
+                            <input
+                            className="input-field"
+                            type="text"
+                            value={
+                                storage.loadStorageState("highlightOrder") === undefined
+                                ? highlightOrderSize
+                                : storage.loadStorageState("highlightOrder")
+                            }
+                            placeholder="0"
+                            onChange={(e) => {
+                                setHighlightOrderSize(Number(e.target.value));
+                                storage.setStorageState("highlightOrder", Number(e.target.value));
+                            }}
+                            />
+
+                            <span className="setting--text">Show trades</span>
+                            <TradeSelectSize />
+                            <hr className="line" />
+                            <span className="setting--text">Refresh rate</span>
+                            <SelectInterval />
+
+                            {Object.keys(localStorage).length === 0 ? (
+                            ""
+                            ) : (
+                            <>
+                                <hr className="line" />
+                                <small
+                                className="reset"
+                                onClick={() => {
+                                    localStorage.clear();
+                                    forceUpdate();
+                                    setDisplayTrades(100);
+                                }}
+                                >
+                                Reset website defaults
+                                </small>
+                            </>
+                            )}
+                            <hr className="line" />
+                            <span className="setting--text twitter">
+                            <a
+                                href="https://twitter.com/VirtualQuery"
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                Created by VQ
+                            </a>
+                            </span>
+                            </div>
+                        </div>
+                    ) : null
+                    }
+
             </>
         }
         </>

@@ -183,16 +183,45 @@ code.custom {
 
 .settingsmenu {
   z-index: 9999;
-  position: absolute;
+  /* position: absolute; */
   display: inline-block;
-  overflow-y: auto;
+  /* overflow-y: auto;
   overflow-x: hidden;
-  contain: content;
+  contain: content; */
   background: #111111;
   border: 1px solid #181818;
   padding: 0 15px 10px 15px;
   border-radius: 3px;
-  margin-top: 5px;
+  /* margin-top: 5px; */
+
+  top: 50%;
+  left: 50%;
+  outline: 0;
+  position: fixed;
+  max-width: 100%;
+  transform: translate(-50%, -50%);
+  max-height: 100%;
+  height: auto;
+}
+
+.fadeout {
+  position: fixed; 
+  inset: 0px; 
+  background-color: rgba(0, 0, 0, 0.5); 
+  -webkit-tap-highlight-color: transparent;
+}
+
+.close-modal {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  display: block;
+  width: 20px;
+  height: 20px;
+  text-indent: -9999px;
+  background: #3e1010;
+  border: 1px solid #5f1010;
+  border-radius: 30px;
 }
 
 .settingsmenu .input-field {
@@ -251,10 +280,10 @@ span.setting--text.twitter a  {
 .settings-icon {
   cursor: pointer;
 }
-
+/* 
 .settings-icon:hover {
   animation: spinner 1.5s infinite;
-}
+} */
 
 .totals {
   background: #111111;
@@ -518,6 +547,7 @@ a {
 
 .icons-wrapper {
   position: relative;
+  z-index: 1;
 }
 
 .icons-wrapper img:nth-child(1) {
@@ -621,4 +651,11 @@ a {
   100% {
     transform: rotate(359deg);
   }
+}
+
+
+.tt {
+  font-size: 12px;
+  display: block;
+  width: 500px;
 }
