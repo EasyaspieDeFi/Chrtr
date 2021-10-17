@@ -202,7 +202,7 @@ export const PriceFetcher = () => {
         
         return <>
             <span className="token-side__info">{placeholder} {countTotalSwapsEntries.length} </span>
-            <span className="totalswaps">${formatMoney(totalSwaps)} </span>
+            <span className="totalswaps">${formatMoney(totalSwaps)}</span>
         </>
     }
 
@@ -435,9 +435,11 @@ export const PriceFetcher = () => {
                                     <div className="col-md-6 col-xs-6 end-md end-xs">
                                         {  
                                             <div className="bookmark-wrapper">
+                                               <div className={bookmarkAddress === null ? 'box-bookmark green' : 'box-bookmark red'}>
                                                 <span data-tip={bookmarkAddress === null ? 'Add to bookmarks' : 'Remove from bookmarks'} className={bookmarkAddress === null ? 'animate__animated animate__fadeIn bookmark add' : 'animate__animated animate__fadeIn bookmark remove'} 
-                                                onClick={() => AddBookmark(token0.symbol, token1.symbol, currentAddress, exchange)}
-                                                ></span>
+                                                    onClick={() => AddBookmark(token0.symbol, token1.symbol, currentAddress, exchange)}
+                                                    ></span>
+                                                </div>
 
                                             </div>
                                         }
@@ -488,7 +490,7 @@ export const PriceFetcher = () => {
                         <th>PRICE</th>
                         <th>AMOUNT ({token0.symbol})</th>
                         <th>TOTAL {token1.symbol}</th>
-                        <th>FROM <img src={infoIcon} alt="information" className="information--tooltip" data-tip="The number represents the amount of transactions made by the address."></img><ReactTooltip place="bottom" type="dark" effect="solid"/></th>
+                        <th>FROM <img src={infoIcon} alt="information" className="information--tooltip" data-tip="The number e.g. (2) represents the amount of transactions made by the address."></img><ReactTooltip place="bottom" type="dark" effect="solid"/></th>
                         <th>TIME</th>
                         <th>TX</th>
                     </tr>
@@ -506,7 +508,7 @@ export const PriceFetcher = () => {
         const lsBookmarks = _.map(cBookmarks)
     
         return (
-            (isBookmarksOpened && storage.loadStorageState('bookmarks') !== undefined && (storage.loadStorageState('bookmarks')).length !== 0 ) ?
+            isBookmarksOpened ? 
                <div className="searchresults no-padding">
                 <ul>
                     <div className="wrap container-fluid">
@@ -534,6 +536,16 @@ export const PriceFetcher = () => {
                                     </li>
                                 </div>
                             ))}
+
+                            {
+                                storage.loadStorageState('bookmarks') === undefined || (storage.loadStorageState('bookmarks')).length === 0 ? 
+                                    <div className="col-md-12 col-xs-12">
+                                        <span className="token-address not-found bookmarks">
+                                            You have no bookmarked addresses.
+                                        </span>
+                                    </div>
+                                : ''
+                            }
                         </div>
                     </div>
                 </ul>
@@ -576,7 +588,7 @@ export const PriceFetcher = () => {
                                     <div className="row middle-xs">
                                         <div className="col-md-12">
                                         <span className="token-address not-found">
-                                            GO TO
+                                            This address was not found in our search database. Try to visit it however.
                                         </span>
                                         <span className="token-name">
                                             {filteredTokens}
@@ -656,7 +668,8 @@ export const PriceFetcher = () => {
                             <div className="col-md col-xs col-end">
                                <div className="wrapper--settings">
                                 <div className="settings"> 
-                                        {storage.loadStorageState('bookmarks') !== undefined && (storage.loadStorageState('bookmarks')).length !== 0  && <span className={!isBookmarksOpened ? 'bookmarked animate__animated animate__fadeIn' : 'bookmarked close animate__animated animate__fadeIn'} onClick={() => setBookmarksIsOpened(wasOpened => !wasOpened)}></span> }
+                                    <span className={!isBookmarksOpened ? 'bookmarked animate__animated animate__fadeIn' : 'bookmarked close animate__animated animate__fadeIn'} onClick={() => setBookmarksIsOpened(wasOpened => !wasOpened)}></span>
+                                        {/* {storage.loadStorageState('bookmarks') !== undefined && (storage.loadStorageState('bookmarks')).length !== 0  && <span className={!isBookmarksOpened ? 'bookmarked animate__animated animate__fadeIn' : 'bookmarked close animate__animated animate__fadeIn'} onClick={() => setBookmarksIsOpened(wasOpened => !wasOpened)}></span> } */}
                                         <img src={settingsIcon} alt="buy" className="settings-icon" onClick={() => handleChange()}/>
                                         {/* setMenuIsOpened(wasOpened => !wasOpened) */}
                                     </div>
