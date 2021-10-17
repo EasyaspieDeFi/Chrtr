@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useRef } from "react"
 // Images
 import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
@@ -54,6 +54,33 @@ export const PriceFetcher = () => {
 
     const displayList = [{ value: 10, label: 10 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
     const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
+
+    const node = useRef()
+
+    const handleClickOutside = e => {
+        // clicked in target
+        if (node.current.contains(e.target)) {
+          return
+        }
+        // outside click
+        setMenuIsOpened(false)
+      }
+    
+      const handleChange = () => {
+        setMenuIsOpened(true)
+      }
+    
+      useEffect(() => {
+        if (isMenuOpened) {
+          document.addEventListener("mousedown", handleClickOutside)
+        } else {
+          document.removeEventListener("mousedown", handleClickOutside)
+        }
+    
+        return () => {
+          document.removeEventListener("mousedown", handleClickOutside)
+        }
+      }, [isMenuOpened])
 
     useEffect(() => {
       if (copied !== undefined) {
@@ -601,6 +628,7 @@ export const PriceFetcher = () => {
         )
     }
 
+
     return(
         <> 
         { appError.status === true ? <ErrorState /> : 
@@ -628,54 +656,9 @@ export const PriceFetcher = () => {
                                <div className="wrapper--settings">
                                 <div className="settings"> 
                                         {storage.loadStorageState('bookmarks') !== undefined && (storage.loadStorageState('bookmarks')).length !== 0  && <span className={!isBookmarksOpened ? 'bookmarked animate__animated animate__fadeIn' : 'bookmarked close animate__animated animate__fadeIn'} onClick={() => setBookmarksIsOpened(wasOpened => !wasOpened)}></span> }
-                                        <img src={!isMenuOpened ? settingsIcon : closeIcon} alt="buy" className="settings-icon" onClick={() => setMenuIsOpened(wasOpened => !wasOpened)}/>
+                                        <img src={settingsIcon} alt="buy" className="settings-icon" onClick={(opt) => handleChange()}/>
+                                        {/* setMenuIsOpened(wasOpened => !wasOpened) */}
                                     </div>
-                                    { isMenuOpened ? 
-                                        <div className="settingsmenu">
-                                            <span className="setting--text">Trade side</span>
-                                            <TradeSideSelect />
-                                            <span className="setting--text">Min. order size</span>
-                                            <input 
-                                                className="input-field" 
-                                                type="text" 
-                                                placeholder="10000" 
-                                                value={storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize')}
-                                                onChange={e => {
-                                                    setMinUSDSize(Number(e.target.value)) 
-                                                    storage.setStorageState('orderSize', Number(e.target.value))
-                                                }} 
-                                            />
-                                            
-                                            <span className="setting--text">Highlight orders above</span>
-                                            <input 
-                                                className="input-field" 
-                                                type="text" 
-                                                value={storage.loadStorageState('highlightOrder') === undefined ? highlightOrderSize : storage.loadStorageState('highlightOrder')}
-                                                placeholder="0" 
-                                                onChange={e => {
-                                                    setHighlightOrderSize(Number(e.target.value))
-                                                    storage.setStorageState('highlightOrder', Number(e.target.value))
-                                                }} 
-                                            />
-                                            
-                                            <span className="setting--text">Show trades</span>
-                                            <TradeSelectSize />
-                                            <hr className="line" />
-                                            <span className="setting--text">Refresh rate</span>
-                                            <SelectInterval />
-                                            
-                                            {Object.keys(localStorage).length === 0 ? '' : <><hr className="line" /><small className="reset" onClick={() => { 
-                                                localStorage.clear()
-                                                forceUpdate()
-                                                setDisplayTrades(100)
-                                            }}>Reset website defaults</small></>}
-                                            <hr className="line" />
-                                            <span className="setting--text twitter">
-                                                <a href="https://twitter.com/VirtualQuery" target="_blank" rel="noreferrer">Created by VQ</a>
-                                            </span>
-                                        </div> 
-                                    : null }
-
                                 </div>
                             </div>
                         </div>
@@ -686,6 +669,91 @@ export const PriceFetcher = () => {
                 <TradeInformation />
                 <TokenInformation />
                 <DataParser />
+
+                {
+                    isMenuOpened ? (
+                        <div className="animate__animated animate__fadeIn animate__faster">
+                        <div aria-hidden="true" className="fadeout"></div>s
+                        <div className="settingsmenu" ref={node}>
+                            <img src={closeIcon} alt="buy" className="settings-icon close-modal" onClick={(opt) => handleChange()}/>
+                            
+                            <div className="global">
+                                Global Settings
+                                <p>You can customize the default settings for CHRTR.</p>
+                            </div>
+                            
+                            <span className="setting--text">Trade side</span>
+                            <TradeSideSelect />
+                            <span className="setting--text">Min. order size</span>
+                            <input
+                            className="input-field"
+                            type="text"
+                            placeholder="10000"
+                            value={
+                                storage.loadStorageState("orderSize") === undefined
+                                ? minUSDSize
+                                : storage.loadStorageState("orderSize")
+                            }
+                            onChange={(e) => {
+                                setMinUSDSize(Number(e.target.value));
+                                storage.setStorageState("orderSize", Number(e.target.value));
+                            }}
+                            />
+
+                            <span className="setting--text">Highlight orders above</span>
+                            <input
+                            className="input-field"
+                            type="text"
+                            value={
+                                storage.loadStorageState("highlightOrder") === undefined
+                                ? highlightOrderSize
+                                : storage.loadStorageState("highlightOrder")
+                            }
+                            placeholder="0"
+                            onChange={(e) => {
+                                setHighlightOrderSize(Number(e.target.value));
+                                storage.setStorageState("highlightOrder", Number(e.target.value));
+                            }}
+                            />
+
+                            <span className="setting--text">Show trades</span>
+                            <TradeSelectSize />
+                            <hr className="line" />
+                            <span className="setting--text">Refresh rate</span>
+                            <SelectInterval />
+
+                            {Object.keys(localStorage).length === 0 ? (
+                            ""
+                            ) : (
+                            <>
+                                <hr className="line" />
+                                <small
+                                className="reset"
+                                onClick={() => {
+                                    localStorage.clear();
+                                    forceUpdate();
+                                    setDisplayTrades(100);
+                                }}
+                                >
+                                Reset website defaults
+                                </small>
+                            </>
+                            )}
+                            <hr className="line" />
+                            <span className="setting--text twitter">
+                            <a
+                                href="https://twitter.com/VirtualQuery"
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                Created by VQ
+                            </a>
+                            </span>
+                            </div>
+                        </div>
+                    ) : null
+                    }
+
             </>
         }
         </>
