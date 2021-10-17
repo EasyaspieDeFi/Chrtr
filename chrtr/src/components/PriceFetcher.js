@@ -6,7 +6,6 @@ import settingsIcon from '../assets/images/settings_white_24dp.svg'
 import closeIcon from '../assets/images/close_white_24dp.svg'
 import editIcon from '../assets/images/edit_white_18dp.svg'
 import infoIcon from '../assets/images/info_black_18dp.svg'
-
 import clipboardIcon from '../assets/images/content_paste_white_18dp.svg'
 import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp.svg'
 
@@ -17,6 +16,10 @@ import queryString from 'query-string'
 import _ from 'lodash'
 import 'animate.css'
 import ReactTooltip from 'react-tooltip'
+import BigNumber from 'bignumber.js'
+import { formatDistance } from 'date-fns'
+import CopyToClipboard from "react-copy-to-clipboard"
+
 // Utils 
 import { formatMoney } from "../utils/formatmoney"
 import tokens from "../utils/datafeed/tokenlist"
@@ -25,15 +28,11 @@ import { FillerLoadingData, FillerHeader } from "../utils/preloadElements"
 import * as storage from '../utils/localstorage'
 import getCandlestickData from "../utils/chartFetch"
 import getMarketPairData from "../utils/marketPair"
-import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/shortenAddress'
+import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/helpers'
+
 // chart
 // import Chart from 'kaktana-react-lightweight-charts'
-// import { createChart } from 'lightweight-charts';
-
-import BigNumber from 'bignumber.js'
-import { formatDistance } from 'date-fns'
-import CopyToClipboard from "react-copy-to-clipboard";
-
+// import { createChart } from 'lightweight-charts'
 
 export const PriceFetcher = () => {
 
@@ -49,36 +48,32 @@ export const PriceFetcher = () => {
     const [coinGeckoPrice, setCoinGeckoPrice] = useState({ price: 0, priceChange: 0})
     const [filteredTokens, setFilterTokens] = useState('')
     const [, forceUpdate] = React.useReducer(x => x + 1, 0)
-
     const [appError, setAppError] = useState({ status: false, message: "", code: ""})
-
     const [token0, setToken0] = useState({ id: "", name: "", symbol: "" })
     const [token1, setToken1] = useState({ id: "", name: "", symbol: "" })
+    const [chartData, setChartData] = useState()
+    const [exchange, setExchange] = useState()
+    const [currentAddress, setCurrentAddress] = useState()
+    const [copied, setCopied] = useState()
 
     const displayList = [{ value: 10, label: 10 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
     const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
 
-    const [chartData, setChartData] = useState()
-    const [exchange, setExchange] = useState()
-    const [currentAddress, setCurrentAddress] = useState()
-
-    const [copied, setCopied] = useState();
-
     useEffect(() => {
       if (copied !== undefined) {
-        let cancelled = false;
+        let cancelled = false
   
         setTimeout(() => {
           if (!cancelled) {
-            setCopied(undefined);
+            setCopied(undefined)
           }
-        }, 2000);
+        }, 2000)
   
         return () => {
-          cancelled = true;
-        };
+          cancelled = true
+        }
       }
-    }, [copied]);
+    }, [copied])
 
     useEffect(() => {
 
@@ -138,7 +133,7 @@ export const PriceFetcher = () => {
                 
             }).catch((err) => {
                 console.log(err)
-                setAppError({ status: true, message: "Err: 3005 [server]" })
+                setAppError({ status: true, message: "Err: 3005. Refresh the webpage." })
             })
         }
 
@@ -201,7 +196,7 @@ export const PriceFetcher = () => {
                 }}
             >
                 {displayList.map(item => { 
-                    return <option key={item.value} value={item.value}>{item.label}</option>;
+                    return <option key={item.value} value={item.value}>{item.label}</option>
                 })}
             </select>
         </>
@@ -218,7 +213,7 @@ export const PriceFetcher = () => {
                 }}
             >
                 {["Both", "Buys", "Sells"].map((side, key) => { 
-                    return <option key={key} value={key}>{side}</option>;
+                    return <option key={key} value={key}>{side}</option>
                 })}
             </select>
         </>
@@ -235,7 +230,7 @@ export const PriceFetcher = () => {
                 }}
             >
                 {refreshList.map(item => { 
-                    return <option key={item.value} value={item.value}>{item.label}s</option>;
+                    return <option key={item.value} value={item.value}>{item.label}s</option>
                 })}
             </select>
         </>
