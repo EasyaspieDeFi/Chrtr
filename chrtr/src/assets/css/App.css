@@ -190,7 +190,7 @@ code.custom {
 }
 
 .settingsmenu {
-  z-index: 9999;
+  z-index: 99999;
   /* position: absolute; */
   display: inline-block;
   /* overflow-y: auto;
@@ -232,6 +232,11 @@ code.custom {
   border-radius: 30px;
 }
 
+/* .settingsmenu .input-field:focus {
+  border: 1px solid #3146D2;
+  box-shadow: 0px 0px 1px 1px rgb(37 50 109), 0 0px 0px 0 rgb(37 50 109), 0 0px 0px 0 rgb(37 50 109);
+} */
+
 .settingsmenu .input-field {
   margin-top: 5px;
   font-size: .7rem;
@@ -243,6 +248,19 @@ code.custom {
   padding: 8px;
   box-sizing: border-box;
 }
+
+select.input-field.\31 {
+  border-color: rgb(25 210 133/69%);
+  background-color: rgb(0 224 142 / 5%);
+  color: #00e08e;
+}
+
+select.input-field.\32 {
+  border-color: rgb(250 35 41/73%);
+  background-color: rgb(250 0 42/12%);
+  color: #fa002a;
+}
+
 .settingsmenu  .setting--text {
   color: #8d8a8a;
   display: block;
@@ -254,14 +272,9 @@ span.setting--text.twitter {
   text-align: center;
 }
 
-span.setting--text.twitter a  {
+span.setting--text.twitter a > span {
   color: #1DA1F2!important;
   font-weight: bold;
-}
-
-.settingsmenu .input-field:focus {
-  border: 1px solid #3146D2;
-  box-shadow: 0px 0px 1px 1px rgb(37 50 109), 0 0px 0px 0 rgb(37 50 109), 0 0px 0px 0 rgb(37 50 109);
 }
 
 .small-icon {
@@ -273,12 +286,13 @@ span.setting--text.twitter a  {
 }
 
 .reset {
+  text-transform: uppercase;
   padding: .4em .4em;
   border-radius: 2px;
   font-size: .55rem;
   font-weight: 400;
   background-color: #3e1010;
-  color: #f74141;
+  color: #f18686;
   margin-top: 5px;
   text-align: center;
   display: block;
@@ -288,6 +302,23 @@ span.setting--text.twitter a  {
 .settings-icon {
   cursor: pointer;
 }
+
+.twitter-icon {
+  display: block;
+  margin-top: 7px;
+}
+
+#twitter {
+  transition: 200ms;
+  transition-timing-function: ease-in-out;
+  -webkit-transition: 200ms;
+  -webkit-transition-timing-function: ease-in-out;
+}
+
+svg:hover #twitter {
+  fill: #1da1f2;
+}
+
 /* 
 .settings-icon:hover {
   animation: spinner 1.5s infinite;

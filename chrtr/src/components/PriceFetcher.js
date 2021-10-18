@@ -52,7 +52,7 @@ export const PriceFetcher = () => {
     const [currentAddress, setCurrentAddress] = useState()
     const [copied, setCopied] = useState()
 
-    const displayList = [{ value: 10, label: 10 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
+    const displayList = [{ value: 10, label: 10 }, { value: 25, label: 25 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
     const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
 
     const node = useRef()
@@ -121,7 +121,6 @@ export const PriceFetcher = () => {
                 setExchange(res.data.exchange === undefined ? "trader joe" : res.data.exchange) 
                 setData(res.data)
                 
-                setIsLoading(false)
         
                 let getToken0Info = res.data.swaps[0].pair.token0
                 let getToken1Info = res.data.swaps[1].pair.token1
@@ -153,6 +152,9 @@ export const PriceFetcher = () => {
                 }
         
                 getCoinGeckoPricing()
+
+                // all finished loading
+                setIsLoading(false)
                 
             }).catch((err) => {
                 console.log(err)
@@ -184,11 +186,12 @@ export const PriceFetcher = () => {
 
       const CountTotals = ({ side, placeholder }) => {
 
-        if(isLoading)
+        if(isLoading) {
             return <>
                 <span className="token-side__info"><div className="skeleton">buys 30</div></span>
                 <span className="totalswaps"><div className="skeleton">$137,025.02</div></span>
             </>
+        }
 
         const DISPLAY_CONDITIONS = (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize')) 
 
@@ -206,8 +209,10 @@ export const PriceFetcher = () => {
         </>
     }
 
-    const TradeSelectSize = () => (
-        <>
+    const TradeSelectSize = () => {
+
+        
+        return (
             <select 
                 className="input-field" 
                 value={storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')}
@@ -221,25 +226,27 @@ export const PriceFetcher = () => {
                     return <option key={item.value} value={item.value}>{item.label}</option>
                 })}
             </select>
-        </>
-    )
+        )
+    }
 
-    const TradeSideSelect = () => (
-        <>
-            <select 
-                className="input-field" 
-                value={storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide')}
-                onChange={e => {
-                    setTradeSide(Number(e.target.value))
-                    storage.setStorageState('tradeSide', Number(e.target.value))
-                }}
-            >
-                {["Both", "Buys", "Sells"].map((side, key) => { 
-                    return <option key={key} value={key}>{side}</option>
-                })}
-            </select>
-        </>
-    )
+    const TradeSideSelect = () =>  {
+
+        return <>
+                <select 
+                    className={`input-field ${storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide')}`}
+                    value={storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide')}
+                    onChange={e => {
+                        setTradeSide(Number(e.target.value))
+                        storage.setStorageState('tradeSide', Number(e.target.value))
+                    }}
+                >
+                    {["Both", "Buys", "Sells"].map((side, key) => { 
+                        return <option key={key} value={key}>{side}</option>
+                    })}
+                </select>
+            </>
+    }
+
 
     const SelectInterval = () => (
         <>
@@ -261,9 +268,10 @@ export const PriceFetcher = () => {
     const customLabelPrompt = (address,) => {
         const newLabel = prompt (`Enter a custom label for ${address}`)
         
-        if(newLabel === null) 
+        if(newLabel === null) {
             return
-
+        }
+            
         addCustomLabel(address, newLabel)
         forceUpdate()
     }
@@ -294,7 +302,12 @@ export const PriceFetcher = () => {
         localStorage.setItem('customLabels', JSON.stringify(savedLabels))
     }
 
+
     const SwapData = () => {
+
+        if(isLoading) {
+            return <p>Loading ...</p>
+        }
 
         let transactions = items.swaps
         const now = new Date()
@@ -308,7 +321,13 @@ export const PriceFetcher = () => {
         const labelStorage = JSON.parse(localStorageLabels)
         const customLabels = _.map(labelStorage)
 
-        return transactions.filter(f => f.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize'))).map((swap, key) => {
+        // The tradeside e.g. buy/sell/both, 1 = buy. 2 = sell, 0, both
+        const showSide = storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide')
+
+        return transactions
+            .filter(f => (showSide === 1 ? f.isBuy : showSide === 2 ? f.isSell : showSide === 0 ? (f.isSell || f.isBuy) : undefined) 
+                && f.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize'))
+            ).map((swap, key) => {
 
             const countByAddress = totalPerAddress.reduce((counter, obj) => obj.address === swap.transaction.swaps[swap.transaction.swaps.length - 1].to && obj.total > 1 ? obj.total : counter, 0)
             const swapsPerAddress= countByAddress > 1 ? `(${countByAddress})` : ''
@@ -342,12 +361,8 @@ export const PriceFetcher = () => {
             const swapAddress = swap.transaction.swaps[swap.transaction.swaps.length - 1].to
             const swapAddressShortened = customLabelAddr === null ? shortenAddress(swapAddress) : customLabelAddr
 
-            // The tradeside e.g. buy/sell/both, 1 = buy. 2 = sell, 0, both
-            const showSide = storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide')
-            const displaySwapDirection = showSide === 1 ? swap.isBuy : showSide === 2 ? swap.isSell : showSide === 0 ? (swap.isSell || swap.isBuy) : undefined
-
             return (
-                displaySwapDirection && <tr key={key} className={`_row row-${swap.swapSide} ${(isHighlight ? ' big' : '')}`}>
+                <tr key={key} className={`_row row-${swap.swapSide} ${(isHighlight ? ' big' : '')}`}>
                     <td>{arrowDirection}</td>
                     <td>{currencyFormatter.format(swap.amountUSD)}</td>
                     <td>{decimalFormatter.format(executionPrice)}</td>
@@ -418,7 +433,7 @@ export const PriceFetcher = () => {
                            <div className="token--information">
                                 <div className="row">
                                     <div className="col-md-6 col-xs-6">
-                                        <span className={exchange === "trader joe" ? 'exchange tj' : 'exchange png'}>{exchange}</span>
+                                        <span className={`exchange ${exchange === "trader joe" ? 'tj' : 'png'}`}>{exchange}</span>
                                         <div className="icons-wrapper">
                                             {joeTokenList.tokens.map((token, key) => {
                                                 if(token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) { 
@@ -429,14 +444,14 @@ export const PriceFetcher = () => {
                                         </div>
                                         <div className="price--coingecko">
                                             <span>${formatMoney(coinGeckoPrice.price)} </span>
-                                            <span className={Number(coinGeckoPrice.priceChange) < 0 ? 'pricechange negative' : 'pricechange positive'}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
+                                            <span className={`pricechange ${Number(coinGeckoPrice.priceChange) < 0 ? 'negative' : 'positive'}`}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
                                         </div>
                                     </div>
                                     <div className="col-md-6 col-xs-6 end-md end-xs">
                                         {  
                                             <div className="bookmark-wrapper">
-                                               <div className={bookmarkAddress === null ? 'box-bookmark green' : 'box-bookmark red'}>
-                                                <span data-tip={bookmarkAddress === null ? 'Add to bookmarks' : 'Remove from bookmarks'} className={bookmarkAddress === null ? 'animate__animated animate__fadeIn bookmark add' : 'animate__animated animate__fadeIn bookmark remove'} 
+                                               <div className={`box-bookmark ${bookmarkAddress === null ? 'green' : 'red'}`}>
+                                                <span data-tip={bookmarkAddress === null ? 'Add to bookmarks' : 'Remove from bookmarks'} className={`animate__animated animate__fadeIn bookmark ${bookmarkAddress === null ? 'add' : 'remove'}`} 
                                                     onClick={() => AddBookmark(token0.symbol, token1.symbol, currentAddress, exchange)}
                                                     ></span>
                                                 </div>
@@ -520,10 +535,10 @@ export const PriceFetcher = () => {
                                 </span>
                             </div>
                             { lsBookmarks.map((bookmark, key) => (
-                                <div className="col-md-4 col-xs-4" key={key}>
+                                <div className="col-md-4 col-xs-12" key={key}>
                                     <li>
                                         <a href={'?symbol=' + bookmark.address}>
-                                            <span className={bookmark.exchange === "pangolin".toLowerCase() ? 'token-exchange png' : 'token-exchange tj'}>
+                                            <span className={`token-exchange ${bookmark.exchange === "pangolin".toLowerCase() ? 'png' : 'tj'}`}>
                                                 {bookmark.exchange}
                                             </span>
                                             <span className="token-name">
@@ -562,10 +577,10 @@ export const PriceFetcher = () => {
                             <div className="row">
                             { tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '')
                                 .map((token, key) => (
-                                    <div className="col-md-4 col-xs-4" key={key}>
+                                    <div className="col-md-4 col-xs-12" key={key}>
                                         <li>
                                             <a href={'?symbol=' + token.address}>
-                                                <span className={token.exchange === "pangolin".toLowerCase() ? 'token-exchange png' : 'token-exchange tj'}>
+                                                <span className={`token-exchange ${token.exchange === "pangolin".toLowerCase() ? 'png' : 'tj'}`}>
                                                     {token.exchange}
                                                 </span>
                                                 <span className="token-name">
@@ -668,10 +683,8 @@ export const PriceFetcher = () => {
                             <div className="col-md col-xs col-end">
                                <div className="wrapper--settings">
                                 <div className="settings"> 
-                                    <span className={!isBookmarksOpened ? 'bookmarked animate__animated animate__fadeIn' : 'bookmarked close animate__animated animate__fadeIn'} onClick={() => setBookmarksIsOpened(wasOpened => !wasOpened)}></span>
-                                        {/* {storage.loadStorageState('bookmarks') !== undefined && (storage.loadStorageState('bookmarks')).length !== 0  && <span className={!isBookmarksOpened ? 'bookmarked animate__animated animate__fadeIn' : 'bookmarked close animate__animated animate__fadeIn'} onClick={() => setBookmarksIsOpened(wasOpened => !wasOpened)}></span> } */}
+                                    <span className={`bookmarked ${!isBookmarksOpened ? 'animate__animated animate__fadeIn' : 'close animate__animated animate__fadeIn'}`} onClick={() => setBookmarksIsOpened(wasOpened => !wasOpened)}></span>
                                         <img src={settingsIcon} alt="buy" className="settings-icon" onClick={() => handleChange()}/>
-                                        {/* setMenuIsOpened(wasOpened => !wasOpened) */}
                                     </div>
                                 </div>
                             </div>
@@ -692,40 +705,42 @@ export const PriceFetcher = () => {
                             <img src={closeIcon} alt="buy" className="settings-icon close-modal" onClick={() => setMenuIsOpened(false)}/>
                             <span className="setting--text">Trade side</span>
                             <TradeSideSelect />
-                            <span className="setting--text">Min. order size</span>
-                            <input
-                            className="input-field"
-                            type="text"
-                            placeholder="10000"
-                            value={
-                                storage.loadStorageState("orderSize") === undefined
-                                ? minUSDSize
-                                : storage.loadStorageState("orderSize")
-                            }
-                            onChange={(e) => {
-                                setMinUSDSize(Number(e.target.value));
-                                storage.setStorageState("orderSize", Number(e.target.value));
-                            }}
-                            />
 
-                            <span className="setting--text">Highlight orders above</span>
-                            <input
-                            className="input-field"
-                            type="text"
-                            value={
-                                storage.loadStorageState("highlightOrder") === undefined
-                                ? highlightOrderSize
-                                : storage.loadStorageState("highlightOrder")
-                            }
-                            placeholder="0"
-                            onChange={(e) => {
-                                setHighlightOrderSize(Number(e.target.value));
-                                storage.setStorageState("highlightOrder", Number(e.target.value));
-                            }}
-                            />
-
-                            <span className="setting--text">Show trades</span>
+                            <span className="setting--text">Max. trades</span>
                             <TradeSelectSize />
+
+                            <span className="setting--text">Min. $ order size to display</span>
+                            <input
+                                className="input-field"
+                                type="text"
+                                placeholder="10000"
+                                value={
+                                    storage.loadStorageState("orderSize") === undefined
+                                    ? minUSDSize
+                                    : storage.loadStorageState("orderSize")
+                                }
+                                onChange={(e) => {
+                                    setMinUSDSize(Number(e.target.value));
+                                    storage.setStorageState("orderSize", Number(e.target.value));
+                                }}
+                            />
+
+                            <span className="setting--text">Highlight orders above $</span>
+                            <input
+                                className="input-field"
+                                type="text"
+                                value={
+                                    storage.loadStorageState("highlightOrder") === undefined
+                                    ? highlightOrderSize
+                                    : storage.loadStorageState("highlightOrder")
+                                }
+                                placeholder="0"
+                                onChange={(e) => {
+                                    setHighlightOrderSize(Number(e.target.value));
+                                    storage.setStorageState("highlightOrder", Number(e.target.value));
+                                }}
+                            />
+
                             <hr className="line" />
                             <span className="setting--text">Refresh rate</span>
                             <SelectInterval />
@@ -747,15 +762,20 @@ export const PriceFetcher = () => {
                                 </small>
                             </>
                             )}
-                            <hr className="line" />
                             <span className="setting--text twitter">
-                            <a
-                                href="https://twitter.com/VirtualQuery"
-                                target="_blank"
-                                rel="noreferrer"
-                            >
-                                Created by VQ
-                            </a>
+                                <a
+                                    href="https://twitter.com/VirtualQuery"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    <span className="twitter-icon">
+                                        <svg xmlns="https://www.w3.org/2000/svg" width="16" height="19" viewBox="0 0 22 19">
+                                            <path id="twitter" fill="#CBD2E4" fillRule="evenodd" d="M22,3.24925943 C21.1916416,3.63076945 20.3213005,3.88876855 19.4083464,4.00404488 C20.3406702,3.41119547 21.0560542,2.47114483 21.3930855,1.35131808 C20.5201622,1.90025278 19.5555557,2.29960285 18.5250927,2.51368725 C17.7038212,1.58187072 16.5300227,1 15.230968,1 C12.7400364,1 10.7191407,3.1477068 10.7191407,5.7963163 C10.7191407,6.17233675 10.7578799,6.53737805 10.8353584,6.88869613 C7.08411092,6.68833495 3.75899517,4.7807872 1.53149012,1.87555088 C1.14280696,2.58642115 0.920701833,3.41119547 0.920701833,4.2894909 C0.920701833,5.95276278 1.71743871,7.42116305 2.92868446,8.28161795 C2.19005692,8.25828833 1.49275088,8.04008663 0.883254167,7.68327898 L0.883254167,7.74228965 C0.883254167,10.067028 2.43927933,12.0061395 4.50537083,12.445287 C4.12701758,12.5578187 3.72800358,12.6140844 3.31607696,12.6140844 C3.02553258,12.6140844 2.74144521,12.5852657 2.46639663,12.5289996 C3.04102838,14.4338027 4.70681475,15.821235 6.68251467,15.8582883 C5.138111,17.1455398 3.19081996,17.9126762 1.07694996,17.9126762 C0.712801375,17.9126762 0.352526625,17.8907188 0,17.8468041 C1.99765225,19.2054171 4.37107458,20 6.91882354,20 C15.2219288,20 19.7608735,12.6923079 19.7608735,6.35348513 C19.7608735,6.14488982 19.7569996,5.93629453 19.7492515,5.73181652 C20.6312145,5.05525455 21.3969594,4.21126742 22,3.24925943" transform="translate(0 -1)"></path>
+                                        </svg>
+                                    </span>
+                               
+                                    Created by <span>VQ</span>
+                                </a>
                             </span>
                             </div>
                         </div>
