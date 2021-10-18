@@ -247,7 +247,6 @@ export const PriceFetcher = () => {
             </>
     }
 
-
     const SelectInterval = () => (
         <>
             <select 
@@ -301,7 +300,6 @@ export const PriceFetcher = () => {
         savedLabels.push(newLabel)
         localStorage.setItem('customLabels', JSON.stringify(savedLabels))
     }
-
 
     const SwapData = () => {
 
@@ -423,8 +421,7 @@ export const PriceFetcher = () => {
     
             return null
         })
-        
-        
+            
         return (        
            <div className="dotted">
                 <div className="wrap container-fluid">
@@ -484,8 +481,6 @@ export const PriceFetcher = () => {
                                     </span> 
                                     
                                 </CopyToClipboard>
-
-
                            </div>
                         </div>
                     </div>
@@ -655,7 +650,6 @@ export const PriceFetcher = () => {
             </ResponsiveContainer>
         )
     }
-
 
     return(
         <> 
