@@ -1,5 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,500;1,100&display=swap');
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,500;1,100&display=swap");
 
 * {
   padding: 0;
@@ -12,7 +12,7 @@ html {
 }
 
 body {
-  font-family: 'DM Sans', sans-serif;
+  font-family: "DM Sans", sans-serif;
   background-color: #111111;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -31,7 +31,7 @@ body {
 
 header {
   padding: 10px;
-  background:#111111;
+  background: #111111;
   border-bottom: 1px solid #181818;
 }
 
@@ -40,7 +40,7 @@ header h1 {
 }
 
 header .search-field {
-  transition: box-shadow 0.33s ease-in-out; 
+  transition: box-shadow 0.33s ease-in-out;
 }
 
 header .search-field {
@@ -51,16 +51,18 @@ header .search-field {
   border: 1px solid #252525;
   padding: 8px 0 8px 30px;
   box-sizing: border-box;
-  background: url(../images/search_white_18dp.svg) 1% center no-repeat transparent;
+  background: url(../images/search_white_18dp.svg) 1% center no-repeat
+    transparent;
 }
 
 header .search-field:focus {
-  border: 1px solid #3146D2;
-  box-shadow: 0px 0px 1px 1px rgb(37 50 109), 0 0px 0px 0 rgb(37 50 109), 0 0px 0px 0 rgb(37 50 109);
+  border: 1px solid #3146d2;
+  box-shadow: 0px 0px 1px 1px rgb(37 50 109), 0 0px 0px 0 rgb(37 50 109),
+    0 0px 0px 0 rgb(37 50 109);
 }
 
 .searchresults {
-  background:#111111;
+  background: #111111;
   border-bottom: 1px solid #181818;
   position: relative;
   width: 100%;
@@ -88,7 +90,7 @@ header .search-field:focus {
 
 .token-address,
 .token-exchange {
-  font-size: .6rem;
+  font-size: 0.6rem;
 }
 
 .token-exchange {
@@ -100,16 +102,17 @@ header .search-field:focus {
   margin-top: 10px;
   display: inline-block;
   font-weight: bold;
-  color: #3146D2;
+  color: #3146d2;
 }
 
 .token-address.not-found.bookmarks {
-  color: #fff!important;
-  font-weight: 300!important;
+  color: #fff !important;
+  font-weight: 300 !important;
   padding-bottom: 15px;
 }
 
-.token-name, .token-address {
+.token-name,
+.token-address {
   display: block;
 }
 
@@ -123,10 +126,10 @@ header .search-field:focus {
 }
 
 .dotted {
-  background-image: url(../images/dots.svg)!important;
-  background-repeat: repeat-x!important;
-  background-size: inherit!important;
-  background-position: top 102% center,top 40% center;
+  background-image: url(../images/dots.svg) !important;
+  background-repeat: repeat-x !important;
+  background-size: inherit !important;
+  background-position: top 102% center, top 40% center;
 }
 
 .price--coingecko {
@@ -161,23 +164,23 @@ header .search-field:focus {
 }
 
 code {
-  padding: .2em .4em;
+  padding: 0.2em 0.4em;
   border-radius: 3px;
-  font-size: .6rem;
+  font-size: 0.6rem;
   font-weight: 400;
-  background-color: hsla(0,0%,100%,.1);
+  background-color: hsla(0, 0%, 100%, 0.1);
   color: currentColor;
 }
 
 code.custom {
-  color: #fff!important;
+  color: #fff !important;
   background-color: #168fff;
 }
 
 .alpha {
-  padding: .2em .4em;
+  padding: 0.2em 0.4em;
   border-radius: 3px;
-  font-size: .5rem;
+  font-size: 0.5rem;
   font-weight: 400;
   background-color: #206feb;
   color: currentColor;
@@ -213,9 +216,9 @@ code.custom {
 }
 
 .fadeout {
-  position: fixed; 
-  inset: 0px; 
-  background-color: rgba(0, 0, 0, 0.5); 
+  position: fixed;
+  inset: 0px;
+  background-color: rgba(0, 0, 0, 0.5);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -239,7 +242,7 @@ code.custom {
 
 .settingsmenu .input-field {
   margin-top: 5px;
-  font-size: .7rem;
+  font-size: 0.7rem;
   color: #ffffff;
   width: 100%;
   border-radius: 3px;
@@ -261,10 +264,10 @@ select.input-field.\32 {
   color: #fa002a;
 }
 
-.settingsmenu  .setting--text {
+.settingsmenu .setting--text {
   color: #8d8a8a;
   display: block;
-  font-size: .6rem;
+  font-size: 0.6rem;
   padding-top: 10px;
 }
 
@@ -273,7 +276,7 @@ span.setting--text.twitter {
 }
 
 span.setting--text.twitter a > span {
-  color: #1DA1F2!important;
+  color: #1da1f2 !important;
   font-weight: bold;
 }
 
@@ -287,9 +290,9 @@ span.setting--text.twitter a > span {
 
 .reset {
   text-transform: uppercase;
-  padding: .4em .4em;
+  padding: 0.4em 0.4em;
   border-radius: 2px;
-  font-size: .55rem;
+  font-size: 0.55rem;
   font-weight: 400;
   background-color: #3e1010;
   color: #f18686;
@@ -334,52 +337,51 @@ svg:hover #twitter {
 }
 
 .buy-side .skeleton {
-  background: #185830!important;
+  background: #185830 !important;
 }
 
 .sell-side .skeleton {
-  background: #7a2236!important;
+  background: #7a2236 !important;
 }
 
-.buy-side, 
+.buy-side,
 .sell-side {
   padding: 10px;
 }
 
 .totals .buy-side {
   color: #00aa40;
-  background: linear-gradient(-45deg,#00220d,#111111);
+  background: linear-gradient(-45deg, #00220d, #111111);
 }
 
 .totals .sell-side {
   color: #e8093a;
-  background: linear-gradient(90deg,#2e020c,#111111);
+  background: linear-gradient(90deg, #2e020c, #111111);
 }
 
 .token-side__info {
   display: block;
-  font-size: .6rem;
+  font-size: 0.6rem;
   font-weight: bold;
   text-transform: uppercase;
 }
 
-
 .token--information h2 {
   font-size: 2.4rem;
   font-weight: 400;
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   margin-bottom: 5px;
 }
 
 .totalswaps {
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   font-weight: 300;
 }
 
 .contract-information {
-  padding: .2em .4em;
+  padding: 0.2em 0.4em;
   border-radius: 3px;
-  font-size: .6rem;
+  font-size: 0.6rem;
   font-weight: 400;
   background-color: #161819;
   color: currentColor;
@@ -394,13 +396,13 @@ hr.line {
 }
 
 .row--no-gutter {
-  margin-left: 0!important;
-  margin-right: 0!important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
 }
 
 .col--no-gutter {
-  padding-left: 0!important;
-  padding-right: 0!important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
 }
 
 /* new styling */
@@ -419,25 +421,25 @@ table {
 
 table thead {
   position: sticky;
-  top: 0; 
+  top: 0;
   background-color: #18191a;
   padding: 10px;
 }
 
 table thead th {
   font-weight: 300;
-  background: rgba(0, 0, 0, .03);
+  background: rgba(0, 0, 0, 0.03);
   text-align: left;
 }
 
 table thead tr th {
-  font-size: .8rem;
+  font-size: 0.8rem;
   color: rgb(255 255 255 / 50%);
 }
 
 td,
 th {
-    padding: 5px 10px;
+  padding: 5px 10px;
 }
 
 ._row {
@@ -472,14 +474,13 @@ th {
   color: #ff9595;
   /* color: rgb(255 0 42 / 97%); */
   background-color: rgb(153 16 11 / 40%);
-  
 }
 
 ._row.row-sell > td:first-child {
-  color:  #ff0015;
+  color: #ff0015;
 }
 
-._row.row-buy  > td:first-child {
+._row.row-buy > td:first-child {
   color: #00e08e;
 }
 
@@ -499,8 +500,8 @@ a {
 }
 
 .skeleton {
-  color: transparent!important;
-  background-color: #1c2023!important;
+  color: transparent !important;
+  background-color: #1c2023 !important;
   border-radius: 6px;
   line-height: 1;
   animation: skeleton-pulse 1.5s ease-out infinite alternate-reverse;
@@ -510,19 +511,19 @@ a {
   display: inline-block;
   color: #fff;
   font-weight: 500;
-  font-size: .875rem;
+  font-size: 0.875rem;
   line-height: 1;
   border-radius: 6px;
-  letter-spacing: .5px
+  letter-spacing: 0.5px;
 }
 
 .pricechange.positive,
 .pricechange.negative {
-  font-size: .8rem;
+  font-size: 0.8rem;
   font-weight: bold;
-  padding: .2em .4em;
+  padding: 0.2em 0.4em;
   border-radius: 3px;
-  font-size: .6rem;
+  font-size: 0.6rem;
   font-weight: 400;
 }
 
@@ -542,7 +543,7 @@ a {
 }
 
 .recharts-responsive-container {
-  width: 101%!important;
+  width: 101% !important;
 }
 
 .chartarea {
@@ -567,7 +568,7 @@ a {
 }
 
 .exchange {
-  font-size: .8rem;
+  font-size: 0.8rem;
   font-weight: bold;
   text-transform: uppercase;
   display: block;
@@ -617,7 +618,7 @@ a {
 .bookmarked-title {
   font-weight: 400;
   color: #f2cc60;
-  font-size: .7rem;
+  font-size: 0.7rem;
   text-transform: uppercase;
 }
 
@@ -631,7 +632,6 @@ a {
   width: 22px;
   height: 22px;
   border-radius: 6px;
-
 }
 
 .box-bookmark.green {
@@ -644,23 +644,22 @@ a {
   border: 1px solid rgb(250 35 41 / 73%);
 }
 
-
 .bookmark-icon_small {
   opacity: 0.8;
   height: 18px;
   width: 18px;
   vertical-align: middle;
   display: inline-block;
-  background: url('../images/bookmark_white_18dp.svg');
+  background: url("../images/bookmark_white_18dp.svg");
 }
 
 .no-padding {
-  font-family: 'Roboto', sans-serif;
+  font-family: "Roboto", sans-serif;
   font-weight: 300;
-  background-image: url(../images/dots.svg)!important;
-  background-repeat: repeat-x!important;
-  background-size: inherit!important;
-  background-position: top 100% center,top 80% center;
+  background-image: url(../images/dots.svg) !important;
+  background-repeat: repeat-x !important;
+  background-size: inherit !important;
+  background-position: top 100% center, top 80% center;
 }
 
 /* .bookmark-wrapper {
@@ -674,13 +673,12 @@ a {
   padding-bottom: 15px;
 }
 
-
 .bookmarked {
-  background: url('../images/bookmarks_white_24dp.svg');
+  background: url("../images/bookmarks_white_24dp.svg");
 }
 
 .bookmarked.close {
-  background: url('../images/bookmarks_close.svg');
+  background: url("../images/bookmarks_close.svg");
 }
 
 .bookmark.add {
@@ -688,7 +686,7 @@ a {
   position: relative;
   display: block;
   margin-top: 2px;
-  background: url('../images/bookmark_add_white_18dp.svg') no-repeat;
+  background: url("../images/bookmark_add_white_18dp.svg") no-repeat;
 }
 
 .bookmark.remove {
@@ -696,9 +694,8 @@ a {
   position: relative;
   display: block;
   margin-top: 2px;
-  background: url('../images/bookmark_remove_white_18dp.svg') no-repeat;
+  background: url("../images/bookmark_remove_white_18dp.svg") no-repeat;
 }
-
 
 @keyframes skeleton-pulse {
   0%,
@@ -718,7 +715,6 @@ a {
     transform: rotate(359deg);
   }
 }
-
 
 .tt {
   font-size: 12px;
