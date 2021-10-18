@@ -129,7 +129,7 @@ export const PriceFetcher = () => {
                 setToken1({ id: getToken1Info.id, name: getToken1Info.name, symbol: getToken1Info.symbol })
         
                 // Set title
-                document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.to`
+                document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
 
                 // Move
                 async function getCoinGeckoPricing() {         
