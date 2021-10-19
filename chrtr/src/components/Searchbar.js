@@ -89,8 +89,6 @@ const Searchbar = ({ details }) => {
                 type="text" 
                 placeholder="Search token name or address" 
             />
-            {/* {SearchResults(allData, filteredTokens)} */}
-            <SearchResults results={allData} filteredTokens={filteredTokens} />
         </>
     )
 }
