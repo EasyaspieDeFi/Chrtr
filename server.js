@@ -133,10 +133,8 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
     }`
 
     try {
-        //
         //https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange
         let SG_URL = "https://api.thegraph.com/subgraphs/name/token-terminal/trader-joe-v1-avalanche"
-        console.log(SG_URL)
         const response = await fetch(SG_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -167,7 +165,7 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
                 let result = r.map(swap => {
                     const token1 = swap.pair.token1.id
                     const token0 = swap.pair.token0.id    
-    
+
                     let baseToken = token0 === WAVAX_ADDRESS ? token1 :  token0
                     let swapSide = 0,
                         isSell = null, 
@@ -204,13 +202,30 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
                 const token1 = swap.pair.token1.id
                 const token0 = swap.pair.token0.id    
 
+                                    
+                // "amount0In": "0.382835601",
+                // "amount0Out": "728.075982774",
+                // "amount1In": "5.5",
+                // "amount1Out": "0",
+                // "amountUSD": "312.7493935113866293058582734185603",
+
                 let baseToken = token0 === WAVAX_ADDRESS ? token1 :  token0
+
                 let swapSide = 0,
                     isSell = null, 
-                    isBuy = null
+                    isBuy = null,
+                    reflective = null
 
+                const REFLECTIVE_GB = "0x7ec396ecbe2186bc7d624527c776a66c55aa86d6"
+        
                 swapSide = swap.amount0In !== "0" && baseToken !== token0 || swap.amount0In === "0" && baseToken === token0 ? (swapSide = 0, isBuy =!0 ) : (swapSide = 1, isSell =!0)
-                
+                if(address === REFLECTIVE_GB) {
+                    if(swap.amount0In > 0 && swap.amount0In < swap.amount0Out) {
+                        reflective = true
+                        isSell = !isSell
+                        isBuy = !isBuy
+                    }
+                }
                 const identifySide = isBuy ? "buy" : "sell"
                 console.log(`[JOE] ${identifySide} - ${swap.transaction.id} - ${swap.pair.token0.symbol}/${swap.pair.token1.symbol}`)
 
@@ -218,7 +233,8 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
                     ...swap,
                     swapSide: identifySide,
                     isSell: isSell ? true : false,
-                    isBuy: isBuy ? true : false
+                    isBuy: isBuy ? true : false,
+                    reflective: reflective
                 })
             })
 

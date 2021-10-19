@@ -86,7 +86,7 @@
   "explorer.confirmDelete": false,
   "window.zoomLevel": 0,
   "editor.formatOnSave": false,
-  "editor.formatOnPaste": true,
+  "editor.formatOnPaste": false,
   "editor.detectIndentation": false,
   "sass.disableAutoIndent": true,
   "sass.format.convert": false,
