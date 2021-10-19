@@ -10,13 +10,6 @@ const Reducer = (state, action) => {
                 ...state,
                 error: action.payload
             }
-
-        case "SEARCH_MOVIES_REQUEST":
-            return {
-                ...state,
-                errorMessage: null
-            }
-
         default:
             return state
     }
