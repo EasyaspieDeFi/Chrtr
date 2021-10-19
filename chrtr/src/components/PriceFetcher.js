@@ -9,7 +9,8 @@ import infoIcon from '../assets/images/info_black_18dp.svg'
 import clipboardIcon from '../assets/images/content_paste_white_18dp.svg'
 import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp.svg'
 
-import Searchbar, { TestBlock, SearchResults } from './Searchbar'
+import Searchbar, { TestBlock } from './Searchbar'
+import SearchResults from './Searchresults'
 
 
 // Vendors
@@ -665,12 +666,8 @@ export const PriceFetcher = () => {
         <> 
         { appError.status === true ? <ErrorState /> : 
             <>  
-                <searchList />
+            
                 <SearchResults />
-                {/* <TestBlock />
-                <SearchResults />
-                <p>plss ^^^^ </p>
-                <Searchbar /> */}
                 <header>
                     <div className="wrap container-fluid">
                         <div className="row around-md middle-md">

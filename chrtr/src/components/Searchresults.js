@@ -1,8 +1,10 @@
 import React, { useState } from 'react'
 
 const SearchResults = (props) => {
+    console.log(props.results)
     return (
         <div className="searchresults">
+            QTF RENDER
             <ul>
                 <div className="wrap container-fluid">
                     <div className="row">

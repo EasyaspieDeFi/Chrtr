@@ -75,6 +75,7 @@ header .search-field:focus {
 
 .searchresults ul li {
   padding-bottom: 10px;
+  word-break: break-word;
   /* border-bottom: 1px solid #252525;
   transition: background 0.33s ease-in-out;  */
 }
