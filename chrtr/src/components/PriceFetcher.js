@@ -9,6 +9,9 @@ import infoIcon from '../assets/images/info_black_18dp.svg'
 import clipboardIcon from '../assets/images/content_paste_white_18dp.svg'
 import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp.svg'
 
+import Searchbar, { TestBlock, SearchResults } from './Searchbar'
+
+
 // Vendors
 import moment from 'moment'
 import { AreaChart, Area, ResponsiveContainer } from 'recharts'
@@ -29,6 +32,10 @@ import * as storage from '../utils/localstorage'
 import getCandlestickData from "../utils/chartFetch"
 import getMarketPairData from "../utils/marketPair"
 import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/helpers'
+
+// Search attempt
+import tokenList from "../utils/datafeed/tokenlist"
+
 
 export const PriceFetcher = () => {
 
@@ -211,7 +218,8 @@ export const PriceFetcher = () => {
 
     const TradeSelectSize = () => {
 
-        
+        console.log("Selecting...")
+
         return (
             <select 
                 className="input-field" 
@@ -264,7 +272,7 @@ export const PriceFetcher = () => {
         </>
     )
 
-    const customLabelPrompt = (address,) => {
+    const customLabelPrompt = (address) => {
         const newLabel = prompt (`Enter a custom label for ${address}`)
         
         if(newLabel === null) {
@@ -369,10 +377,9 @@ export const PriceFetcher = () => {
                     <td>
                         <span className="edit" onClick={() => customLabelPrompt(swapAddress)}>
                             <img src={editIcon} alt="buy" className="editicon"/>
-                        </span>
-                        <code className={customLabelAddr !== null ? 'custom' : ''}><a href={'https://debank.com/profile/' + swapAddress} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a> {swapsPerAddress}</code>
+                        </span> 
+                        <code className={customLabelAddr !== null ? 'custom' : ''}><a href={`https://debank.com/profile/${swapAddress}`} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a> {swapsPerAddress}</code>
                     </td>
-
                     <td><span data-tip={moment.unix(swap.timestamp).format('LLLL')}>{formatDistance(now, new Date(swap.timestamp * 1000))}</span> ago</td>
                     <td><a href={'https://cchain.explorer.avax.network/tx/' + swap.transaction.id + '/token-transfers'}  target="_blank" rel="noreferrer">View</a></td>
                 </tr>
@@ -395,7 +402,7 @@ export const PriceFetcher = () => {
         
         if(indexExisitingBookmark !== -1) {       
             savedBookmarks.splice(indexExisitingBookmark, 1)
-            forceUpdate()
+            forceUpdate() // Need to find another way to not force it like this ..
             return localStorage.setItem('bookmarks', JSON.stringify(savedBookmarks))
         }
 
@@ -434,7 +441,7 @@ export const PriceFetcher = () => {
                                         <div className="icons-wrapper">
                                             {joeTokenList.tokens.map((token, key) => {
                                                 if(token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) { 
-                                                    return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI}></img> 
+                                                    return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI}/>
                                                 }
                                                 return null
                                             })}
@@ -500,13 +507,16 @@ export const PriceFetcher = () => {
                         <th>PRICE</th>
                         <th>AMOUNT ({token0.symbol})</th>
                         <th>TOTAL {token1.symbol}</th>
-                        <th>FROM <img src={infoIcon} alt="information" className="information--tooltip" data-tip="The number e.g. (2) represents the amount of transactions made by the address."></img><ReactTooltip place="bottom" type="dark" effect="solid"/></th>
+                        <th>FROM 
+                            <img src={infoIcon} alt="information" className="information--tooltip" data-tip="The number e.g. (2) represents the amount of transactions made by the address."/>
+                            <ReactTooltip place="bottom" type="dark" effect="solid"/>
+                        </th>
                         <th>TIME</th>
                         <th>TX</th>
                     </tr>
                 </thead>
                 <tbody> 
-                    {isLoading ?  <FillerLoadingData />  : <SwapData />}
+                    {isLoading ? <FillerLoadingData /> : <SwapData />}
                 </tbody>
             </table>
         </div>
@@ -597,12 +607,12 @@ export const PriceFetcher = () => {
                                 <div className="wrap container-fluid">
                                     <div className="row middle-xs">
                                         <div className="col-md-12">
-                                        <span className="token-address not-found">
-                                            This address was not found in our search database. Try to visit it however.
-                                        </span>
-                                        <span className="token-name">
-                                            {filteredTokens}
-                                        </span>
+                                            <span className="token-address not-found">
+                                                This address was not found in our search database. Try to visit it however.
+                                            </span>
+                                            <span className="token-name">
+                                                {filteredTokens}
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
@@ -655,6 +665,12 @@ export const PriceFetcher = () => {
         <> 
         { appError.status === true ? <ErrorState /> : 
             <>  
+                <searchList />
+                <SearchResults />
+                {/* <TestBlock />
+                <SearchResults />
+                <p>plss ^^^^ </p>
+                <Searchbar /> */}
                 <header>
                     <div className="wrap container-fluid">
                         <div className="row around-md middle-md">
@@ -665,19 +681,20 @@ export const PriceFetcher = () => {
                                 </h1>
                             </div>
                             <div className="col-md-6 col-xs-6">
-                                <input 
+                                {/* <input 
                                     value={filteredTokens}
                                     onChange={e => setFilterTokens(e.target.value.toLowerCase())}
                                     className="search-field" 
                                     type="text" 
                                     placeholder="Search token name or address" 
-                                />
+                                /> */}
+                                <Searchbar details={tokenList}/> 
                             </div>
 
                             <div className="col-md col-xs col-end">
                                <div className="wrapper--settings">
-                                <div className="settings"> 
-                                    <span className={`bookmarked ${!isBookmarksOpened ? 'animate__animated animate__fadeIn' : 'close animate__animated animate__fadeIn'}`} onClick={() => setBookmarksIsOpened(wasOpened => !wasOpened)}></span>
+                                    <div className="settings"> 
+                                        <span className={`bookmarked ${!isBookmarksOpened ? 'animate__animated animate__fadeIn' : 'close animate__animated animate__fadeIn'}`} onClick={() => setBookmarksIsOpened(wasOpened => !wasOpened)}></span>
                                         <img src={settingsIcon} alt="buy" className="settings-icon" onClick={() => handleChange()}/>
                                     </div>
                                 </div>
@@ -781,3 +798,5 @@ export const PriceFetcher = () => {
         </>
     )
 }
+
+export default PriceFetcher
