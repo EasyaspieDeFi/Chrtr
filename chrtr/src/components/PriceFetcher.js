@@ -9,7 +9,8 @@ import infoIcon from '../assets/images/info_black_18dp.svg'
 import clipboardIcon from '../assets/images/content_paste_white_18dp.svg'
 import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp.svg'
 
-import Searchbar from './Searchbar'
+import Searchbar from './Search/Search'
+import tokenList from "../utils/static/tokenlist"
 
 // Vendors
 import moment from 'moment'
@@ -24,16 +25,12 @@ import CopyToClipboard from "react-copy-to-clipboard"
 
 // Utils 
 import { formatMoney } from "../utils/formatmoney"
-import joeTokenList from "../utils/datafeed/joe.tokenlist"
-import { FillerLoadingData, FillerHeader } from "../utils/preloadElements"
+import joeTokenList from "../utils/static/joe.tokenlist"
+import { FillerLoadingData, FillerHeader } from "./Preload"
 import * as storage from '../utils/localstorage'
 import getCandlestickData from "../utils/chartFetch"
 import getMarketPairData from "../utils/marketPair"
 import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/helpers'
-
-// Search attempt
-import tokenList from "../utils/datafeed/tokenlist"
-
 
 export const PriceFetcher = () => {
 
@@ -502,8 +499,7 @@ export const PriceFetcher = () => {
                         <th>PRICE</th>
                         <th>AMOUNT ({token0.symbol})</th>
                         <th>TOTAL {token1.symbol}</th>
-                        <th>FROM 
-                            <img src={infoIcon} alt="information" className="information--tooltip" data-tip="The number e.g. (2) represents the amount of transactions made by the address."/>
+                        <th>FROM <img src={infoIcon} alt="information" className="information--tooltip" data-tip="The number e.g. (2) represents the amount of transactions made by the address."/>
                             <ReactTooltip place="bottom" type="dark" effect="solid"/>
                         </th>
                         <th>TIME</th>
