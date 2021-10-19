@@ -9,9 +9,7 @@ import infoIcon from '../assets/images/info_black_18dp.svg'
 import clipboardIcon from '../assets/images/content_paste_white_18dp.svg'
 import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp.svg'
 
-import Searchbar, { TestBlock } from './Searchbar'
-import SearchResults from './Searchresults'
-
+import Searchbar from './Searchbar'
 
 // Vendors
 import moment from 'moment'
@@ -26,7 +24,6 @@ import CopyToClipboard from "react-copy-to-clipboard"
 
 // Utils 
 import { formatMoney } from "../utils/formatmoney"
-import tokens from "../utils/datafeed/tokenlist"
 import joeTokenList from "../utils/datafeed/joe.tokenlist"
 import { FillerLoadingData, FillerHeader } from "../utils/preloadElements"
 import * as storage from '../utils/localstorage'
@@ -50,7 +47,6 @@ export const PriceFetcher = () => {
     const [isBookmarksOpened, setBookmarksIsOpened] = useState(false)
     const [refreshInterval, setRefreshInterval] = useState(30)
     const [coinGeckoPrice, setCoinGeckoPrice] = useState({ price: 0, priceChange: 0})
-    const [filteredTokens, setFilterTokens] = useState('')
     const [, forceUpdate] = React.useReducer(x => x + 1, 0)
     const [appError, setAppError] = useState({ status: false, message: "", code: ""})
     const [token0, setToken0] = useState({ id: "", name: "", symbol: "" })
@@ -218,8 +214,6 @@ export const PriceFetcher = () => {
     }
 
     const TradeSelectSize = () => {
-
-        console.log("Selecting...")
 
         return (
             <select 
@@ -574,59 +568,6 @@ export const PriceFetcher = () => {
         )
     }
 
-    const SearchBlock = () => (
-       <>
-            {filteredTokens ? 
-                <div className="searchresults">
-                   <ul>
-                        <div className="wrap container-fluid">
-                            <div className="row">
-                            { tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '')
-                                .map((token, key) => (
-                                    <div className="col-md-4 col-xs-12" key={key}>
-                                        <li>
-                                            <a href={'?symbol=' + token.address}>
-                                                <span className={`token-exchange ${token.exchange === "pangolin".toLowerCase() ? 'png' : 'tj'}`}>
-                                                    {token.exchange}
-                                                </span>
-                                                <span className="token-name">
-                                                    {token.name.toUpperCase()}
-                                                </span>
-                                                <span className="token-address">
-                                                    {token.address}
-                                                </span>
-                                            </a>
-                                        </li>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                        {
-                            tokens.filter(t => t.address.toLowerCase().includes(filteredTokens.toLowerCase()) || t.name.toLowerCase().includes(filteredTokens.toLowerCase()) || filteredTokens === '').length === 0 
-                            ? <li key={1}>
-                            <a href={'?symbol=' + filteredTokens}>
-                                <div className="wrap container-fluid">
-                                    <div className="row middle-xs">
-                                        <div className="col-md-12">
-                                            <span className="token-address not-found">
-                                                This address was not found in our search database. Try to visit it however.
-                                            </span>
-                                            <span className="token-name">
-                                                {filteredTokens}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </a>
-                        </li>
-                            : ''
-                        }
-                        
-                    </ul>
-                </div> : '' }
-       </>
-    )
-
     const ErrorState = () => {
         return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>Could not fetch data ... {appError.message} </p>
     }
@@ -666,8 +607,6 @@ export const PriceFetcher = () => {
         <> 
         { appError.status === true ? <ErrorState /> : 
             <>  
-            
-                <SearchResults />
                 <header>
                     <div className="wrap container-fluid">
                         <div className="row around-md middle-md">
@@ -677,17 +616,7 @@ export const PriceFetcher = () => {
                                     <span className="alpha">Alpha</span>
                                 </h1>
                             </div>
-                            <div className="col-md-6 col-xs-6">
-                                {/* <input 
-                                    value={filteredTokens}
-                                    onChange={e => setFilterTokens(e.target.value.toLowerCase())}
-                                    className="search-field" 
-                                    type="text" 
-                                    placeholder="Search token name or address" 
-                                /> */}
-                                <Searchbar details={tokenList}/> 
-                            </div>
-
+                            <Searchbar searchList={tokenList}/> 
                             <div className="col-md col-xs col-end">
                                <div className="wrapper--settings">
                                     <div className="settings"> 
@@ -700,7 +629,6 @@ export const PriceFetcher = () => {
                     </div>
                 </header>
                 <BookmarksBlock />
-                <SearchBlock />
                 <TradeInformation />
                 <TokenInformation />
                 <DataParser />
