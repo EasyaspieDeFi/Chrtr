@@ -1,5 +1,10 @@
 const tokens = [
     {
+        name: 'wavax/time',
+        address: '0xf64e1c5b6e17031f5504481ac8145f4c3eab4917',
+        exchange: "trader joe"
+    },
+    {
         name: 'MIM/TIME',
         address: '0x113f413371fc4cc4c9d6416cf1de9dfd7bf747df',
         exchange: "trader joe"
@@ -12,11 +17,6 @@ const tokens = [
     {
     name: "joe/wavax",
     address: "0x454e67025631c065d3cfad6d71e6892f74487a15",
-    exchange: "trader joe"
-},
-{
-    name: 'wavax/time',
-    address: '0xf64e1c5b6e17031f5504481ac8145f4c3eab4917',
     exchange: "trader joe"
 },
 {
@@ -180,7 +180,7 @@ const tokens = [
     exchange: "pangolin"
 },
 {
-    name: 'PNG-SNOB',
+    name: 'PNG/SNOB',
     address: '0x97b4957df08e185502a0ac624f332c7f8967ee8d',
     exchange: "pangolin"
 },
@@ -227,6 +227,26 @@ const tokens = [
 {
     name: 'WAVAX/XAVA',
     address: '0x72c3438cf1c915ecf5d9f17a6ed346b273d5bf71',
+    exchange: "trader joe"
+},
+{
+    name: 'ROCO/WAVAX',
+    address: '0x4a2cb99e8d91f82cf10fb97d43745a1f23e47caa',
+    exchange: "pangolin"
+},
+{
+    name: 'BOOFI/WAVAX',
+    address: '0x3ff33bf2caf70ace9efd6e4c78837be083e34b3a',
+    exchange: "trader joe"
+},
+{
+    name: 'ROCO/WAVAX',
+    address: '0x8c28394ed230cd6caf0daa0e51680fd57826dee3',
+    exchange: "trader joe"
+},
+{
+    name: 'WAVAX/ICE',
+    address: '0xf8ba19769aae90bef1d6b00aaee38204ed48976a',
     exchange: "trader joe"
 },
 ]

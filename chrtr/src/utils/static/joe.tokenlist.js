@@ -50,14 +50,6 @@ const joeTokenList = {
     },
     {
       "chainId": 43114,
-      "address": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
-      "decimals": 18,
-      "name": "Wrapped AVAX",
-      "symbol": "WAVAX",
-      "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7/logo.png"
-    },
-    {
-      "chainId": 43114,
       "address": "0xe896CDeaAC9615145c0cA09C8Cd5C25bced6384c",
       "decimals": 18,
       "name": "PenguinToken",
@@ -399,7 +391,31 @@ const joeTokenList = {
       "name": "Wrapped AVAX",
       "symbol": "WAVAX",
       "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7/logo.png"
-    }
+    },
+    {
+        "chainId": 43114,
+        "address": "0xb00f1ad977a949a3ccc389ca1d1282a2946963b0",
+        "decimals": 18,
+        "name": "BooFinance",
+        "symbol": "BOOFI",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xB00F1ad977a949a3CCc389Ca1D1282A2946963b0/logo.png"
+      },
+    {
+        "chainId": 43114,
+        "address": "0xb2a85C5ECea99187A977aC34303b80AcbDdFa208",
+        "decimals": 18,
+        "name": "ROCO",
+        "symbol": "ROCO",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xb2a85C5ECea99187A977aC34303b80AcbDdFa208/logo.png"
+      },
+      {
+        "chainId": 43114,
+        "address": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
+        "decimals": 18,
+        "name": "Wrapped AVAX",
+        "symbol": "WAVAX",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7/logo.png"
+      },
   ],
   "timestamp": "2021-09-28T02:00:00+00:00"
 }
