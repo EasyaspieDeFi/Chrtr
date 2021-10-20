@@ -77,7 +77,7 @@
   },
   "editor.fontFamily": "'MonoLisa', 'Fira Code', Menlo, Monaco, 'Courier New', monospace",
   "editor.lineHeight": 0,
-  "editor.fontLigatures": true,
+  "editor.fontLigatures": "'calt' on, 'liga' off, 'ss02' on",
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   "editor.multiCursorModifier": "ctrlCmd",
   "editor.snippetSuggestions": "top",
