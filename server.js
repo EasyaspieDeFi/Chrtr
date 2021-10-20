@@ -134,7 +134,8 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
 
     try {
         //https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange
-        let SG_URL = "https://api.thegraph.com/subgraphs/name/token-terminal/trader-joe-v1-avalanche"
+        //https://api.thegraph.com/subgraphs/name/token-terminal/trader-joe-v1-avalanche
+        let SG_URL = "https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange"
         const response = await fetch(SG_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
