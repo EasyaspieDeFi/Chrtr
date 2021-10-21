@@ -159,8 +159,6 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
                 })
         
                 const resp = await response.json()
-                // let manipulateArr = Object.assign(resp, { exchange: "pangolin" })
-
                 const WAVAX_ADDRESS = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" // wavax can't be the base pair 
                 let r = resp.data.swaps
                 let result = r.map(swap => {
@@ -202,13 +200,6 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
             let result = r.map(swap => {
                 const token1 = swap.pair.token1.id
                 const token0 = swap.pair.token0.id    
-
-                                    
-                // "amount0In": "0.382835601",
-                // "amount0Out": "728.075982774",
-                // "amount1In": "5.5",
-                // "amount1Out": "0",
-                // "amountUSD": "312.7493935113866293058582734185603",
 
                 let baseToken = token0 === WAVAX_ADDRESS ? token1 :  token0
 
@@ -282,7 +273,6 @@ app.get('/chart/:token0/:token1', async (req, res, next) => {
             open
             close
             __typename
-
         }
       }
       `
