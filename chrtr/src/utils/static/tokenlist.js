@@ -3,6 +3,11 @@ const tokens = [
         name: 'wavax/time',
         address: '0xf64e1c5b6e17031f5504481ac8145f4c3eab4917',
         exchange: "trader joe"
+    }, 
+    {
+        name: 'MIM/WAVAX',
+        address: '0x781655d802670bba3c89aebaaea59d3182fd755d',
+        exchange: "trader joe"
     },
     {
         name: 'MIM/TIME',
