@@ -480,7 +480,7 @@ export const PriceFetcher = () => {
                         </div>
                     </div>
                 </div>
-                <div className="chartarea"> <RenderLineChart /> </div>
+                {/* <div className="chartarea"> <RenderLineChart /> </div> */}
            </div>
         )
     }
@@ -583,17 +583,17 @@ export const PriceFetcher = () => {
         </div>
     )
 
-    const RenderLineChart = () => {
-        const data = chartData
+    // const RenderLineChart = () => {
+    //     const data = chartData
 
-        return (
-            <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={data} >
-                    <Area type="monotone" dataKey="close" stroke="#168fff" fill="#202020" />
-                </AreaChart>
-            </ResponsiveContainer>
-        )
-    }
+    //     return (
+    //         <ResponsiveContainer width="100%" height="100%">
+    //             <AreaChart data={data} >
+    //                 <Area type="monotone" dataKey="close" stroke="#168fff" fill="#202020" />
+    //             </AreaChart>
+    //         </ResponsiveContainer>
+    //     )
+    // }
 
     return(
         <> 
