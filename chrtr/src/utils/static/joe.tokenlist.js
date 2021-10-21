@@ -410,6 +410,14 @@ const joeTokenList = {
       },
       {
         "chainId": 43114,
+        "address": "0xCC2f1d827b18321254223dF4e84dE399D9Ff116c",
+        "decimals": 18,
+        "name": "SmartCoin",
+        "symbol": "SMRT",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xCC2f1d827b18321254223dF4e84dE399D9Ff116c/logo.png"
+      },
+      {
+        "chainId": 43114,
         "address": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
         "decimals": 18,
         "name": "Wrapped AVAX",
@@ -419,5 +427,7 @@ const joeTokenList = {
   ],
   "timestamp": "2021-09-28T02:00:00+00:00"
 }
+
+
 
 export default joeTokenList 

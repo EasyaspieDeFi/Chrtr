@@ -249,7 +249,24 @@ const tokens = [
     address: '0xf8ba19769aae90bef1d6b00aaee38204ed48976a',
     exchange: "trader joe"
 },
+{
+    name: 'WAVAX/SMRT',
+    address: '0xf070843ba9ed0ab85b0d15f9e8d67a5a8e073254',
+    exchange: "trader joe"
+},
+{
+    name: 'USDT.e/SMRT',
+    address: '0xfe646b788674e477e944eb2695304e919d28f733',
+    exchange: "trader joe"
+},
+{
+    name: 'USDC.e/SMRT',
+    address: '0xbd3091bbfae1fc9041fe4f0c0267c15545647bf9',
+    exchange: "trader joe"
+},
 ]
+
+
 
 
 

@@ -132,6 +132,13 @@ export const PriceFetcher = () => {
                 // Set title
                 document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
 
+
+                getCandlestickData(getToken0Info.id, getToken1Info.id).then(res => {
+                    setChartData(res) 
+                }).catch((err) => {
+                  console.log(err)
+                })
+
                 // Move
                 async function getCoinGeckoPricing() {         
                     try {
@@ -173,17 +180,6 @@ export const PriceFetcher = () => {
         return () => clearInterval(interval)
 
     }, [displayTrades, minUSDSize, refreshInterval])
-
-
-    useEffect(() => {     
-        getCandlestickData(token0.id, token1.id).then(res => {
-            setChartData(res) 
-        }).catch((err) => {
-          console.log(err)
-        })
-        // eslint-disable-next-line
-      }, [token0, token1]) 
-
 
       const CountTotals = ({ side, placeholder }) => {
 
