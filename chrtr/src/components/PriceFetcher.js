@@ -621,7 +621,7 @@ export const PriceFetcher = () => {
                             <div className="col-md-4 col-xs-4">
                                 <h1>
                                     CHRTR
-                                    <span className="alpha">{storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')}</span>
+                                    <span className="alpha">N{storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')}</span>
                                 </h1>
                             </div>
                             <Searchbar searchList={tokenList}/> 

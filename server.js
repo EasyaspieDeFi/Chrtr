@@ -15,10 +15,15 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
         }
     }
 
-    console.log(`Request made to ${req.params.marketPair.toLowerCase()}`)
+    console.log(`Request made to ${req.params.marketPair.toLowerCase()} - ${req.params.maxTrades}`)
 
     const address = req.params.marketPair.toLowerCase()
-    const displayTrades = req.params.maxTrades
+    let displayTrades = req.params.maxTrades
+    if(displayTrades === "1000") {
+        console.log("requested 1000")
+        displayTrades = 999
+        console.log(displayTrades)
+    }
     // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
     const joeQuery = (address) => `{
         swaps(first: ${displayTrades}, orderBy: timestamp, orderDirection: desc,
