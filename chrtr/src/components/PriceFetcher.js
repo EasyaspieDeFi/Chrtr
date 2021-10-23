@@ -14,7 +14,6 @@ import tokenList from "../utils/static/tokenlist"
 
 // Vendors
 import moment from 'moment'
-import { AreaChart, Area, ResponsiveContainer } from 'recharts'
 import queryString from 'query-string'
 import _ from 'lodash'
 import 'animate.css'
@@ -28,7 +27,6 @@ import { formatMoney } from "../utils/formatmoney"
 import joeTokenList from "../utils/static/joe.tokenlist"
 import { FillerLoadingData, FillerHeader } from "./Preload"
 import * as storage from '../utils/localstorage'
-import getCandlestickData from "../utils/chartFetch"
 import getMarketPairData from "../utils/marketPair"
 import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/helpers'
 
@@ -38,7 +36,7 @@ export const PriceFetcher = () => {
     const [isLoading, setIsLoading] = useState(true)
     const [minUSDSize, setMinUSDSize] = useState(0)
     const [highlightOrderSize, setHighlightOrderSize] = useState(100000)
-    const [displayTrades, setDisplayTrades] = useState(100)
+    const [displayTrades, setDisplayTrades] = useState(25) // init load 25 to reduce load
     const [tradeSide, setTradeSide] = useState(0)
     const [isMenuOpened, setMenuIsOpened] = useState(false)
     const [isBookmarksOpened, setBookmarksIsOpened] = useState(false)
@@ -48,7 +46,6 @@ export const PriceFetcher = () => {
     const [appError, setAppError] = useState({ status: false, message: "", code: ""})
     const [token0, setToken0] = useState({ id: "", name: "", symbol: "" })
     const [token1, setToken1] = useState({ id: "", name: "", symbol: "" })
-    const [chartData, setChartData] = useState()
     const [exchange, setExchange] = useState()
     const [currentAddress, setCurrentAddress] = useState()
     const [copied, setCopied] = useState()
@@ -116,13 +113,19 @@ export const PriceFetcher = () => {
         setCurrentAddress(parsed.symbol)
 
         function getMarketPair() {
+
             const marketData = getMarketPairData(parsed.symbol, tradeStorage)
             marketData.then(res => {
-
-                setExchange(res.data.exchange === undefined ? "trader joe" : res.data.exchange) 
+                console.log("Instances loading [1] ...")
+                if (res.length === 0) {
+                    return Promise.reject(new Error("API returned (0) callbacks."))
+                }
                 setData(res.data)
-                
-        
+                return res
+            }).then(res => {
+                console.log("Instances loading [2] ...")
+                setExchange(res.data.exchange === undefined ? "trader joe" : res.data.exchange) 
+
                 let getToken0Info = res.data.swaps[0].pair.token0
                 let getToken1Info = res.data.swaps[1].pair.token1
         
@@ -131,13 +134,6 @@ export const PriceFetcher = () => {
         
                 // Set title
                 document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
-
-
-                getCandlestickData(getToken0Info.id, getToken1Info.id).then(res => {
-                    setChartData(res) 
-                }).catch((err) => {
-                  console.log(err)
-                })
 
                 // Move
                 async function getCoinGeckoPricing() {         
@@ -152,7 +148,10 @@ export const PriceFetcher = () => {
                         const response = await fetch(url)
             
                         await response.json().then((res) => {
-                            setCoinGeckoPrice({ price: res.market_data.current_price.usd, priceChange: res.market_data.price_change_percentage_24h })
+                            setCoinGeckoPrice( { 
+                                price: res.market_data.current_price.usd, 
+                                priceChange: res.market_data.price_change_percentage_24h 
+                            })
                         })
                     } catch (error) {
                         console.log("Could not fetch price")
@@ -163,10 +162,9 @@ export const PriceFetcher = () => {
 
                 // all finished loading
                 setIsLoading(false)
-                
             }).catch((err) => {
                 console.log(err)
-                setAppError({ status: true, message: "Err: 3005. Refresh the webpage." })
+                setAppError({ status: true, message: err.toString() })
             })
         }
 
@@ -212,7 +210,7 @@ export const PriceFetcher = () => {
             <select 
                 className="input-field" 
                 value={storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')}
-                onChange={e => {
+                onChange={e => {               
                     setDisplayTrades(Number(e.target.value))
                     storage.setStorageState('showTrades', Number(e.target.value))
                     setIsLoading(true)
@@ -480,7 +478,6 @@ export const PriceFetcher = () => {
                         </div>
                     </div>
                 </div>
-                {/* <div className="chartarea"> <RenderLineChart /> </div> */}
            </div>
         )
     }
@@ -561,7 +558,7 @@ export const PriceFetcher = () => {
     }
 
     const ErrorState = () => {
-        return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>Could not fetch data ... {appError.message} </p>
+        return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>Could not fetch data ... {appError.message}. If this error persists please contact <a href="https://twitter.com/VirtualQuery" target="_blank" rel="noreferrer">@VirtualQuery on Twitter</a> </p>
     }
 
     const TradeInformation = () => (
@@ -583,21 +580,40 @@ export const PriceFetcher = () => {
         </div>
     )
 
-    // const RenderLineChart = () => {
-    //     const data = chartData
-
-    //     return (
-    //         <ResponsiveContainer width="100%" height="100%">
-    //             <AreaChart data={data} >
-    //                 <Area type="monotone" dataKey="close" stroke="#168fff" fill="#202020" />
-    //             </AreaChart>
-    //         </ResponsiveContainer>
-    //     )
-    // }
-
     return(
         <> 
-        { appError.status === true ? <ErrorState /> : 
+        { appError.status === true ? <><header>
+                <div className="wrap container-fluid">
+                    <div className="row around-md middle-md">
+                        <div className="col-md-4 col-xs-4">
+                            <h1>
+                                CHRTR
+                                <span className="alpha">Alpha</span>
+                            </h1>
+                        </div>
+                        
+                        <div className="col-md col-xs col-end">
+                            <div className="wrapper--settings">
+                                <div className="settings">
+                                    
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <div className="searchresults no-padding">
+                <div className="wrap container-fluid">
+                    <div className="row">
+                        <div className="col-md-12 col-xs-12">
+                            <span className="bookmarked-title">
+                                <ErrorState />
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div> 
+            </> :
             <>  
                 <header>
                     <div className="wrap container-fluid">
@@ -605,7 +621,7 @@ export const PriceFetcher = () => {
                             <div className="col-md-4 col-xs-4">
                                 <h1>
                                     CHRTR
-                                    <span className="alpha">Alpha</span>
+                                    <span className="alpha">{storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')}</span>
                                 </h1>
                             </div>
                             <Searchbar searchList={tokenList}/> 
@@ -681,13 +697,14 @@ export const PriceFetcher = () => {
                                 <small
                                 className="reset"
                                 onClick={() => {
-                                    localStorage.clear();
-                                    forceUpdate();
-                                    setDisplayTrades(100);
+                                    localStorage.clear()
+                                    //setDisplayTrades(100)
+                                    forceUpdate()
                                 }}
                                 >
-                                Reset website defaults
+                                    Reset all website defaults
                                 </small>
+                                <small className="realsmall">Refresh (F5) the website after</small>
                             </>
                             )}
                             <span className="setting--text twitter">

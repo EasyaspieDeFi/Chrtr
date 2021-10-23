@@ -763,6 +763,14 @@ a {
   background: url("../images/bookmark_remove_white_18dp.svg") no-repeat;
 }
 
+.realsmall {
+    text-align: center;
+    display: block;
+    font-size: .5rem;
+    margin-top: 5px;
+    font-weight: bold;
+}
+
 @keyframes skeleton-pulse {
   0%,
   100% {

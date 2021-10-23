@@ -15,9 +15,10 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
         }
     }
 
+    console.log(`Request made to ${req.params.marketPair.toLowerCase()}`)
+
     const address = req.params.marketPair.toLowerCase()
     const displayTrades = req.params.maxTrades
-    console.log(`Call made: contract address: ${address} - ${new Date()}`)
     // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
     const joeQuery = (address) => `{
         swaps(first: ${displayTrades}, orderBy: timestamp, orderDirection: desc,
@@ -173,7 +174,6 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
                     swapSide = swap.amount0In !== "0" && baseToken !== token0 || swap.amount0In === "0" && baseToken === token0 ? (swapSide = 0, isBuy =! 0 ) : (swapSide = 1, isSell =! 0)
                     
                     const identifySide = isBuy ? "buy" : "sell"
-                    console.log(`[PNG] ${identifySide} - ${swap.transaction.id} - ${swap.pair.token0.symbol}/${swap.pair.token1.symbol}`)
     
                     return ({
                         ...swap,
@@ -219,7 +219,6 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
                     }
                 }
                 const identifySide = isBuy ? "buy" : "sell"
-                console.log(`[JOE] ${identifySide} - ${swap.transaction.id} - ${swap.pair.token0.symbol}/${swap.pair.token1.symbol}`)
 
                 return ({
                     ...swap,
@@ -240,7 +239,6 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
     } catch (error) {
         console.log(error)
     }
-    
 })
 
 app.get('/chart/:token0/:token1', async (req, res, next) => {
