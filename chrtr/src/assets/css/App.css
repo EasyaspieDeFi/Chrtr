@@ -467,6 +467,12 @@ hr.line {
   margin-top: 10px;
 }
 
+hr.line.donate {
+    margin-top: 5px;
+    margin-bottom: 5px;
+    background: #3a3299;
+}
+
 .row--no-gutter {
   margin-left: 0 !important;
   margin-right: 0 !important;
@@ -679,7 +685,8 @@ a {
   display: inline-block;
 }
 
-.bookmarked {
+.bookmarked,
+.piggy {
   cursor: pointer;
   height: 24px;
   width: 24px;
@@ -739,6 +746,10 @@ a {
   padding-bottom: 15px;
 }
 
+.piggy {
+    background: url("../images/savings_white_24dp.svg");
+}
+
 .bookmarked {
   background: url("../images/bookmarks_white_24dp.svg");
 }
@@ -780,3 +791,85 @@ a {
     opacity: 1;
   }
 }
+
+
+.donation-modal {
+    z-index: 99999;
+    background: linear-gradient(rgb(111, 102, 225) 9.86%, rgb(78, 68, 206) 87.79%);
+    display: inline-block;
+    /* background: #111111;
+    border: 1px solid #181818; */
+    /* padding: 0 15px 10px 15px; */
+    border-radius: 3px;
+  
+    top: 50%;
+    left: 50%;
+    outline: 0;
+    position: fixed;
+    min-width: 350px;
+    max-width: 500px;
+    transform: translate(-50%, -50%);
+    max-height: 100%;
+    height: auto;
+}
+
+.donation-modal__header {
+    /* background: red; */
+    /* background-color: #FBADC4; */
+    color: #fff;
+    /* background: linear-gradient(-180deg,#00220d,#111); */
+}
+
+.donation-modal__content {
+    padding: 0 15px 0 15px; 
+    display: block;
+}
+
+.donation-modal__content.last {
+    padding-bottom: 10px;
+}
+
+.donation-modal__content h3,
+.donation-modal__content h4 {
+    font-family: "Roboto", sans-serif;
+    font-weight: 400;
+    padding-top: 20px;
+    font-size: 1.2rem;
+    text-transform: uppercase;
+}
+
+.donation-modal__content h4 {
+    padding-top: 10px;
+}
+
+.donation-modal__content p {
+    opacity: .7;
+    font-size: 0.7rem;
+    line-height: 22px;
+}
+
+.github {
+    margin-top: 10px;
+    max-width: 100%;
+}
+
+.close-modal.donate {
+    position: absolute;
+    top: -10px;
+    right: -10px;
+    display: block;
+    width: 20px;
+    height: 20px;
+    text-indent: -9999px;
+    background: #362f90;
+    border: 1px solid #6f66e1;
+    border-radius: 30px;
+  }
+
+  .donate-box {
+      margin-top: 5px;
+      background-color: #362f90;
+      border: 1px solid #2b2670;
+      border-radius: 3px;
+      padding: 5px 10px
+  }

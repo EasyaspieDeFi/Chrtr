@@ -130,6 +130,11 @@ const tokens = [
     exchange: "pangolin"
 },
 {
+    name: 'storm/wavax',
+    address: '0x9613acd03dcb6ee2a03546dd7992d7df2aa62d9a',
+    exchange: "pangolin"
+},
+{
     name: 'WETH.e/WAVAX',
     address: '0x7c05d54fc5cb6e4ad87c6f5db3b807c94bb89c52',
     exchange: "pangolin"

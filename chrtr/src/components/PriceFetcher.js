@@ -4,10 +4,12 @@ import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
 import settingsIcon from '../assets/images/settings_white_24dp.svg'
 import closeIcon from '../assets/images/close_white_24dp.svg'
+import closeIconDonate from '../assets/images/close_white_24dpdonata.svg'
 import editIcon from '../assets/images/edit_white_18dp.svg'
 import infoIcon from '../assets/images/info_black_18dp.svg'
 import clipboardIcon from '../assets/images/content_paste_white_18dp.svg'
 import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp.svg'
+import donateIcon from '../assets/images/savings_white_24dp.svg'
 
 import Searchbar from './Search/Search'
 import tokenList from "../utils/static/tokenlist"
@@ -54,7 +56,9 @@ export const PriceFetcher = () => {
     const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
 
     const node = useRef()
+    const donate = useRef()
 
+    const [donationModal, setDonationModal] = useState(false)
     const handleClickOutside = e => {
         // clicked in target
         if (node.current.contains(e.target)) {
@@ -63,9 +67,22 @@ export const PriceFetcher = () => {
         // outside click
         setMenuIsOpened(false)
       }
+
+      const handleClickOutsideDonation = e => {
+        // clicked in target
+        if (donate.current.contains(e.target)) {
+          return
+        }
+        // outside click
+        setDonationModal(false)
+      }
     
       const handleChange = () => {
         setMenuIsOpened(true)
+      }
+
+      const handleDonation = () => {
+        setDonationModal(true)
       }
     
       useEffect(() => {
@@ -79,6 +96,19 @@ export const PriceFetcher = () => {
           document.removeEventListener("mousedown", handleClickOutside)
         }
       }, [isMenuOpened])
+
+      // donate?
+      useEffect(() => {
+        if (donationModal) {
+          document.addEventListener("mousedown", handleClickOutsideDonation)
+        } else {
+          document.removeEventListener("mousedown", handleClickOutsideDonation)
+        }
+    
+        return () => {
+          document.removeEventListener("mousedown", handleClickOutsideDonation)
+        }
+      }, [donationModal])
 
     useEffect(() => {
       if (copied !== undefined) {
@@ -628,6 +658,7 @@ export const PriceFetcher = () => {
                             <div className="col-md col-xs col-end">
                                <div className="wrapper--settings">
                                     <div className="settings"> 
+                                        <span className="piggy" onClick={() => handleDonation()}></span>
                                         <span className={`bookmarked ${!isBookmarksOpened ? 'animate__animated animate__fadeIn' : 'close animate__animated animate__fadeIn'}`} onClick={() => setBookmarksIsOpened(wasOpened => !wasOpened)}></span>
                                         <img src={settingsIcon} alt="buy" className="settings-icon" onClick={() => handleChange()}/>
                                     </div>
@@ -722,6 +753,49 @@ export const PriceFetcher = () => {
                                     Created by <span>VQ</span>
                                 </a>
                             </span>
+                            </div>
+                        </div>
+                    ) : null
+                    }
+
+{
+                    donationModal ? (
+                        <div className="animate__animated animate__fadeIn animate__faster">
+                        <div aria-hidden="true" className="fadeout"></div>
+                            <div className="donation-modal" ref={donate}>
+                                <img src={closeIconDonate} alt="buy" className="settings-icon close-modal donate" onClick={() => setDonationModal(false)}/>
+                                <div className="donation-modal__header">
+                                    <div className="donation-modal__content">
+                                        <h3>chrtr is and stays free! 🎉</h3>
+                                    </div>
+                                </div>
+                                <div className="donation-modal__content">
+                                    <p>
+                                        First of all thanks for using chrtr, I appreciate the support! The goal was to build a small tool for myself in order to track the order flow on Avalanche but become slightly bigger.
+                                       
+                                    </p>
+                                    <hr className="line donate" />
+                                    <p>
+                                        I'll continue to add new features to the website in the near future. No stupid pay-to-unlock options, FREE!
+                                    </p>
+                                   
+                                        
+                                </div>
+                                
+                                <div className="donation-modal__content">
+                                    <h4>Donate</h4>
+                                </div>
+                                <div className="donation-modal__content last">
+                                    <p>
+                                        Your support is more than welcome. <br />
+                                        <b>Avalanche/Ethereum:</b> 
+                                        <div className="donate-box">
+                                            0xd7B70C6a4539B7a7cE3bB2F2A7dD48B198FFdB0c
+                                        </div>
+                                         {/* <hr className="line donate" />
+                                        <img src="https://ghchart.rshah.org/362f90/OpSecChainFailure" className="github"></img> */}
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     ) : null

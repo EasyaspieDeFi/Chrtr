@@ -417,6 +417,14 @@ const joeTokenList = {
         "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xCC2f1d827b18321254223dF4e84dE399D9Ff116c/logo.png"
       },
       {
+        "address": "0x6AFD5A1ea4b793CC1526d6Dc7e99A608b356eF7b",
+        "chainId": 43114,
+        "name": "STORM Token",
+        "symbol": "STORM",
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/pangolindex/tokens/main/assets/0x6AFD5A1ea4b793CC1526d6Dc7e99A608b356eF7b/logo.png"
+    },
+      {
         "chainId": 43114,
         "address": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
         "decimals": 18,
