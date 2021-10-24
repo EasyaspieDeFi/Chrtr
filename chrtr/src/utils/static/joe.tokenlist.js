@@ -424,6 +424,14 @@ const joeTokenList = {
         "decimals": 18,
         "logoURI": "https://raw.githubusercontent.com/pangolindex/tokens/main/assets/0x6AFD5A1ea4b793CC1526d6Dc7e99A608b356eF7b/logo.png"
     },
+    {
+        "address": "0xd24c2ad096400b6fbcd2ad8b24e7acbc21a1da64",
+        "chainId": 43114,
+        "name": "Frax Share",
+        "symbol": "FXS",
+        "decimals": 18,
+        "logoURI": "https://raw.githubusercontent.com/pangolindex/tokens/main/assets/0xD24C2Ad096400B6FBcd2ad8B24E7acBc21A1da64/logo.png"
+    },
       {
         "chainId": 43114,
         "address": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",

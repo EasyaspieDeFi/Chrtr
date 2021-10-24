@@ -128,10 +128,15 @@ const tokens = [
     name: 'png/wavax',
     address: '0xd7538cabbf8605bde1f4901b47b8d42c61de0367',
     exchange: "pangolin"
-},
+}, 
 {
     name: 'storm/wavax',
     address: '0x9613acd03dcb6ee2a03546dd7992d7df2aa62d9a',
+    exchange: "pangolin"
+},
+{
+    name: 'frax/wavax',
+    address: '0x0ce543c0f81ac9aaa665ccaae5eec70861a6b559',
     exchange: "pangolin"
 },
 {
