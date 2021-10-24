@@ -374,7 +374,7 @@ export const PriceFetcher = () => {
                                     ? highlightOrderSize : storage.loadStorageState('highlightOrder')) !== 0 
 
             const swapSymbol0 = swap.amount0In === "0" ? swap.pair.token1.symbol : swap.pair.token0.symbol 
-            const swapSymbol1 = swap.amount1Out === "0" ? swap.pair.token0.symbol: swap.pair.token1.symbol
+            const swapSymbol1 = swap.amount1Out === "0" ? swap.pair.token0.symbol : swap.pair.token1.symbol
 
             const swapDirection = `Sold ${swapSymbol0} for ${swapSymbol1}`
             const arrowDirection = swap.isSell ? <img data-tip={`${swapDirection}`} src={downArrow} alt="sell" className="arrow down"/> : swap.isBuy ? <img data-tip={`${swapDirection}`} src={upArrow} alt="buy" className="arrow up"/> : 'LP'
