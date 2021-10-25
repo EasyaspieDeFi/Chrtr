@@ -91,5 +91,7 @@
   "sass.disableAutoIndent": true,
   "sass.format.convert": false,
   "sass.format.enabled": false,
-  "sass.lint.enable": true
+"sass.lint.enable": true,
+"eslint.enable": false,
+"jshint.enable": false
 }
