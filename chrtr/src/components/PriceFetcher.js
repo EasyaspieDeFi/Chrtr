@@ -13,6 +13,7 @@ import donateIcon from '../assets/images/savings_white_24dp.svg'
 
 import Searchbar from './Search/Search'
 import tokenList from "../utils/static/tokenlist"
+import TradeView from './TradeView/TradeView'
 
 // Vendors
 import moment from 'moment'
@@ -23,6 +24,7 @@ import ReactTooltip from 'react-tooltip'
 import BigNumber from 'bignumber.js'
 import { formatDistance } from 'date-fns'
 import CopyToClipboard from "react-copy-to-clipboard"
+import { Helmet } from "react-helmet"
 
 // Utils 
 import { formatMoney } from "../utils/formatmoney"
@@ -612,6 +614,7 @@ export const PriceFetcher = () => {
 
     return(
         <> 
+        <TradeView />
         { appError.status === true ? <><header>
                 <div className="wrap container-fluid">
                     <div className="row around-md middle-md">

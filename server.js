@@ -259,21 +259,16 @@ app.get('/chart/:token0/:token1', async (req, res, next) => {
     //86400
     // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
     const joeQuery = (_token0, _token1) => `{
-        candles(where: {token0: "${_token0}", 
-          token1: "${_token1}", 
-          period: 86400}, 
-          orderBy: time, 
-          orderDirection: asc, 
-          first: 1000
-          skip:0) {
-            time
-            high
-            low
-            open
-            close
-            __typename
+        candles(first: 10, skip: 0, orderBy: time, orderDirection: asc, where: {token0: "${_token0}", token1: "${_token1}", period: 900}) {
+          time
+          open
+          low
+          high
+          close
+          __typename
         }
       }
+      
       `
 
     try {
