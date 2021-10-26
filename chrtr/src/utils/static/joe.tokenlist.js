@@ -442,6 +442,14 @@ const joeTokenList = {
       },
       {
         "chainId": 43114,
+        "address": "0x027dbcA046ca156De9622cD1e2D907d375e53aa7",
+        "decimals": 9,
+        "name": "Ampleforth",
+        "symbol": "AMPL",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x027dbcA046ca156De9622cD1e2D907d375e53aa7/logo.png"
+      },
+      {
+        "chainId": 43114,
         "address": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
         "decimals": 18,
         "name": "Wrapped AVAX",

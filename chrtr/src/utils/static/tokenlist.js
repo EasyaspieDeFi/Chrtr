@@ -284,6 +284,12 @@ const tokens = [
     address: '0x361b625c074c736ef2d959e983b4478aa23a5d19',
     exchange: "trader joe"
 },
+{
+    name: 'AMPL/WAVAX',
+    address: '0x230c4ad11510360ad0db564a889c33559a959487',
+    exchange: "trader joe"
+},
+
 ]
 
 export default tokens
