@@ -873,3 +873,8 @@ a {
       border-radius: 3px;
       padding: 5px 10px
   }
+
+
+.chart-wrapper {
+    border-top: 1px solid #252525;
+}

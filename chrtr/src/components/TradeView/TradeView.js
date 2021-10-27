@@ -41,10 +41,9 @@ const TradeView = ({ coin0, coin1 }) => {
         }
     }, [chartData])
 
-
     useEffect(() => {
         const chart = createChart(containerRef.current, 
-            {   width: 800, 
+            {   width: document.body.offsetWidth, 
                 height: 400,
                 localization: {
                     priceFormatter: price => parseFloat(price).toFixed(6)
@@ -81,7 +80,8 @@ const TradeView = ({ coin0, coin1 }) => {
                     borderColor: "#252525",
                     timeVisible: true,
                     secondsVisible: false,
-                    
+                    rightOffset: 2,
+                    barSpacing: 3,
                 }
             })
 
@@ -99,11 +99,7 @@ const TradeView = ({ coin0, coin1 }) => {
     }, [])
 
 
-    return (
-        <div className="App">
-             <div className="Chart" ref={containerRef}></div>
-        </div>
-    )
+    return (<div className="chart-wrapper" ref={containerRef}></div> )
 }
 
 export default TradeView

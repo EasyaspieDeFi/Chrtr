@@ -626,7 +626,7 @@ export const PriceFetcher = () => {
 
     return(
         <> 
-        <TradingView />
+        
         {/* <TradeView /> */}
         { appError.status === true ? <><header>
                 <div className="wrap container-fluid">
@@ -686,6 +686,8 @@ export const PriceFetcher = () => {
                 <BookmarksBlock />
                 <TradeInformation />
                 <TokenInformation />
+
+                <TradingView />
                 <DataParser />
 
                 {

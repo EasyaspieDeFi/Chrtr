@@ -261,8 +261,11 @@ app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
     
     //86400
     // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
-    const joeQuery = (_token0, _token1) => `{
-        candles(first: 1000, skip: 0, orderBy: time, orderDirection: asc, where: {token0: "${_token0}", token1: "${_token1}", period: 3600}) {
+    console.log(Date.now())
+    const joeQuery = (_token0, _token1, skip) => `{
+        candles(first: 1000, skip: ${skip}, orderBy: time, orderDirection: asc, where: {
+            token0: "${_token0}", token1: "${_token1}", period: 3600
+        }) {
           time
           open
           low
@@ -273,15 +276,89 @@ app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
       } `
 
     try {
+
+
+        let resultFound = false
+        //let skip = 0
+
+
+        var getStuff = async () => {
+
+            let skip = 0
+        
+            while(true) {
+        
+                console.log(skip)
+                const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/dexcandles'
+                const response = await fetch(SG_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query: joeQuery(token0, token1, skip)
+                    })
+                })
+
+                //console.log(joeQuery(token0, token1, skip))
+
+                const resp = await response.json()
+                console.log(resp)
+
+                if(resp.data.candles.length < 1000) {
+                    console.log(`Counted candles ${resp.data.candles.length}`)
+                    //res.json("Nope")
+                    break
+                }
+
+                skip += 1000
+                console.log("Do I reach here?")
+        
+                //const data = resp
+                //console.log(data)
+                //console.log(skip)
+        
+                //Do something with data
+                let isTokenPerAvax = false
+                if(token0 === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
+                    isTokenPerAvax = false
+                } else {
+                    isTokenPerAvax = true
+                }
+        
+                //console.log("Im called ehre")
+        
+                if(isTokenPerAvax) {
+                    res.json(resp.data.candles.map(v => ({...v, 
+                        time: v.time, 
+                        open: (1 / parseFloat(v.open)),
+                        close: (1 / parseFloat(v.close)),
+                        high: (1 / parseFloat(v.high)),
+                        low: (1 / parseFloat(v.low)),
+                    }))) 
+                } else {
+                    res.json(resp.data.candles.map(v => ({...v, 
+                        time: v.time
+                    }))) 
+                }
+        
+            };
+        
+            console.log("Look ma! I waited!"); //Wont't run till the while is done
+        
+        };
+
+        //getStuff()
+
         const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/dexcandles'
         const response = await fetch(SG_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                query: joeQuery(token0, token1)
+                query: joeQuery(token0, token1, 0)
             })
         })
 
+        const resp = await response.json()
+        
         let isTokenPerAvax = false
         if(token0 === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
             isTokenPerAvax = false
@@ -290,10 +367,6 @@ app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
         }
 
         console.log("Im called ehre")
-        let skip = null
-        const resp = await response.json()
-        console.log(resp.data.candles.length)
-        
 
         if(isTokenPerAvax) {
             res.json(resp.data.candles.map(v => ({...v, 
@@ -309,8 +382,6 @@ app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
             }))) 
         }
 
-
-        
     } catch (error) {
         console.log(error)
     }
