@@ -6,10 +6,15 @@ const TradeView = ({ coin0, coin1 }) => {
     const token0 = "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd"
     const token1 = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
 
+    // const token0 = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" // wrapped avax
+    // const token1 = "0xb54f16fb19478766a268f172c9480f8da1a7c9c3"
+
     const [chartData, setChartData] = useState()
     const [chartLoaded, setChartLoaded] = useState(false)
     const candleSeriesRef = useRef()
     const containerRef = useRef()
+
+    const isAvaxFirstPair = token0 === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
 
     useEffect(() => {
 
@@ -17,6 +22,8 @@ const TradeView = ({ coin0, coin1 }) => {
             console.log("Returned")
             return
         }
+
+        console.log(isAvaxFirstPair)
 
         console.log("called this")
         getCandlestickData(coin0, coin1).then(res => {
@@ -40,8 +47,15 @@ const TradeView = ({ coin0, coin1 }) => {
             {   width: 800, 
                 height: 400,
                 localization: {
-                    priceFormatter: price =>
-                        (price).toFixed(6)
+                    priceFormatter: price => parseFloat(price).toFixed(6)
+                },
+                watermark: {
+                    color: 'rgba(255, 255, 255, 0.4)',
+                    visible: true,
+                    text: 'CHRTR.IO',
+                    fontSize: 16,
+                    horzAlign: 'right',
+                    vertAlign: 'bottom',
                 },
                 layout: {
                     backgroundColor: "#111111",

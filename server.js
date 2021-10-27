@@ -262,7 +262,7 @@ app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
     //86400
     // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
     const joeQuery = (_token0, _token1) => `{
-        candles(first: 1000, skip: 2000, orderBy: time, orderDirection: asc, where: {token0: "${_token0}", token1: "${_token1}", period: 3600}) {
+        candles(first: 1000, skip: 0, orderBy: time, orderDirection: asc, where: {token0: "${_token0}", token1: "${_token1}", period: 3600}) {
           time
           open
           low
@@ -282,15 +282,30 @@ app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
             })
         })
 
+        let isTokenPerAvax = false
+        if(token0 === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
+            isTokenPerAvax = false
+        } else {
+            isTokenPerAvax = true
+        }
+
         console.log("Im called ehre")
-        const resp = await response.json() //.map(v => ({...v, time: moment.unix(1629100800).format('YYYY-MM-DD')}))
-        res.json(resp.data.candles.map(v => ({...v, 
-            time: v.time, 
-            open: (1 / parseFloat(v.open)),
-            close: (1 / parseFloat(v.close)),
-            high: (1 / parseFloat(v.high)),
-            low: (1 / parseFloat(v.low)),
-        }))) //.map(v => ({...v, time: moment.unix(1629100800).format('YYYY-MM-DD'), close: Number(v.close), high: Number(v.high), low: Number(v.high), open: Number(v.open)}))
+        const resp = await response.json()
+
+        if(isTokenPerAvax) {
+            res.json(resp.data.candles.map(v => ({...v, 
+                time: v.time, 
+                open: (1 / parseFloat(v.open)),
+                close: (1 / parseFloat(v.close)),
+                high: (1 / parseFloat(v.high)),
+                low: (1 / parseFloat(v.low)),
+            }))) 
+        } else {
+            res.json(resp.data.candles.map(v => ({...v, 
+                time: v.time
+            }))) 
+        }
+
         
     } catch (error) {
         console.log(error)
