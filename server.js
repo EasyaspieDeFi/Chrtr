@@ -1,6 +1,7 @@
 import express from 'express'
 import fetch from 'cross-fetch'
 import moment from 'moment'
+import BigNumber from 'bignumber.js'
 
 const app = express()
 
@@ -242,7 +243,7 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
     }
 })
 
-app.get('/chart/:token0/:token1', async (req, res, next) => {
+app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
 
     //check to see if marketPair is in Ethereum correct format
     if(!req.params.token0.toLowerCase() || !/0x[a-fA-F0-9]{40}/.test(req.params.token1.toLowerCase())) {
@@ -255,11 +256,13 @@ app.get('/chart/:token0/:token1', async (req, res, next) => {
 
     const token0 = req.params.token0.toLowerCase()
     const token1 = req.params.token1.toLowerCase()
+    console.log(`Token 0: ${token0}`)
+    console.log(`Token 1: ${token1}`)
     
     //86400
     // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
     const joeQuery = (_token0, _token1) => `{
-        candles(first: 10, skip: 0, orderBy: time, orderDirection: asc, where: {token0: "${_token0}", token1: "${_token1}", period: 900}) {
+        candles(first: 1000, skip: 2000, orderBy: time, orderDirection: asc, where: {token0: "${_token0}", token1: "${_token1}", period: 3600}) {
           time
           open
           low
@@ -267,9 +270,7 @@ app.get('/chart/:token0/:token1', async (req, res, next) => {
           close
           __typename
         }
-      }
-      
-      `
+      } `
 
     try {
         const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/dexcandles'
@@ -281,8 +282,15 @@ app.get('/chart/:token0/:token1', async (req, res, next) => {
             })
         })
 
+        console.log("Im called ehre")
         const resp = await response.json() //.map(v => ({...v, time: moment.unix(1629100800).format('YYYY-MM-DD')}))
-        res.json(resp.data.candles.map(v => ({...v, time: v.time}))) //.map(v => ({...v, time: moment.unix(1629100800).format('YYYY-MM-DD'), close: Number(v.close), high: Number(v.high), low: Number(v.high), open: Number(v.open)}))
+        res.json(resp.data.candles.map(v => ({...v, 
+            time: v.time, 
+            open: (1 / parseFloat(v.open)),
+            close: (1 / parseFloat(v.close)),
+            high: (1 / parseFloat(v.high)),
+            low: (1 / parseFloat(v.low)),
+        }))) //.map(v => ({...v, time: moment.unix(1629100800).format('YYYY-MM-DD'), close: Number(v.close), high: Number(v.high), low: Number(v.high), open: Number(v.open)}))
         
     } catch (error) {
         console.log(error)

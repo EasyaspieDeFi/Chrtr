@@ -152,7 +152,9 @@ export const PriceFetcher = () => {
                 if (res.length === 0) {
                     return Promise.reject(new Error("API returned (0) callbacks."))
                 }
+
                 setData(res.data)
+
                 return res
             }).then(res => {
                 console.log("Instances loading [2] ...")
@@ -612,9 +614,20 @@ export const PriceFetcher = () => {
         </div>
     )
 
+    const TradingView = () => {
+
+        if(token0.id === undefined || token1.id === undefined) {
+            console.log("undefined tokens")
+            return
+        }
+        
+        return <TradeView coin0={"0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"} coin1={"0xb54f16fb19478766a268f172c9480f8da1a7c9c3"}/>
+    }
+
     return(
         <> 
-        <TradeView />
+        {console.log(token0.id)}
+        <TradeView coin0={token0.id} coin1={token1.id}/>
         { appError.status === true ? <><header>
                 <div className="wrap container-fluid">
                     <div className="row around-md middle-md">

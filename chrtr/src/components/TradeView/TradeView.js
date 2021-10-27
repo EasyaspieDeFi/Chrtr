@@ -1,51 +1,86 @@
 import React, { useState, useRef, useEffect } from 'react'
-import { createChart } from 'lightweight-charts'
+import { createChart, CrosshairMode, PriceScaleMode } from 'lightweight-charts'
 import getCandlestickData from "../../utils/chartFetch"
 
-
-const TradeView = ({ coin }) => {
+const TradeView = ({ coin0, coin1 }) => {
     const token0 = "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd"
     const token1 = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
 
     const [chartData, setChartData] = useState()
-    const chartRef = useRef()
+    const [chartLoaded, setChartLoaded] = useState(false)
+    const candleSeriesRef = useRef()
+    const containerRef = useRef()
 
     useEffect(() => {
-        const chart = createChart(chartRef.current, { width: 400, height: 300 })
-        const candlestickSeries = chart.addCandlestickSeries()
-        
-        getCandlestickData(token0, token1).then(res => {
+
+        if (!chartLoaded) {
+            console.log("Returned")
+            return
+        }
+
+        console.log("called this")
+        getCandlestickData(coin0, coin1).then(res => {
+            console.log(res)
             return setChartData(res)
         }).catch((err) => {
           console.log(err)
         })
 
+    }, [chartLoaded])
 
-        candlestickSeries.setData([
-            { time: '2018-12-19', open: 141.77, high: 170.39, low: 120.25, close: 145.72 },
-            { time: '2018-12-20', open: 145.72, high: 147.99, low: 100.11, close: 108.19 },
-            { time: '2018-12-21', open: 108.19, high: 118.43, low: 74.22, close: 75.16 },
-            { time: '2018-12-22', open: 75.16, high: 82.84, low: 36.16, close: 45.72 },
-            { time: '2018-12-23', open: 45.12, high: 53.90, low: 45.12, close: 48.09 },
-            { time: '2018-12-24', open: 60.71, high: 60.71, low: 53.39, close: 59.29 },
-            { time: '2018-12-25', open: 68.26, high: 68.26, low: 59.04, close: 60.50 },
-            { time: '2018-12-26', open: 67.71, high: 105.85, low: 66.67, close: 91.04 },
-            { time: '2018-12-27', open: 91.04, high: 121.40, low: 82.70, close: 111.40 },
-            { time: '2018-12-28', open: 111.51, high: 142.83, low: 103.34, close: 131.25 },
-            { time: '2018-12-29', open: 131.33, high: 151.17, low: 77.68, close: 96.43 },
-            { time: '2018-12-30', open: 106.33, high: 110.20, low: 90.39, close: 98.10 },
-            { time: '2018-12-31', open: 109.87, high: 114.69, low: 85.66, close: 111.26 },
-        ]);
+    useEffect(() => {
+        if (candleSeriesRef.current) {
+          candleSeriesRef.current.setData(chartData)
+        }
+    }, [chartData])
+
+
+    useEffect(() => {
+        const chart = createChart(containerRef.current, 
+            {   width: 800, 
+                height: 400,
+                localization: {
+                    priceFormatter: price =>
+                        (price).toFixed(6)
+                },
+                layout: {
+                    backgroundColor: "#111111",
+                    textColor: "rgba(255,255,255,0.9)",
+                },
+                grid: {
+                    vertLines: {
+                    color: "#252525",
+                    },
+                    horzLines: {
+                        color: "#252525",
+                    },
+                },
+                crosshair: {
+                    mode: CrosshairMode.Normal,
+                },
+                priceScale: {
+                    borderColor: "#252525",
+                    mode: PriceScaleMode.Normal,
+                    drawTicks: true
+                },
+                timeScale: {
+                    borderColor: "#252525",
+                    timeVisible: true,
+                    secondsVisible: false,
+                    
+                }
+            })
+
+        candleSeriesRef.current = chart.addCandlestickSeries()
+        console.log(candleSeriesRef.current)
+        console.log("chart is loaded")
+        setChartLoaded(true)
     }, [])
 
-    console.log(chartData)
 
-
-  
     return (
         <div className="App">
-            <h1> xxx </h1>
-            <div ref={chartRef} />
+             <div className="Chart" ref={containerRef}></div>
         </div>
     )
 }

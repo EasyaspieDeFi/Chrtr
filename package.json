@@ -1,10 +1,11 @@
 {
   "type": "module",
   "dependencies": {
+    "bignumber.js": "^9.0.1",
     "cross-fetch": "^3.1.4",
     "express": "^4.17.1",
     "moment": "^2.29.1",
     "node-fetch": "^3.0.0"
   },
-  "proxy": "https://chrtr.io:3001"
+  "proxy": "http://localhost:3001"
 }
