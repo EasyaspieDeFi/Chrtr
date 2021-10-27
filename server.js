@@ -290,7 +290,10 @@ app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
         }
 
         console.log("Im called ehre")
+        let skip = null
         const resp = await response.json()
+        console.log(resp.data.candles.length)
+        
 
         if(isTokenPerAvax) {
             res.json(resp.data.candles.map(v => ({...v, 
@@ -305,6 +308,7 @@ app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
                 time: v.time
             }))) 
         }
+
 
         
     } catch (error) {

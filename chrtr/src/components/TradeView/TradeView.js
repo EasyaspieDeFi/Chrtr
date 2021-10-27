@@ -85,7 +85,14 @@ const TradeView = ({ coin0, coin1 }) => {
                 }
             })
 
-        candleSeriesRef.current = chart.addCandlestickSeries()
+        candleSeriesRef.current = chart.addCandlestickSeries({
+            upColor: "#00aa40",
+            downColor: "#e8093a",
+            borderDownColor: "#e8093a",
+            borderUpColor: "#00aa40",
+            wickDownColor: "#e8093a",
+            wickUpColor: "#00aa40",
+          })
         console.log(candleSeriesRef.current)
         console.log("chart is loaded")
         setChartLoaded(true)
