@@ -264,7 +264,7 @@ app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
     console.log(Date.now())
     const joeQuery = (_token0, _token1, skip) => `{
         candles(first: 1000, skip: ${skip}, orderBy: time, orderDirection: asc, where: {
-            token0: "${_token0}", token1: "${_token1}", period: 3600
+            token0: "${_token0}", token1: "${_token1}", period: 900
         }) {
           time
           open
@@ -282,7 +282,7 @@ app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                query: joeQuery(token0, token1, 0)
+                query: joeQuery(token0, token1, 5000)
             })
         })
 
@@ -298,6 +298,9 @@ app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
         console.log("Im called ehre")
 
         if(isTokenPerAvax) {
+            // res.json(resp.data.candles.map(v => ({...v, 
+            //     time: v.time
+            // }))) 
             res.json(resp.data.candles.map(v => ({...v, 
                 time: v.time, 
                 open: (1 / parseFloat(v.open)),

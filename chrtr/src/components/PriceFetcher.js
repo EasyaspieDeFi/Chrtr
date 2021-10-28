@@ -34,6 +34,10 @@ import * as storage from '../utils/localstorage'
 import getMarketPairData from "../utils/marketPair"
 import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/helpers'
 
+
+import Chart from "../components/Chart"
+import Header from "../components/Header"
+
 export const PriceFetcher = () => {
 
     const [items, setData] = useState()
@@ -626,8 +630,12 @@ export const PriceFetcher = () => {
 
     return(
         <> 
-        
-        {/* <TradeView /> */}
+        <div className="min-h-screen bg-gray-800 text-gray-100 flex flex-col">
+                {/* <TradeView /> */}
+            <Header />
+            <Chart />
+        </div>
+      
         { appError.status === true ? <><header>
                 <div className="wrap container-fluid">
                     <div className="row around-md middle-md">
@@ -687,7 +695,7 @@ export const PriceFetcher = () => {
                 <TradeInformation />
                 <TokenInformation />
 
-                <TradingView />
+  
                 <DataParser />
 
                 {
