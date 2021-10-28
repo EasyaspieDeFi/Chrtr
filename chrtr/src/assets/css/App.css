@@ -202,14 +202,22 @@ header .search-field.open {
     background-image: url(../images/dots.svg) !important;
     background-repeat: repeat-x !important;
     background-size: inherit !important;
-    background-position: top 102% center, top 40% center;
+    background-position: top 95% center, top 40% center;
+    border-bottom: 1px solid #252525;
+}
+
+.ifyoureadthisbuyjoe {
+    display: table;
 }
 
 .price--coingecko {
-  display: block;
+  /* display: block; */
+    display: table-cell;
+    vertical-align: middle;
 }
 
 .price--coingecko > span {
+    font-family: "Roboto", sans-serif;
   font-weight: 400;
   vertical-align: middle;
 }
@@ -439,10 +447,10 @@ svg:hover #twitter {
 }
 
 .token--information h2 {
-  font-size: 2.4rem;
-  font-weight: 400;
-  font-family: "Roboto", sans-serif;
+  font-size: 1.4rem;
   margin-bottom: 5px;
+  font-family: "Roboto", sans-serif;
+  font-weight: 400;
 }
 
 .totalswaps {
@@ -877,4 +885,33 @@ a {
 
 .chart-wrapper {
     border-top: 1px solid #252525;
+}
+
+
+.timeframe-frames.active {
+    color: #206feb;
+    font-weight: bold;
+}
+
+.timeframe-selection {
+    position: absolute;
+    z-index: 999;
+
+    border-radius: 3px;
+    left: 5px;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+.timeframe-frames {
+    cursor: pointer;
+    font-size: 1rem;
+    display: inline-block;
+    padding: 10px;
+    text-transform: uppercase;
+}
+
+.rounded-xl .w-full {
+    z-index: 1;
+    position: relative;
 }

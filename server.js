@@ -243,7 +243,7 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
     }
 })
 
-app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
+app.get('/dev_chart/:token0/:token1/:period', async (req, res, next) => {
 
     //check to see if marketPair is in Ethereum correct format
     if(!req.params.token0.toLowerCase() || !/0x[a-fA-F0-9]{40}/.test(req.params.token1.toLowerCase())) {
@@ -256,15 +256,15 @@ app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
 
     const token0 = req.params.token0.toLowerCase()
     const token1 = req.params.token1.toLowerCase()
+    const period = req.params.period.toLowerCase()
     console.log(`Token 0: ${token0}`)
     console.log(`Token 1: ${token1}`)
     
     //86400
     // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
-    console.log(Date.now())
     const joeQuery = (_token0, _token1, skip) => `{
-        candles(first: 1000, skip: ${skip}, orderBy: time, orderDirection: asc, where: {
-            token0: "${_token0}", token1: "${_token1}", period: 900
+        candles(first: 1000, skip: ${skip}, orderBy: time, orderDirection: desc, where: {
+            token0: "${_token0}", token1: "${_token1}", period: ${period}
         }) {
           time
           open
@@ -282,11 +282,12 @@ app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                query: joeQuery(token0, token1, 5000)
+                query: joeQuery(token0, token1, 0)
             })
         })
 
         const resp = await response.json()
+        let result = resp.data.candles.sort((a, b) => a.time - b.time)
         
         let isTokenPerAvax = false
         if(token0 === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
@@ -298,20 +299,15 @@ app.get('/dev_chart/:token0/:token1', async (req, res, next) => {
         console.log("Im called ehre")
 
         if(isTokenPerAvax) {
-            // res.json(resp.data.candles.map(v => ({...v, 
-            //     time: v.time
-            // }))) 
-            res.json(resp.data.candles.map(v => ({...v, 
-                time: v.time, 
-                open: (1 / parseFloat(v.open)),
-                close: (1 / parseFloat(v.close)),
-                high: (1 / parseFloat(v.high)),
-                low: (1 / parseFloat(v.low)),
-            }))) 
+            res.json(result.map(({ open, close, high, low, time }) => ({
+                open: 1 / parseFloat(open),
+                close: 1 / parseFloat(close),
+                high: 1 / parseFloat(high),
+                low: 1 / parseFloat(low),
+                time,
+            })))
         } else {
-            res.json(resp.data.candles.map(v => ({...v, 
-                time: v.time
-            }))) 
+            res.json(result) 
         }
 
     } catch (error) {

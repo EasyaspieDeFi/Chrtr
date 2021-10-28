@@ -460,7 +460,15 @@ export const PriceFetcher = () => {
                         <div className="col-md-12 col-xs-12">
                            <div className="token--information">
                                 <div className="row">
-                                    <div className="col-md-6 col-xs-6">
+                                    <div className="col-md-2 col-xs-2 ifyoureadthisbuyjoe">
+                                        <div className="price--coingecko">
+                                            <h2>{token0.symbol}-{token1.symbol}</h2>
+                                            <span>${formatMoney(coinGeckoPrice.price)} </span>
+                                            <span className={`pricechange ${Number(coinGeckoPrice.priceChange) < 0 ? 'negative' : 'positive'}`}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="col-md-3 col-xs-3">
                                         <span className={`exchange ${exchange === "trader joe" ? 'tj' : 'png'}`}>{exchange}</span>
                                         <div className="icons-wrapper">
                                             {joeTokenList.tokens.map((token, key) => {
@@ -470,11 +478,31 @@ export const PriceFetcher = () => {
                                                 return null
                                             })}
                                         </div>
-                                        <div className="price--coingecko">
-                                            <span>${formatMoney(coinGeckoPrice.price)} </span>
-                                            <span className={`pricechange ${Number(coinGeckoPrice.priceChange) < 0 ? 'negative' : 'positive'}`}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
-                                        </div>
+
+                                        <CopyToClipboard 
+                                                text={token0.id} 
+                                                onCopy={() => setCopied(token0.id)} 
+                                            >
+                                                <span className="contract-information">
+                                                    {shortenAddress(token0.id)}
+                                                    <img className="copy-icon" alt="copy to clipboard" src={copied === token0.id ? clipboardCheckIcon : clipboardIcon} />
+                                                </span> 
+                                                
+                                            </CopyToClipboard>
+
+                                            <CopyToClipboard 
+                                                text={token1.id} 
+                                                onCopy={() => setCopied(token1.id)} 
+                                            >
+                                                <span className="contract-information">
+                                                    {shortenAddress(token1.id)}
+                                                    <img className="copy-icon" alt="copy to clipboard" src={copied === token1.id ? clipboardCheckIcon : clipboardIcon} />
+                                                </span> 
+                                                
+                                            </CopyToClipboard>
+                                                
                                     </div>
+
                                     <div className="col-md-6 col-xs-6 end-md end-xs">
                                         {  
                                             <div className="bookmark-wrapper">
@@ -488,30 +516,10 @@ export const PriceFetcher = () => {
                                         }
                                     </div>
                                 </div>
-                                <h2>{token0.symbol}-{token1.symbol}</h2>
+                                {/* <h2>{token0.symbol}-{token1.symbol}</h2> */}
                                 
 
-                                <CopyToClipboard 
-                                    text={token0.id} 
-                                    onCopy={() => setCopied(token0.id)} 
-                                >
-                                    <span className="contract-information">
-                                        {shortenAddress(token0.id)}
-                                        <img className="copy-icon" alt="copy to clipboard" src={copied === token0.id ? clipboardCheckIcon : clipboardIcon} />
-                                    </span> 
-                                    
-                                </CopyToClipboard>
-
-                                <CopyToClipboard 
-                                    text={token1.id} 
-                                    onCopy={() => setCopied(token1.id)} 
-                                >
-                                    <span className="contract-information">
-                                        {shortenAddress(token1.id)}
-                                        <img className="copy-icon" alt="copy to clipboard" src={copied === token1.id ? clipboardCheckIcon : clipboardIcon} />
-                                    </span> 
-                                    
-                                </CopyToClipboard>
+                               
                            </div>
                         </div>
                     </div>
@@ -630,12 +638,7 @@ export const PriceFetcher = () => {
 
     return(
         <> 
-        <div className="min-h-screen bg-gray-800 text-gray-100 flex flex-col">
-                {/* <TradeView /> */}
-            <Header />
-            <Chart />
-        </div>
-      
+
         { appError.status === true ? <><header>
                 <div className="wrap container-fluid">
                     <div className="row around-md middle-md">
@@ -694,8 +697,16 @@ export const PriceFetcher = () => {
                 <BookmarksBlock />
                 <TradeInformation />
                 <TokenInformation />
-
-  
+                <Chart />
+                {/* <div className="wrap container-fluid">
+                
+                    <div className="row">
+                        <div className="col-md-12 col-xs-12">
+                            
+                        </div>
+                    </div>
+                </div> */}
+        
                 <DataParser />
 
                 {

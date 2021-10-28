@@ -4,11 +4,11 @@ const TimeFrame = ({ setPeriod }) => {
   const [active, setActive] = useState(2);
 
   return (
-    <div className="mb-4 mt-12 flex items-center justify-center gap-x-1 p-1 w-min mx-auto rounded-md bg-gray-700">
+    <div className="timeframe-selection">
       {selections.map((selection, index) => (
         <div
-          className={`w-20 text-center py-2 rounded-md hover:bg-gray-800 duration-300 cursor-pointer ${
-            active === index && " bg-gray-900"
+          className={`timeframe-frames ${
+            active === index && " active"
           }`}
           onClick={() => {
             setActive(index);

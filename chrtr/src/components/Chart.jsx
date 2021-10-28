@@ -1,10 +1,12 @@
 import { createChart, CrosshairMode, PriceScaleMode } from "lightweight-charts";
 import { useEffect, useRef, useState } from "react";
 import TimeFrame from "./TimeFrame";
+import queryString from 'query-string'
+import tokenList from "../utils/static/tokenlist"
 
 const LIMIT = 1000;
 
-const Chart = (pair0, pair1) => {
+const Chart = () => {
   const chartContainerRef = useRef();
   const chart = useRef();
   const resizeObserver = useRef();
@@ -14,26 +16,37 @@ const Chart = (pair0, pair1) => {
   const [period, setPeriod] = useState(3600);
   const [loading, setLoading] = useState(false);
   const [tokens, setTokens] = useState([
-    "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
-    "0xb54f16fb19478766a268f172c9480f8da1a7c9c3",
+    "0",
+    "0",
   ]);
 
-  console.log(`Pairs: ${pair0} - ${pair1}`)
-
   useEffect(() => {
+
+    const parsed = queryString.parse(window.location.search)
+    const findPair = tokenList.find( ({ address }) => address === parsed.symbol )
+    console.log(findPair === undefined)
+    if(findPair === undefined || findPair.pair === undefined) {
+        return
+    }
+
+    
+    console.log(findPair.pair[0])
+    setTokens([findPair.pair[0], findPair.pair[1]])
+  
     chart.current = createChart(chartContainerRef.current, {
       width: 600,
       height: 400,
       localization: {
+        locale: 'en-US',
         priceFormatter: price => parseFloat(price).toFixed(6)
     },
       watermark: {
-        color: 'rgba(255, 255, 255, 0.4)',
+        color: 'rgba(255, 255, 255, 0.1)',
         visible: true,
-        text: 'CHRTR.IO',
-        fontSize: 16,
-        horzAlign: 'right',
-        vertAlign: 'bottom',
+        text: `${findPair.pair !== undefined && findPair.name.toUpperCase() + " -"} CHRTR.IO`,
+        fontSize: 60,
+        horzAlign: 'center',
+        vertAlign: 'center',
     },
     layout: {
         backgroundColor: "#111111",
@@ -61,6 +74,7 @@ const Chart = (pair0, pair1) => {
         secondsVisible: false,
         rightOffset: 2,
         barSpacing: 3,
+        rightBarStaysOnScroll: true,
     }
     });
 
@@ -126,10 +140,6 @@ const Chart = (pair0, pair1) => {
           }));
         }
 
-        //console.log(`isTokenPerAvax ${isTokenPerAvax}`)
-
-    
-        //console.log(result)
         setChartData(result);
       } catch (error) {
         console.log(error);
@@ -167,56 +177,8 @@ const Chart = (pair0, pair1) => {
     <div className="max-w-7xl px-4 md:px-12 mx-auto">
       <TimeFrame setPeriod={setPeriod} />
       <div ref={chartContainerRef} className="rounded-xl w-full" />
-      <div className="flex gap-x-2 mt-4">
-        <button
-          className={buttonStyle}
-          onClick={() => {
-            setTokens([
-              "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
-              "0xcc2f1d827b18321254223df4e84de399d9ff116c",
-            ]);
-          }}
-        >
-          TIME
-        </button>
-        <button
-          className={buttonStyle}
-          onClick={() => {
-            setTokens([
-              "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd",
-              "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
-            ]);
-          }}
-        >
-          JOE-WAVAX
-        </button>
-        <button
-          className={buttonStyle}
-          onClick={() => {
-            setTokens([
-              "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd",
-              "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664",
-            ]);
-          }}
-        >
-          JOE-USDC
-        </button>
-        <button
-          className={buttonStyle}
-          onClick={() => {
-            setTokens([
-              "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
-              "0xcc2f1d827b18321254223df4e84de399d9ff116c",
-            ]);
-          }}
-        >
-          SMRT-WAVAX
-        </button>
-      </div>
     </div>
   );
 };
-
-const buttonStyle = "px-6 py-2 border rounded";
 
 export default Chart;
