@@ -105,6 +105,11 @@ const tokens = [
     exchange: "trader joe"
 },
 {
+    name: 'IQC/WAVAX',
+    address: '0xadadd709b75445ed5d7c58f1fe43871005ecc04d',
+    exchange: "trader joe"
+},
+{
     name: 'wavax/spell',
     address: '0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99',
     exchange: "trader joe"
