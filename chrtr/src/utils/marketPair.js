@@ -2,7 +2,7 @@
  * 
  * @param {*} marketPair 
  * @param {*} displayTradesMAX 
- * @returns Array with index graph blocks
+ * @returns Array with indexed graph blocks
  */
 async function getMarketPairData(marketPair, displayTradesMAX) {
 
