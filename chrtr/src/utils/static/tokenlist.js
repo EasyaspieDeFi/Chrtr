@@ -30,6 +30,11 @@ const tokens = [
     exchange: "trader joe"
 },
 {
+    name: 'WAVAX/USDT.e',
+    address: '0xed8cbd9f0ce3c6986b22002f03c6475ceb7a6256',
+    exchange: "trader joe"
+},
+{
     name: 'joe/usdt.e',
     address: '0x1643de2efb8e35374d796297a9f95f64c082a8ce',
     exchange: "trader joe"
