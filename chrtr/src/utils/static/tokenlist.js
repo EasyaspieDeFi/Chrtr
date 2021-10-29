@@ -1,6 +1,6 @@
 const tokens = [
     {
-        name: 'wavax/time',
+        name: 'time/wavax',
         address: '0xf64e1c5b6e17031f5504481ac8145f4c3eab4917',
         exchange: "trader joe"
     }, 
@@ -45,7 +45,7 @@ const tokens = [
     exchange: "trader joe"
 },
 {
-    name: 'wavax/pefi',
+    name: 'pefi/wavax',
     address: '0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755',
     exchange: "trader joe"
 },
@@ -110,7 +110,7 @@ const tokens = [
     exchange: "trader joe"
 },
 {
-    name: 'wavax/spell',
+    name: 'spell/wavax',
     address: '0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99',
     exchange: "trader joe"
 },
@@ -127,11 +127,6 @@ const tokens = [
 {
     name: 'WET/wavax',
     address: '0xEe25009C093A06896aCf29Cf93386EcC00b1714B',
-    exchange: "trader joe"
-},
-{
-    name: 'lyd/wavax',
-    address: '0x61268404ce4C36999A08274401BBeA3d1d7f0092',
     exchange: "trader joe"
 },
 {
@@ -299,7 +294,6 @@ const tokens = [
     address: '0x230c4ad11510360ad0db564a889c33559a959487',
     exchange: "trader joe"
 },
-
 ]
 
 export default tokens
