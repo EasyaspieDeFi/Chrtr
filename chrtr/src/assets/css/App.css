@@ -529,7 +529,7 @@ th {
 }
 
 ._row {
-  font-size: 13px;
+  font-size: .7em;
   color: #fff;
 }
 
@@ -914,4 +914,24 @@ a {
 .rounded-xl .w-full {
     z-index: 1;
     position: relative;
+}
+
+.hidden {
+    display: none;
+}
+.block {
+    display: block;
+}
+
+.loading-chart {
+    color: #00aa40;
+    background: linear-gradient(-45deg, #00220d, #111111);
+    text-transform: uppercase;
+    padding: 10px;
+    text-align: center;
+}
+
+
+.table--active_header {
+    background-color: red;
 }

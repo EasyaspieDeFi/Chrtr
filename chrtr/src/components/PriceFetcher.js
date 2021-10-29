@@ -24,7 +24,6 @@ import ReactTooltip from 'react-tooltip'
 import BigNumber from 'bignumber.js'
 import { formatDistance } from 'date-fns'
 import CopyToClipboard from "react-copy-to-clipboard"
-import { Helmet } from "react-helmet"
 
 // Utils 
 import { formatMoney } from "../utils/formatmoney"
@@ -34,9 +33,7 @@ import * as storage from '../utils/localstorage'
 import getMarketPairData from "../utils/marketPair"
 import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/helpers'
 
-
 import Chart from "../components/Chart"
-import Header from "../components/Header"
 
 export const PriceFetcher = () => {
 
@@ -392,7 +389,7 @@ export const PriceFetcher = () => {
             const swapAddressShortened = customLabelAddr === null ? shortenAddress(swapAddress) : customLabelAddr
 
             return (
-                <tr key={key} className={`_row row-${swap.swapSide} ${(isHighlight ? ' big' : '')}`}>
+                <tr key={key} className={`_row row-${swap.swapSide}${(isHighlight ? ' big' : '')}`}>
                     <td>{arrowDirection}</td>
                     <td>{currencyFormatter.format(swap.amountUSD)}</td>
                     <td>{decimalFormatter.format(executionPrice)}</td>
@@ -696,6 +693,15 @@ export const PriceFetcher = () => {
                 </header>
                 <BookmarksBlock />
                 <TradeInformation />
+                <div className="table--active_header">
+                    <div className="wrap container-fluid">
+                        <div className="row">
+                            <div className="col-md-4 col-xs-4">
+                                xxxxx
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <TokenInformation />
                 <Chart />
                 {/* <div className="wrap container-fluid">

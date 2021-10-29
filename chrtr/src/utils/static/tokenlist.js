@@ -108,7 +108,11 @@ const tokens = [{
 {
     name: 'Teddy/wavax',
     address: '0x91f0963873bbcA2e58d21bB0941c0D859Db3ca31',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x094bd7b2d99711a1486fb94d4395801c6d0fddcc",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ]
 },
 {
     name: 'wavax/spell',
@@ -233,7 +237,11 @@ const tokens = [{
 {
     name: 'USDC.e/WAVAX',
     address: '0xa389f9430876455c36478deea9769b7ca4e3ddb1',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ]
 },
 {
     name: 'WAVAX/SNOB',

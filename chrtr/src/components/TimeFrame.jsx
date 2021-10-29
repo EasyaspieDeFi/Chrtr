@@ -1,12 +1,12 @@
 import { useState } from "react";
 
 const TimeFrame = ({ setPeriod }) => {
-  const [active, setActive] = useState(2);
+  const [active, setActive] = useState(1);
 
   return (
     <div className="timeframe-selection">
       {selections.map((selection, index) => (
-        <div
+        <div key={index}
           className={`timeframe-frames ${
             active === index && " active"
           }`}
