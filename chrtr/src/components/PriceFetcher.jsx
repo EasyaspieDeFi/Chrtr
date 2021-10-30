@@ -9,7 +9,7 @@ import editIcon from '../assets/images/edit_white_18dp.svg'
 import infoIcon from '../assets/images/info_black_18dp.svg'
 import clipboardIcon from '../assets/images/content_paste_white_18dp.svg'
 import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp.svg'
-import donateIcon from '../assets/images/savings_white_24dp.svg'
+//import donateIcon from '../assets/images/savings_white_24dp.svg'
 
 import Searchbar from './Search/Search'
 import tokenList from "../utils/static/tokenlist"
@@ -445,72 +445,81 @@ export const PriceFetcher = () => {
             return null
         })
             
-        return (        
-           <div className="dotted">
+        return (      
+            <><div className="table--active_header">
                 <div className="wrap container-fluid">
-                    <div className="row"> 
-                        <div className="col-md-12 col-xs-12">
-                           <div className="token--information">
-                                <div className="row">
-                                    <div className="col-md-6 col-xs-6">
-                                        <span className={`exchange ${exchange === "trader joe" ? 'tj' : 'png'}`}>{exchange}</span>
-                                        <div className="icons-wrapper">
-                                            {joeTokenList.tokens.map((token, key) => {
-                                                if(token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) { 
-                                                    return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI}/>
-                                                }
-                                                return null
-                                            })}
-                                        </div>
-                                        <div className="price--coingecko">
-                                            <span>${formatMoney(coinGeckoPrice.price)} </span>
-                                            <span className={`pricechange ${Number(coinGeckoPrice.priceChange) < 0 ? 'negative' : 'positive'}`}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
-                                        </div>
+                    <div className="row">
+                        <div className="col-md-8 col-xs-8">
+                            <ul className="header--small_token">
+                                <li>
+                                    <div className="icons-wrapper">
+                                        {joeTokenList.tokens.map((token, key) => {
+                                            if (token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) {
+                                                return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI} />
+                                            }
+                                            return null
+                                        })}
                                     </div>
-                                    <div className="col-md-6 col-xs-6 end-md end-xs">
-                                        {  
-                                            <div className="bookmark-wrapper">
-                                               <div className={`box-bookmark ${bookmarkAddress === null ? 'green' : 'red'}`}>
-                                                <span data-tip={bookmarkAddress === null ? 'Add to bookmarks' : 'Remove from bookmarks'} className={`animate__animated animate__fadeIn bookmark ${bookmarkAddress === null ? 'add' : 'remove'}`} 
-                                                    onClick={() => AddBookmark(token0.symbol, token1.symbol, currentAddress, exchange)}
-                                                    ></span>
-                                                </div>
+                                </li>
+                                <li className={`price ${Number(coinGeckoPrice.priceChange) < 0 ? 'sell' : 'buy'}`}>
+                                    <span className="price-token">${formatMoney(coinGeckoPrice.price)}</span>
+                                    <span className={`pricechange ${Number(coinGeckoPrice.priceChange) < 0 ? 'negative' : 'positive'}`}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
+                                </li>
+                                <li>
+                                    <span className={`exchange-name ${exchange === "trader joe" ? 'tj' : 'png'}`}>{exchange}</span>
+                                </li>
+                                <li>
+                                    <CopyToClipboard
+                                            text={token0.id}
+                                            onCopy={() => setCopied(token0.id)}
+                                        >
+                                            <span className="contract-information">
+                                                {shortenAddress(token0.id)}
+                                                <img className="copy-icon" alt="copy to clipboard" src={copied === token0.id ? clipboardCheckIcon : clipboardIcon} />
+                                            </span>
 
-                                            </div>
-                                        }
-                                    </div>
-                                </div>
-                                {["0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755", "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", "0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99"].includes(queryString.parse(window.location.search).symbol)
-                                ? <h2>{token1.symbol}-{token0.symbol}</h2> : <h2>{token0.symbol}-{token1.symbol}</h2>
-                            }
-                                
+                                        </CopyToClipboard>
 
-                                <CopyToClipboard 
-                                    text={token0.id} 
-                                    onCopy={() => setCopied(token0.id)} 
-                                >
-                                    <span className="contract-information">
-                                        {shortenAddress(token0.id)}
-                                        <img className="copy-icon" alt="copy to clipboard" src={copied === token0.id ? clipboardCheckIcon : clipboardIcon} />
-                                    </span> 
-                                    
-                                </CopyToClipboard>
-
-                                <CopyToClipboard 
-                                    text={token1.id} 
-                                    onCopy={() => setCopied(token1.id)} 
-                                >
-                                    <span className="contract-information">
-                                        {shortenAddress(token1.id)}
-                                        <img className="copy-icon" alt="copy to clipboard" src={copied === token1.id ? clipboardCheckIcon : clipboardIcon} />
-                                    </span> 
-                                    
-                                </CopyToClipboard>
-                           </div>
+                                        <CopyToClipboard
+                                            text={token1.id}
+                                            onCopy={() => setCopied(token1.id)}
+                                        >
+                                            <span className="contract-information">
+                                                {shortenAddress(token1.id)}
+                                                <img className="copy-icon" alt="copy to clipboard" src={copied === token1.id ? clipboardCheckIcon : clipboardIcon} />
+                                            </span>
+                                        </CopyToClipboard>
+                                </li>
+                            </ul>
                         </div>
                     </div>
                 </div>
-           </div>
+            </div><div className="dotted">
+                    <div className="wrap container-fluid">
+                        <div className="row">
+                            <div className="col-md-12 col-xs-12">
+                                <div className="token--information">
+                                    <div className="row">
+                                        <div className="col-md-6 col-xs-6">
+                                            {["0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755", "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", "0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99"].includes(queryString.parse(window.location.search).symbol)
+                                            ? <h2>{token1.symbol}-{token0.symbol}</h2> : <h2>{token0.symbol}-{token1.symbol}</h2>}
+                                        </div>
+                                        <div className="col-md-6 col-xs-6 end-md end-xs">
+                                            {<div className="bookmark-wrapper">
+                                                <div className={`box-bookmark ${bookmarkAddress === null ? 'green' : 'red'}`}>
+                                                    <span data-tip={bookmarkAddress === null ? 'Add to bookmarks' : 'Remove from bookmarks'} className={`animate__animated animate__fadeIn bookmark ${bookmarkAddress === null ? 'add' : 'remove'}`}
+                                                        onClick={() => AddBookmark(token0.symbol, token1.symbol, currentAddress, exchange)}
+                                                    ></span>
+                                                </div>
+
+                                            </div>}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div></>
         )
     }
 

@@ -440,7 +440,7 @@ svg:hover #twitter {
 
 .token--information h2 {
   font-size: 2.4rem;
-  font-weight: 400;
+  font-weight: 300;
   font-family: "Roboto", sans-serif;
   margin-bottom: 5px;
 }
@@ -451,13 +451,17 @@ svg:hover #twitter {
 }
 
 .contract-information {
-  padding: 0.2em 0.4em;
-  border-radius: 3px;
+  padding: 5px 7px!important;
+  border-radius: 9999px;
   font-size: 0.6rem;
   font-weight: 400;
-  background-color: #161819;
+  background-color: #1c1e1f;
   color: currentColor;
-  margin-right: 5px;
+  margin-right: 5px!important;
+}
+
+.contract-information:last-child {
+    margin-right: 0!important;
 }
 
 hr.line {
@@ -594,25 +598,6 @@ a {
   letter-spacing: 0.5px;
 }
 
-.pricechange.positive,
-.pricechange.negative {
-  font-size: 0.8rem;
-  font-weight: bold;
-  padding: 0.2em 0.4em;
-  border-radius: 3px;
-  font-size: 0.6rem;
-  font-weight: 400;
-}
-
-.pricechange.negative {
-  color: rgb(250, 0, 42);
-  background-color: #3e1010;
-}
-
-.pricechange.positive {
-  color: #00e08e;
-  background-color: #063312;
-}
 
 .token--information {
   position: relative;
@@ -873,3 +858,137 @@ a {
       border-radius: 3px;
       padding: 5px 10px
   }
+
+  .table--active_header {
+    /* padding: 10px; */
+    background: #111111;
+    border-bottom: 1px solid #181818;
+  }
+
+  .header--small_token {
+    list-style-type: none;
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: row;
+  }
+
+  .header--small_token li:first-child {
+      padding-left: 0;
+      border-right: 0;
+  }
+
+  .header--small_token li:nth-child(2) {
+      border-right: 0;
+  }
+
+  .header--small_token li { 
+    border-right: 1px solid #252525;
+    padding: 7px;
+    display: flex;
+    box-sizing: border-box;
+    align-items: center;
+    align-content: center;
+  }
+
+  .header--small_token li > .token {
+      font-size: .7em;
+  }
+
+  .header--small_token li span {
+      padding: 0;
+      margin: 0;
+      /* line-height: .4em; */
+  }
+
+  .header--small_token li .exchange-name {
+      display: block;
+      text-transform: uppercase;
+      font-size: .8rem;      
+  }
+
+  .header--small_token li .exchange-name.tj {
+    color: #e84142;
+  }
+
+  .header--small_token li .exchange-name.png {
+    color: #f97316;
+  }
+  
+  .header--small_token .icons-wrapper .small-icon {
+      vertical-align: middle;
+  }
+  
+
+  .header--small_token .icons-wrapper img:nth-child(2) {
+    position: relative!important;
+    left: 0!important;
+  }
+
+  .header--small_token li.price.buy {
+    color: #00aa40;
+    border-left: 1px solid #004d1d;
+    background: linear-gradient(90deg, #00220d, #111111);
+  }
+
+  .header--small_token li.price.sell {
+    color: #e8093a;
+    border-left: 1px solid #500315;
+    background: linear-gradient(90deg, #2e020c, #111111);
+  }
+  .header--small_token .pricechange {
+      /* display: block; */
+      margin-left: 5px;
+  }
+
+  .header--small_token .price-token {
+    /* display: block; */
+    font-size: .7em;
+    text-align: center;
+    /* font-weight: bold;*/
+}
+
+
+.pricechange.positive,
+.pricechange.negative {
+  font-size: 0.8rem;
+  font-weight: bold;
+  padding: 5px;
+  border-radius: 9999px;
+  font-size: 0.6rem;
+  font-weight: 400;
+  line-height: 9px;
+}
+
+.pricechange.negative {
+  color: rgb(250, 0, 42);
+  background-color: #3e1010;
+}
+
+.pricechange.positive {
+  color: #00e08e;
+  background-color: #063312;
+}
+
+
+/* 
+.pricechange.positive,
+.pricechange.negative {
+  font-size: 0.8rem;
+  font-weight: bold;
+  padding: 0.2em 0.4em;
+  border-radius: 3px;
+  font-size: 0.6rem;
+  font-weight: 400;
+}
+
+.pricechange.negative {
+  color: rgb(250, 0, 42);
+  background-color: #3e1010;
+}
+
+.pricechange.positive {
+  color: #00e08e;
+  background-color: #063312;
+} */
