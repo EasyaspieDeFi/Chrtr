@@ -179,21 +179,38 @@ const Chart = () => {
           let exchange = conversionRates.find((e) => e.date === d.time);
           if (exchange?.priceUSD) conversionRate = exchange.priceUSD;
             // add usdc/usdt not use conversionRate at all
-          return {
-            ...d,
-            high: d.high * conversionRate,
-            low: d.low * conversionRate,
-            open: d.open * conversionRate,
-            close: d.close * conversionRate,
-          };
 
-        //   return {
-        //     ...d,
-        //     high: d.high,
-        //     low: d.low,
-        //     open: d.open,
-        //     close: d.close,
-        //   };
+            // any usd pair should not, fix this lol
+            if(tokens[0] === "0xc7198437980c041c805a1edcba50c1ce5db95118" || tokens[0] === "0xc7198437980c041c805a1edcba50c1ce5db95118"
+            || tokens[1] === "0xc7198437980c041c805a1edcba50c1ce5db95118" || tokens[1] === "0xc7198437980c041c805a1edcba50c1ce5db95118" ||
+            tokens[0] === "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664" || tokens[0] === "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664" ||
+            tokens[1] === "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664" || tokens[1] === "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664") {
+                return {
+                    ...d,
+                    high: d.high,
+                    low: d.low,
+                    open: d.open,
+                    close: d.close,
+                  };
+            }
+
+            // if(tokens[0] === "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd" && tokens[1] === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
+            //     return {
+            //         ...d,
+            //         high: d.high,
+            //         low: d.low,
+            //         open: d.open,
+            //         close: d.close,
+            //     };
+            // }
+            
+            return {
+                ...d,
+                high: d.high * conversionRate,
+                low: d.low * conversionRate,
+                open: d.open * conversionRate,
+                close: d.close * conversionRate,
+            };
         });
 
         setChartData(result);

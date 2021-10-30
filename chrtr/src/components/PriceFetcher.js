@@ -520,7 +520,7 @@ export const PriceFetcher = () => {
                                             {
                                                 <>
                                                 <div className="bookmark-wrapper">
-                                                    <div className={`box-bookmark ${!displayChart ? 'green' : 'red'} --pading`}>
+                                                    <div className={`animate__animated animate__bounce animate__delay-1s animate__repeat-2 box-bookmark ${!displayChart ? 'green' : 'red'} --pading`}>
                                                         <span data-tip={`${!displayChart ? 'Display' : 'Remove'} the chart`} className={`animate__animated animate__fadeIn bookmark ${!displayChart ? 'add2' : 'add3'}`}
                                                             onClick={() => setChartDisplay(wasOpened => !wasOpened)}
                                                         ></span>
@@ -715,7 +715,7 @@ export const PriceFetcher = () => {
                 <BookmarksBlock />
                 <TradeInformation />
                 <TokenInformation />
-                {isMenuOpened ? '' : displayChart ? <Chart /> : ''}
+                {(isMenuOpened || donationModal) ? '' : displayChart ? <Chart /> : ''}
                
                 <DataParser />
 
@@ -805,7 +805,7 @@ export const PriceFetcher = () => {
                     ) : null
                     }
 
-{
+                {
                     donationModal ? (
                         <div className="animate__animated animate__fadeIn animate__faster">
                         <div aria-hidden="true" className="fadeout"></div>
