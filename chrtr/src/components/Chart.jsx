@@ -1,5 +1,5 @@
 import { createChart, CrosshairMode, PriceScaleMode } from "lightweight-charts"
-import { useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useRef, useState } from "react"
 import TimeFrame from "./TimeFrame"
 import queryString from 'query-string'
 import tokenList from "../utils/static/tokenlist"
@@ -40,13 +40,13 @@ const Chart = () => {
         height: 400,
         localization: {
             locale: 'en-US',
-            priceFormatter: price => parseFloat(price).toFixed(8)
+            priceFormatter: price => `${parseFloat(price).toFixed(8)}`
         },
         watermark: {
             color: 'rgba(255, 255, 255, 0.1)',
             visible: true,
-            text: `${findPair.pair !== undefined && findPair.name.toUpperCase() + " -"} CHRTR.IO`,
-            fontSize: 60,
+            text: `${findPair.pair !== undefined && findPair.name.toUpperCase() + "(USD CALCULATION) -"} CHRTR.IO`,
+            fontSize: 30,
             horzAlign: 'center',
             vertAlign: 'center',
         },
@@ -93,8 +93,8 @@ const Chart = () => {
     setCandleChart(candleSeries)
   }, [])
 
-  useEffect(() => {
-    const updateData = async () => {
+  const fetchQuery = useCallback(
+    async (type) => {
       const query = (skip) => `{
         candles(first: ${LIMIT}, skip: ${skip}, orderBy: time, orderDirection: desc, where: {
           token0: "${tokens[0]}",
@@ -107,10 +107,35 @@ const Chart = () => {
           high
           close
         }
-      }`
+      }`;
+
+      const queryConvert = () => `{
+        token(id: "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
+          id
+          symbol
+          name
+          dayData(orderBy: date, orderDirection: desc, first: 1000) {
+            priceUSD
+            date
+          }
+        }
+      }`;
 
       const API =
-        "https://api.thegraph.com/subgraphs/name/traderjoe-xyz/dexcandles"
+        "https://api.thegraph.com/subgraphs/name/traderjoe-xyz/dexcandles";
+
+      if (type === "once") setLoading(true);
+
+      const convertResponse = await fetch(
+        "https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            query: queryConvert(),
+          }),
+        }
+      );
 
       const response = await fetch(API, {
         method: "POST",
@@ -118,21 +143,27 @@ const Chart = () => {
         body: JSON.stringify({
           query: query(0),
         }),
-      })
+      });
 
       try {
+        const convertRes = await convertResponse.json()
+        let conversionRates = convertRes.data.token.dayData
+        let conversionRate = convertRes.data.token.dayData[0].priceUSD
+
         const res = await response.json()
-        let result = res.data.candles.sort((a, b) => a.time - b.time) // comment this if asc
+        // console.log(res);
+        // console.log(conversionRate);
+        let result = res.data.candles.sort((a, b) => a.time - b.time)
         if(res.errors && res.errors.length > 0) {
-            console.log("There is probably no chart ... ")
-            setLoading(false)
-            return 
+            console.log("[0] No chart. Want a chart? Contact @virtualquery on Twitter. :)")
+            return setLoading(false)
         }
-        let isTokenPerAvax = false
+
+        let isTokenPerAvax = false;
         if (tokens[0] === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
-          isTokenPerAvax = false
+          isTokenPerAvax = false;
         } else {
-          isTokenPerAvax = true
+          isTokenPerAvax = true;
         }
         if (isTokenPerAvax) {
           result = result.map(({ open, close, high, low, time }) => ({
@@ -141,100 +172,61 @@ const Chart = () => {
             high: 1 / parseFloat(high),
             low: 1 / parseFloat(low),
             time,
-          }))
+          }));
         }
 
-        if (!chartData || chartData !== result) {
-          setChartData(result)
-          setLoading(false)
-        }
+        result = result.map((d) => {
+          let exchange = conversionRates.find((e) => e.date === d.time);
+          if (exchange?.priceUSD) conversionRate = exchange.priceUSD;
+            // add usdc/usdt not use conversionRate at all
+          return {
+            ...d,
+            high: d.high * conversionRate,
+            low: d.low * conversionRate,
+            open: d.open * conversionRate,
+            close: d.close * conversionRate,
+          };
+
+        //   return {
+        //     ...d,
+        //     high: d.high,
+        //     low: d.low,
+        //     open: d.open,
+        //     close: d.close,
+        //   };
+        });
+
+        setChartData(result);
       } catch (error) {
-        console.log(error)
+        console.log(error);
       }
-    }
-    
-    if(pairFound) {
-        const interval = setInterval(() => {
-            console.log("Interval called")
-          updateData()
-        }, 10000)
-        return () => clearInterval(interval)    
-    }
-  }, [chartData, period, tokens])
 
+      if (type === "once") setLoading(false);
+    },
+    [period, tokens]
+  );
+
+  // UPDATE DATA EVERY 30 S
   useEffect(() => {
-    const fetchQuery = async () => {
-      const query = (skip) => `{
-        candles(first: ${LIMIT}, skip: ${skip}, orderBy: time, orderDirection: desc, where: {
-            token0: "${tokens[0]}",
-            token1: "${tokens[1]}",
-            period: ${period}
-        }) {
-          time
-          open
-          low
-          high
-          close
-        }
-      }`
+    const interval = setInterval(() => {
+      fetchQuery("update");
+    }, 30000);
+    return () => clearInterval(interval);
+  }, [chartData, period, tokens, fetchQuery]);
 
-      const API =
-        "https://api.thegraph.com/subgraphs/name/traderjoe-xyz/dexcandles"
+  // FETCH DATA ONCE
+  useEffect(() => {
+    let controller = new AbortController();
+    fetchQuery("once");
+    return () => controller?.abort();
+  }, [period, tokens, fetchQuery]);
 
-      setLoading(true)
-      setChartData()
-      const response = await fetch(API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          query: query(0),
-        }),
-      })
-
-      try {
-        const res = await response.json()
-        if(res.errors && res.errors.length > 0) {
-            console.log("[0] No chart. Want a chart? Contact @virtualquery on Twitter. :)")
-            return setLoading(false)
-        }
-        let result = res.data.candles.sort((a, b) => a.time - b.time)
-
-        let isTokenPerAvax = false
-
-        if (tokens[0] === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
-          isTokenPerAvax = false
-        } else {
-          isTokenPerAvax = true
-        }
-
-        if (isTokenPerAvax) {
-          result = result.map(({ open, close, high, low, time }) => ({
-            open: 1 / parseFloat(open),
-            close: 1 / parseFloat(close),
-            high: 1 / parseFloat(high),
-            low: 1 / parseFloat(low),
-            time
-          }))
-        }
-
-        setChartData(result)
-      } catch (error) {
-        console.log(error)
-      }
-      setLoading(false)
-    }
-
-    let controller = new AbortController()
-    fetchQuery()
-    return () => controller?.abort()
-  }, [period, tokens])
-
+  // UPDATE CHART DATA
   useEffect(() => {
     if (chartData && candleChart) {
-        console.log("updating chart")
-        candleChart.setData(chartData)
+      candleChart.setData(chartData);
     }
-  }, [chartData])
+  }, [chartData, candleChart]);
 
   // Resize chart on container resizes.
   useEffect(() => {
@@ -254,7 +246,7 @@ const Chart = () => {
   return (
     <>
       {pairFound && (<TimeFrame setPeriod={setPeriod} />)}
-      {/* <TimeFrame setPeriod={setPeriod} /> */}
+     {!pairFound ? <span className="no-chart">Charts are still in alpha, there is currently no chart available for this pair.</span> : ''}
       {pairFound && loading && (
        <div className="loading-chart">
         <p>Loading the chart ...</p>

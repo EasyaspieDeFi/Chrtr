@@ -11,6 +11,9 @@ import clipboardIcon from '../assets/images/content_paste_white_18dp.svg'
 import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp.svg'
 import donateIcon from '../assets/images/savings_white_24dp.svg'
 
+import joeIcon from '../assets/images/joelogo.png'
+
+
 import Searchbar from './Search/Search'
 import tokenList from "../utils/static/tokenlist"
 import TradeView from './TradeView/TradeView'
@@ -54,6 +57,7 @@ export const PriceFetcher = () => {
     const [exchange, setExchange] = useState()
     const [currentAddress, setCurrentAddress] = useState()
     const [copied, setCopied] = useState()
+    const [displayChart, setChartDisplay] = useState(false)
 
     const displayList = [{ value: 10, label: 10 }, { value: 25, label: 25 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
     const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
@@ -513,14 +517,25 @@ export const PriceFetcher = () => {
                                             ? <h2>{token1.symbol}-{token0.symbol}</h2> : <h2>{token0.symbol}-{token1.symbol}</h2>}
                                         </div>
                                         <div className="col-md-6 col-xs-6 end-md end-xs">
-                                            {<div className="bookmark-wrapper">
-                                                <div className={`box-bookmark ${bookmarkAddress === null ? 'green' : 'red'}`}>
-                                                    <span data-tip={bookmarkAddress === null ? 'Add to bookmarks' : 'Remove from bookmarks'} className={`animate__animated animate__fadeIn bookmark ${bookmarkAddress === null ? 'add' : 'remove'}`}
-                                                        onClick={() => AddBookmark(token0.symbol, token1.symbol, currentAddress, exchange)}
-                                                    ></span>
+                                            {
+                                                <>
+                                                <div className="bookmark-wrapper">
+                                                    <div className={`box-bookmark ${!displayChart ? 'green' : 'red'} --pading`}>
+                                                        <span data-tip={`${!displayChart ? 'Display' : 'Remove'} the chart`} className={`animate__animated animate__fadeIn bookmark ${!displayChart ? 'add2' : 'add3'}`}
+                                                            onClick={() => setChartDisplay(wasOpened => !wasOpened)}
+                                                        ></span>
+                                                    </div>
                                                 </div>
 
-                                            </div>}
+                                                <div className="bookmark-wrapper">
+                                                    <div className={`box-bookmark ${bookmarkAddress === null ? 'green' : 'red'}`}>
+                                                        <span data-tip={bookmarkAddress === null ? 'Add to bookmarks' : 'Remove from bookmarks'} className={`animate__animated animate__fadeIn bookmark ${bookmarkAddress === null ? 'add' : 'remove'}`}
+                                                            onClick={() => AddBookmark(token0.symbol, token1.symbol, currentAddress, exchange)}
+                                                        ></span>
+                                                    </div>
+                                                </div>
+                                                </>
+                                            }
                                         </div>
                                     </div>
                                 </div>
@@ -699,17 +714,9 @@ export const PriceFetcher = () => {
                 </header>
                 <BookmarksBlock />
                 <TradeInformation />
-                <div className="table--active_header">
-                    <div className="wrap container-fluid">
-                        <div className="row">
-                            <div className="col-md-4 col-xs-4">
-                                xxxxx
-                            </div>
-                        </div>
-                    </div>
-                </div>
                 <TokenInformation />
-                <Chart />
+                {isMenuOpened ? '' : displayChart ? <Chart /> : ''}
+               
                 <DataParser />
 
                 {

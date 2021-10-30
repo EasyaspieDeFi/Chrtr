@@ -34,11 +34,7 @@ const tokens = [{
 {
     name: 'joe/usdc.e',
     address: '0x67926d973cd8ee876ad210faaf7dffa99e414acf',
-    exchange: "trader joe",
-    pair: [
-        "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd",
-        "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664"
-    ]
+    exchange: "trader joe"
 },
 {
     name: 'joe/usdt.e',
