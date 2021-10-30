@@ -450,6 +450,14 @@ const joeTokenList = {
       },
       {
         "chainId": 43114,
+        "address": "0x6D923f688C7FF287dc3A5943CAeefc994F97b290",
+        "decimals": 18,
+        "name": "SmarterCoin",
+        "symbol": "SMRTr",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x6D923f688C7FF287dc3A5943CAeefc994F97b290/logo.png"
+      },
+      {
+        "chainId": 43114,
         "address": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
         "decimals": 18,
         "name": "Wrapped AVAX",
