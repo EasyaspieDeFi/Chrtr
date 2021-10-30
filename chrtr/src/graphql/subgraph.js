@@ -1,12 +1,18 @@
 const GET_TRANSFERS = gql`
-  {
-    transfers(first: 10) {
+{
+    token(id: "0x85ad6da4f531715bb1915a9af077cffade78a4ef") {
       id
-      from
-      to
-      value
+      symbol
+      name
+      
+      dayData(orderBy:date, orderDirection: desc, first: 1) {
+        priceUSD
+        volumeUSD
+        date
+      }
     }
   }
+   
 `;
 
 export default GET_TRANSFERS;

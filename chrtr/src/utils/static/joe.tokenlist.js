@@ -432,6 +432,30 @@ const joeTokenList = {
         "decimals": 18,
         "logoURI": "https://raw.githubusercontent.com/pangolindex/tokens/main/assets/0xD24C2Ad096400B6FBcd2ad8B24E7acBc21A1da64/logo.png"
     },
+    {
+        "chainId": 43114,
+        "address": "0x937E077aBaEA52d3abf879c9b9d3f2eBd15BAA21",
+        "decimals": 18,
+        "name": "Oh Finance",
+        "symbol": "OH",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x937E077aBaEA52d3abf879c9b9d3f2eBd15BAA21/logo.png"
+      },
+      {
+        "chainId": 43114,
+        "address": "0x027dbcA046ca156De9622cD1e2D907d375e53aa7",
+        "decimals": 9,
+        "name": "Ampleforth",
+        "symbol": "AMPL",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x027dbcA046ca156De9622cD1e2D907d375e53aa7/logo.png"
+      },
+      {
+        "chainId": 43114,
+        "address": "0x6D923f688C7FF287dc3A5943CAeefc994F97b290",
+        "decimals": 18,
+        "name": "SmarterCoin",
+        "symbol": "SMRTr",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x6D923f688C7FF287dc3A5943CAeefc994F97b290/logo.png"
+      },
       {
         "chainId": 43114,
         "address": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
