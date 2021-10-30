@@ -440,7 +440,7 @@ svg:hover #twitter {
 
 .token--information h2 {
   font-size: 2.4rem;
-  font-weight: 300;
+  font-weight: 400;
   font-family: "Roboto", sans-serif;
   margin-bottom: 5px;
 }
@@ -649,18 +649,7 @@ a {
 }
 
 .icons-wrapper {
-  position: relative;
-  z-index: 1;
-}
-
-.icons-wrapper img:nth-child(1) {
-  z-index: 2;
-}
-
-.icons-wrapper img:nth-child(2) {
-  z-index: -1;
-  position: absolute;
-  left: 16px;
+    position: relative;
 }
 
 .bookmark {
@@ -890,6 +879,7 @@ a {
     box-sizing: border-box;
     align-items: center;
     align-content: center;
+    /* justify-content: center; */
   }
 
   .header--small_token li > .token {
@@ -910,6 +900,8 @@ a {
 
   .header--small_token li .exchange-name.tj {
     color: #e84142;
+    vertical-align: middle;
+    display: inline-block;
   }
 
   .header--small_token li .exchange-name.png {
@@ -971,6 +963,11 @@ a {
   background-color: #063312;
 }
 
+.joelogo {
+    width: 18px;
+    height: 18px;
+    vertical-align: middle;
+}
 
 /* 
 .pricechange.positive,

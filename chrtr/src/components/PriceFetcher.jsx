@@ -11,6 +11,8 @@ import clipboardIcon from '../assets/images/content_paste_white_18dp.svg'
 import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp.svg'
 //import donateIcon from '../assets/images/savings_white_24dp.svg'
 
+import joeIcon from '../assets/images/joelogo.png'
+
 import Searchbar from './Search/Search'
 import tokenList from "../utils/static/tokenlist"
 
@@ -146,14 +148,14 @@ export const PriceFetcher = () => {
 
             const marketData = getMarketPairData(parsed.symbol, tradeStorage)
             marketData.then(res => {
-                console.log("Instances loading [1] ...")
+                //console.log("Instances loading [1] ...")
                 if (res.length === 0) {
                     return Promise.reject(new Error("API returned (0) callbacks."))
                 }
                 setData(res.data)
                 return res
             }).then(res => {
-                console.log("Instances loading [2] ...")
+                //console.log("Instances loading [2] ...")
                 setExchange(res.data.exchange === undefined ? "trader joe" : res.data.exchange) 
 
                 let getToken0Info = res.data.swaps[0].pair.token0
@@ -449,7 +451,7 @@ export const PriceFetcher = () => {
             <><div className="table--active_header">
                 <div className="wrap container-fluid">
                     <div className="row">
-                        <div className="col-md-8 col-xs-8">
+                        <div className="col-md-12 col-xs-12">
                             <ul className="header--small_token">
                                 <li>
                                     <div className="icons-wrapper">
@@ -466,7 +468,10 @@ export const PriceFetcher = () => {
                                     <span className={`pricechange ${Number(coinGeckoPrice.priceChange) < 0 ? 'negative' : 'positive'}`}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
                                 </li>
                                 <li>
-                                    <span className={`exchange-name ${exchange === "trader joe" ? 'tj' : 'png'}`}>{exchange}</span>
+                                    {exchange === "trader joe" ? <a href={`https://traderjoexyz.com/#/trade?outputCurrency=${token0.id === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" ? token1.id : token0.id}`} target="_blank" rel="noreferrer">
+                                        <span className={`exchange-name ${exchange === "trader joe" ? 'tj' : 'png'}`}>
+                                            swap on <img className="joelogo" alt="JOE logo" src={joeIcon}></img></span>
+                                    </a> : <span className={`exchange-name ${exchange === "trader joe" ? 'tj' : 'png'}`}>{exchange}</span>}
                                 </li>
                                 <li>
                                     <CopyToClipboard
@@ -501,7 +506,7 @@ export const PriceFetcher = () => {
                                 <div className="token--information">
                                     <div className="row">
                                         <div className="col-md-6 col-xs-6">
-                                            {["0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755", "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", "0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99"].includes(queryString.parse(window.location.search).symbol)
+                                            {["0xf070843ba9ed0ab85b0d15f9e8d67a5a8e073254", "0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755", "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", "0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99"].includes(queryString.parse(window.location.search).symbol)
                                             ? <h2>{token1.symbol}-{token0.symbol}</h2> : <h2>{token0.symbol}-{token1.symbol}</h2>}
                                         </div>
                                         <div className="col-md-6 col-xs-6 end-md end-xs">

@@ -270,7 +270,7 @@ const tokens = [
     exchange: "trader joe"
 },
 {
-    name: 'WAVAX/SMRT',
+    name: 'SMRT/WAVAX',
     address: '0xf070843ba9ed0ab85b0d15f9e8d67a5a8e073254',
     exchange: "trader joe"
 },
