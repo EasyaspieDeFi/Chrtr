@@ -9,7 +9,7 @@
     if(token0 === "" || token1 === "")   
         return 
 
-      const API_URL = `chart/${token0}/${token1}`
+      const API_URL = `dev_chart/${token0}/${token1}`
       const response = await fetch(API_URL)
 
       return await response.json()

@@ -1,6 +1,7 @@
 import express from 'express'
 import fetch from 'cross-fetch'
 import moment from 'moment'
+import BigNumber from 'bignumber.js'
 
 const app = express()
 
@@ -244,7 +245,7 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
     }
 })
 
-app.get('/chart/:token0/:token1', async (req, res, next) => {
+app.get('/dev_chart/:token0/:token1/:period', async (req, res, next) => {
 
     //check to see if marketPair is in Ethereum correct format
     if(!req.params.token0.toLowerCase() || !/0x[a-fA-F0-9]{40}/.test(req.params.token1.toLowerCase())) {
@@ -257,40 +258,60 @@ app.get('/chart/:token0/:token1', async (req, res, next) => {
 
     const token0 = req.params.token0.toLowerCase()
     const token1 = req.params.token1.toLowerCase()
+    const period = req.params.period.toLowerCase()
+    console.log(`Token 0: ${token0}`)
+    console.log(`Token 1: ${token1}`)
     
     //86400
     // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
-    const joeQuery = (_token0, _token1) => `{
-        candles(where: {token0: "${_token0}", 
-          token1: "${_token1}", 
-          period: 86400}, 
-          orderBy: time, 
-          orderDirection: asc, 
-          first: 1000
-          skip:0) {
-            time
-            high
-            low
-            open
-            close
-            __typename
+    const joeQuery = (_token0, _token1, skip) => `{
+        candles(first: 1000, skip: ${skip}, orderBy: time, orderDirection: desc, where: {
+            token0: "${_token0}", token1: "${_token1}", period: ${period}
+        }) {
+          time
+          open
+          low
+          high
+          close
+          __typename
         }
-      }
-      `
+      } `
 
     try {
+
         const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/dexcandles'
         const response = await fetch(SG_URL, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
-                query: joeQuery(token0, token1)
+                query: joeQuery(token0, token1, 0)
             })
         })
 
-        const resp = await response.json() //.map(v => ({...v, time: moment.unix(1629100800).format('YYYY-MM-DD')}))
-        res.json(resp.data.candles.map(v => ({...v, time: v.time}))) //.map(v => ({...v, time: moment.unix(1629100800).format('YYYY-MM-DD'), close: Number(v.close), high: Number(v.high), low: Number(v.high), open: Number(v.open)}))
+        const resp = await response.json()
+        let result = resp.data.candles.sort((a, b) => a.time - b.time)
         
+        let isTokenPerAvax = false
+        if(token0 === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
+            isTokenPerAvax = false
+        } else {
+            isTokenPerAvax = true
+        }
+
+        console.log("Im called ehre")
+
+        if(isTokenPerAvax) {
+            res.json(result.map(({ open, close, high, low, time }) => ({
+                open: 1 / parseFloat(open),
+                close: 1 / parseFloat(close),
+                high: 1 / parseFloat(high),
+                low: 1 / parseFloat(low),
+                time,
+            })))
+        } else {
+            res.json(result) 
+        }
+
     } catch (error) {
         console.log(error)
     }

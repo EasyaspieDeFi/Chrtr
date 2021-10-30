@@ -203,6 +203,7 @@ header .search-field.open {
     background-repeat: repeat-x !important;
     background-size: inherit !important;
     background-position: top 102% center, top 40% center;
+    border-bottom: 1px solid #181818;
 }
 
 .price--coingecko {
@@ -692,6 +693,12 @@ a {
   border: 1px solid rgb(25 210 133 / 69%);
 }
 
+.box-bookmark.yellow {
+    background-color: rgb(242 204 96 / 15%);
+    border: 1px solid rgb(205 158 17);
+}
+
+
 .box-bookmark.red {
   background-color: rgb(34 8 14);
   border: 1px solid rgb(250 35 41 / 73%);
@@ -740,6 +747,34 @@ a {
   background: url("../images/bookmark_add_white_18dp.svg") no-repeat;
 }
 
+.--pading {
+    margin-right: 5px;
+}
+/* rewrite quick for launch */
+.bookmark.add2 {
+    margin: 0 auto;
+    position: relative;
+    display: block;
+    margin-top: 2px;
+    background: url("../images/candlestick_chart_white_18dp.svg") no-repeat;
+  }
+
+  .bookmark.add3 {
+    margin: 0 auto;
+    position: relative;
+    display: block;
+    margin-top: 2px;
+    background: url("../images/candlestick_chart_white_18red.svg") no-repeat;
+  }
+
+  .no-chart {
+    font-size: 1rem;
+    font-weight: bold;
+    text-align: center;
+    display: block;
+    padding: 5px;
+  }
+
 .bookmark.remove {
   margin: 0 auto;
   position: relative;
@@ -747,6 +782,8 @@ a {
   margin-top: 2px;
   background: url("../images/bookmark_remove_white_18dp.svg") no-repeat;
 }
+/* rewrite quick for launch */
+
 
 .realsmall {
     text-align: center;
@@ -989,3 +1026,57 @@ a {
   color: #00e08e;
   background-color: #063312;
 } */
+
+
+.chart-wrapper {
+    border-top: 1px solid #252525;
+}
+
+
+.timeframe-frames.active {
+    color: #206feb;
+    font-weight: bold;
+}
+
+.timeframe-selection {
+    position: absolute;
+    z-index: 999;
+
+    border-radius: 3px;
+    left: 5px;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+.timeframe-frames {
+    cursor: pointer;
+    font-size: 1rem;
+    display: inline-block;
+    padding: 10px;
+    text-transform: uppercase;
+}
+
+.rounded-xl .w-full {
+    z-index: 1;
+    position: relative;
+}
+
+.hidden {
+    display: none;
+}
+.block {
+    display: block;
+}
+
+.loading-chart {
+    color: #00aa40;
+    background: linear-gradient(-45deg, #00220d, #111111);
+    text-transform: uppercase;
+    padding: 10px;
+    text-align: center;
+}
+
+
+.bookmark-wrapper {
+    display: inline;
+}
