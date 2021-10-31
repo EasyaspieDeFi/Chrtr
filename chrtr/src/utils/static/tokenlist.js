@@ -239,6 +239,11 @@ const tokens = [
     exchange: "trader joe"
 },
 {
+    name: 'TRACTOR/WAVAX',
+    address: '0x601e0f63be88a52b79dbac667d6b4a167ce39113',
+    exchange: "trader joe"
+},
+{
     name: 'LINK/e-USDC.e',
     address: '0xb9f425bc9af072a91c423e31e9eb7e04f226b39d',
     exchange: "trader joe"

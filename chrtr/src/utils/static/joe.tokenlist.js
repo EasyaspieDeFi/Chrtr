@@ -458,6 +458,14 @@ const joeTokenList = {
       },
       {
         "chainId": 43114,
+        "address": "0x542fA0B261503333B90fE60c78F2BeeD16b7b7fD",
+        "decimals": 9,
+        "name": "Tractor Joe",
+        "symbol": "TRACTOR",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x542fA0B261503333B90fE60c78F2BeeD16b7b7fD/logo.png"
+      },
+      {
+        "chainId": 43114,
         "address": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
         "decimals": 18,
         "name": "Wrapped AVAX",
