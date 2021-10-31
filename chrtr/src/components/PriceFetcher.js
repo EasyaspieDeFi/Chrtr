@@ -9,14 +9,9 @@ import editIcon from '../assets/images/edit_white_18dp.svg'
 import infoIcon from '../assets/images/info_black_18dp.svg'
 import clipboardIcon from '../assets/images/content_paste_white_18dp.svg'
 import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp.svg'
-import donateIcon from '../assets/images/savings_white_24dp.svg'
-
 import joeIcon from '../assets/images/joelogo.png'
-
-
 import Searchbar from './Search/Search'
 import tokenList from "../utils/static/tokenlist"
-import TradeView from './TradeView/TradeView'
 
 // Vendors
 import moment from 'moment'
@@ -36,7 +31,7 @@ import * as storage from '../utils/localstorage'
 import getMarketPairData from "../utils/marketPair"
 import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/helpers'
 
-import Chart from "../components/Chart"
+import Chart from "./TradingView/Chart"
 
 export const PriceFetcher = () => {
 
@@ -57,7 +52,7 @@ export const PriceFetcher = () => {
     const [exchange, setExchange] = useState()
     const [currentAddress, setCurrentAddress] = useState()
     const [copied, setCopied] = useState()
-    const [displayChart, setChartDisplay] = useState(false)
+    const [displayChart, setChartDisplay] = useState(queryString.parse(window.location.search).symbol === "0x7b7617c7b2236d7871741783cae8bcc222c2e05d" ? true : false)
 
     const displayList = [{ value: 10, label: 10 }, { value: 25, label: 25 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
     const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
@@ -153,7 +148,6 @@ export const PriceFetcher = () => {
 
             const marketData = getMarketPairData(parsed.symbol, tradeStorage)
             marketData.then(res => {
-                console.log("Instances loading [1] ...")
                 if (res.length === 0) {
                     return Promise.reject(new Error("API returned (0) callbacks."))
                 }
@@ -162,7 +156,6 @@ export const PriceFetcher = () => {
 
                 return res
             }).then(res => {
-                console.log("Instances loading [2] ...")
                 setExchange(res.data.exchange === undefined ? "trader joe" : res.data.exchange) 
 
                 let getToken0Info = res.data.swaps[0].pair.token0
@@ -514,7 +507,8 @@ export const PriceFetcher = () => {
                                     <div className="row">
                                         <div className="col-md-6 col-xs-6">
                                             {["0xf070843ba9ed0ab85b0d15f9e8d67a5a8e073254", "0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755", "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", "0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99"].includes(queryString.parse(window.location.search).symbol)
-                                            ? <h2>{token1.symbol}-{token0.symbol}</h2> : <h2>{token0.symbol}-{token1.symbol}</h2>}
+                                            ? <h2>{token1.symbol}-{token0.symbol}</h2> 
+                                            : <h2>{token0.symbol}-{token1.symbol}</h2>}
                                         </div>
                                         <div className="col-md-6 col-xs-6 end-md end-xs">
                                             {
@@ -643,16 +637,6 @@ export const PriceFetcher = () => {
             </div>
         </div>
     )
-
-    const TradingView = () => {
-        
-        if(token0.id === undefined || token1.id === undefined) {
-            console.log("undefined tokens")
-            return
-        }
-        
-        return <TradeView coin0={token0.id} coin1={token1.id}/>
-    }
 
     return(
         <> 
@@ -818,8 +802,7 @@ export const PriceFetcher = () => {
                                 </div>
                                 <div className="donation-modal__content">
                                     <p>
-                                        First of all thanks for using chrtr, I appreciate the support! The goal was to build a small tool for myself in order to track the order flow on Avalanche but become slightly bigger.
-                                       
+                                        First of all thanks for using chrtr.io, I appreciate the support! The goal was to build a small tool for myself in order to track the order flow on Avalanche but become slightly bigger.
                                     </p>
                                     <hr className="line donate" />
                                     <p>

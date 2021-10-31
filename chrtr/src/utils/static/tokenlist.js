@@ -127,7 +127,11 @@ const tokens = [
 {
     name: 'IQC/WAVAX',
     address: '0xadadd709b75445ed5d7c58f1fe43871005ecc04d',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x85ad6da4f531715bb1915a9af077cffade78a4ef",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ]
 },
 {
     name: 'spell/wavax',
@@ -308,7 +312,7 @@ const tokens = [
     ]
 },
 {
-    name: 'SMRT/WAVAX (OLD)',
+    name: 'SMRT/WAVAX',
     address: '0xf070843ba9ed0ab85b0d15f9e8d67a5a8e073254',
     exchange: "trader joe",
     pair: [

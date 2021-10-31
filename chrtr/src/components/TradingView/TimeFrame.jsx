@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 const TimeFrame = ({ setPeriod }) => {
-  const [active, setActive] = useState(1);
+  const [active, setActive] = useState(1)
 
   return (
     <div className="timeframe-selection">
@@ -11,18 +11,18 @@ const TimeFrame = ({ setPeriod }) => {
             active === index && " active"
           }`}
           onClick={() => {
-            setActive(index);
-            setPeriod(selection.value);
+            setActive(index)
+            setPeriod(selection.value)
           }}
         >
           {selection.text}
         </div>
       ))}
     </div>
-  );
-};
+  )
+}
 
-export default TimeFrame;
+export default TimeFrame
 
 const selections = [
   {
@@ -49,4 +49,4 @@ const selections = [
     text: "1w",
     value: 604800,
   },
-];
+]
