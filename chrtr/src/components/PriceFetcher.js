@@ -165,8 +165,6 @@ export const PriceFetcher = () => {
                 setToken0({ id: getToken0Info.id, name: getToken0Info.name, symbol: getToken0Info.symbol })
                 setToken1({ id: getToken1Info.id, name: getToken1Info.name, symbol: getToken1Info.symbol })
         
-                // Set title
-                document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
 
                 // Move
                 async function getCoinGeckoPricing() {         
@@ -210,9 +208,15 @@ export const PriceFetcher = () => {
                             price: res.data.token.dayData[0].priceUSD,
                             volume: res.data.token.dayData[0].volumeUSD,
                             percentChange: res.data.token.dayData[1] === undefined ? 0 : (((res.data.token.dayData[0].priceUSD - res.data.token.dayData[1].priceUSD) / res.data.token.dayData[1].priceUSD) * 100).toFixed(2)
-                        })                        
+                        })  
+                        
+                        console.log("calling tis ..")
+                        // title
+                        document.title = `$${decimalFormatter.format(res.data.token.dayData[0].priceUSD)} ${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
+
                     })
                 } catch (error) {
+                    document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
                     console.log("Could not fetch price")
                 }
             }
@@ -220,9 +224,8 @@ export const PriceFetcher = () => {
             getSubGraphPrice()
 
 
-
-                // all finished loading
-                setIsLoading(false)
+            // all finished loading
+            setIsLoading(false)
             }).catch((err) => {
                 console.log(err)
                 setAppError({ status: true, message: err.toString() })
@@ -561,7 +564,8 @@ export const PriceFetcher = () => {
                                             {
                                                 <>
                                                 <div className="bookmark-wrapper">
-                                                    <div className={`animate__animated animate__bounce animate__delay-1s animate__repeat-2 box-bookmark ${!displayChart ? 'green' : 'red'} --pading`}>
+                                                {/* animate__animated animate__bounce animate__delay-1s animate__repeat-2  */}
+                                                    <div className={`box-bookmark ${!displayChart ? 'green' : 'red'} --pading`}>
                                                         <span data-tip={`${!displayChart ? 'Display' : 'Remove'} the chart`} className={`animate__animated animate__fadeIn bookmark ${!displayChart ? 'add2' : 'add3'}`}
                                                             onClick={() => setChartDisplay(wasOpened => !wasOpened)}
                                                         ></span>

@@ -255,7 +255,7 @@ app.get('/token_info/:token0/', async (req, res, next) => {
     }
 
     const token0 = req.params.token0.toLowerCase()
-    const joeQuery = () => `    {
+    const joeQuery = () => `{
         token(id: "${token0}") {
           id
           symbol
