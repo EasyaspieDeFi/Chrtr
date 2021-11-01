@@ -39,7 +39,7 @@ export const PriceFetcher = () => {
     const [isLoading, setIsLoading] = useState(true)
     const [minUSDSize, setMinUSDSize] = useState(0)
     const [highlightOrderSize, setHighlightOrderSize] = useState(100000)
-    const [displayTrades, setDisplayTrades] = useState(25) // init load 25 to reduce load
+    const [displayTrades, setDisplayTrades] = useState(50) // init load 50 to reduce load
     const [tradeSide, setTradeSide] = useState(0)
     const [isMenuOpened, setMenuIsOpened] = useState(false)
     const [isBookmarksOpened, setBookmarksIsOpened] = useState(false)
