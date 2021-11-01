@@ -29,7 +29,7 @@ import joeTokenList from "../utils/static/joe.tokenlist"
 import { FillerLoadingData, FillerHeader } from "./Preload"
 import * as storage from '../utils/localstorage'
 import getMarketPairData from "../utils/marketPair"
-import { shortenAddress, decimalFormatter, currencyFormatter}  from '../utils/helpers'
+import { shortenAddress, decimalFormatter, currencyFormatter, currencyFormattervolume }  from '../utils/helpers'
 
 import Chart from "./TradingView/Chart"
 
@@ -45,6 +45,7 @@ export const PriceFetcher = () => {
     const [isBookmarksOpened, setBookmarksIsOpened] = useState(false)
     const [refreshInterval, setRefreshInterval] = useState(30)
     const [coinGeckoPrice, setCoinGeckoPrice] = useState({ price: 0, priceChange: 0})
+    const [subgraphPrice, setSubgraphPrice] = useState({ price: 0, volume: 0, percentChange: 0})
     const [, forceUpdate] = React.useReducer(x => x + 1, 0)
     const [appError, setAppError] = useState({ status: false, message: "", code: ""})
     const [token0, setToken0] = useState({ id: "", name: "", symbol: "" })
@@ -52,7 +53,7 @@ export const PriceFetcher = () => {
     const [exchange, setExchange] = useState()
     const [currentAddress, setCurrentAddress] = useState()
     const [copied, setCopied] = useState()
-    const [displayChart, setChartDisplay] = useState(queryString.parse(window.location.search).symbol === "0x7b7617c7b2236d7871741783cae8bcc222c2e05d" ? true : false)
+    const [displayChart, setChartDisplay] = useState(false) //queryString.parse(window.location.search).symbol === "0x7b7617c7b2236d7871741783cae8bcc222c2e05d" ? true : 
 
     const displayList = [{ value: 10, label: 10 }, { value: 25, label: 25 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
     const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
@@ -191,6 +192,34 @@ export const PriceFetcher = () => {
                 }
         
                 getCoinGeckoPricing()
+
+            // Move
+            async function getSubGraphPrice() {         
+                try {
+                    let wavaxAddress = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+                    let tokenContractAddress = res.data.swaps[0].pair.token0.id
+
+                    // exclude wavax price fetch since it's most of the time the first pair.
+                    let getPairPrice = tokenContractAddress.toLowerCase() === wavaxAddress.toLowerCase() ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
+
+                    const url = `token_info/${getPairPrice}`
+                    const response = await fetch(url)
+        
+                    await response.json().then((res) => {
+                        setSubgraphPrice({
+                            price: res.data.token.dayData[0].priceUSD,
+                            volume: res.data.token.dayData[0].volumeUSD,
+                            percentChange: res.data.token.dayData[1] === undefined ? 0 : (((res.data.token.dayData[0].priceUSD - res.data.token.dayData[1].priceUSD) / res.data.token.dayData[1].priceUSD) * 100).toFixed(2)
+                        })                        
+                    })
+                } catch (error) {
+                    console.log("Could not fetch price")
+                }
+            }
+
+            getSubGraphPrice()
+
+
 
                 // all finished loading
                 setIsLoading(false)
@@ -463,15 +492,33 @@ export const PriceFetcher = () => {
                                         })}
                                     </div>
                                 </li>
-                                <li className={`price ${Number(coinGeckoPrice.priceChange) < 0 ? 'sell' : 'buy'}`}>
-                                    <span className="price-token">${formatMoney(coinGeckoPrice.price)}</span>
-                                    <span className={`pricechange ${Number(coinGeckoPrice.priceChange) < 0 ? 'negative' : 'positive'}`}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
-                                </li>
+                                {exchange === "trader joe" ? (
+                                    <>
+                                       <li className={`price ${Number(subgraphPrice.percentChange) < 0 ? 'sell' : 'buy'}`}>
+                                           <span className="price-token">{currencyFormattervolume.format(subgraphPrice.price)}</span>
+                                           <span className={`pricechange ${Number(subgraphPrice.percentChange) < 0 ? 'negative' : 'positive'}`}>{subgraphPrice.percentChange}%</span>
+                                       </li>
+                                       <li className={`volume ${Number(subgraphPrice.percentChange) < 0 ? 'sell' : 'buy'}`}>
+                                           <span className="price-token">${formatMoney(subgraphPrice.volume)} </span>
+                                           <span className={`pricechange ${Number(subgraphPrice.percentChange) < 0 ? 'negative' : 'positive'}`}> vol.</span>
+                                       </li>
+                                    </>
+                                ) : (
+                                    <li className={`price ${Number(coinGeckoPrice.priceChange) < 0 ? 'sell' : 'buy'}`}>
+                                        <span className="price-token">${formatMoney(coinGeckoPrice.price)}</span>
+                                        <span className={`pricechange ${Number(coinGeckoPrice.priceChange) < 0 ? 'negative' : 'positive'}`}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
+                                    </li>
+                                )}
+
                                 <li>
-                                    {exchange === "trader joe" ? <a href={`https://traderjoexyz.com/#/trade?outputCurrency=${token0.id === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" ? token1.id : token0.id}`} target="_blank" rel="noreferrer">
-                                        <span className={`exchange-name ${exchange === "trader joe" ? 'tj' : 'png'}`}>
-                                            swap on <img className="joelogo" alt="JOE logo" src={joeIcon}></img></span>
-                                    </a> : <span className={`exchange-name ${exchange === "trader joe" ? 'tj' : 'png'}`}>{exchange}</span>}
+                                    {exchange === "trader joe" ? (
+                                        <a href={`https://traderjoexyz.com/#/trade?outputCurrency=${token0.id === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" ? token1.id : token0.id}`} target="_blank" rel="noreferrer">
+                                            <span className={`exchange-name ${exchange === "trader joe" ? 'tj' : 'png'}`}>
+                                                swap on <img className="joelogo" alt="JOE logo" src={joeIcon}></img></span>
+                                        </a>
+                                    ) : (
+                                        <span className={`exchange-name ${exchange === "trader joe" ? 'tj' : 'png'}`}>{exchange}</span>
+                                    )}
                                 </li>
                                 <li>
                                     <CopyToClipboard

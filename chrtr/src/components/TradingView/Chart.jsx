@@ -190,7 +190,7 @@ const Chart = () => {
                   }
             }
 
-            // if(tokens[0] === "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd" && tokens[1] === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
+            // if(tokens[0] === "0x542fa0b261503333b90fe60c78f2beed16b7b7fd" && tokens[1] === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
             //     return {
             //         ...d,
             //         high: d.high,

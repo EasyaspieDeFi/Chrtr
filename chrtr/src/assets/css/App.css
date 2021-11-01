@@ -961,6 +961,24 @@ a {
     background: linear-gradient(90deg, #00220d, #111111);
   }
 
+  .price-token-volume {
+      display: block;
+      font-size: .8rem;
+      margin-left: 5px!important;
+  }
+
+  .header--small_token li.volume.buy {
+    color: #00aa40;
+    border-left: 0;
+    background: linear-gradient(-90deg, #00220d, #111111);
+  }
+
+  .header--small_token li.volume.sell {
+    color: #e8093a;
+    border-right: 1px solid #500315;
+    background: linear-gradient(-90deg, #2e020c, #111111);
+  }
+
   .header--small_token li.price.sell {
     color: #e8093a;
     border-left: 1px solid #500315;
