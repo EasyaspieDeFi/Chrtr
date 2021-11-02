@@ -274,6 +274,8 @@ code.custom {
   padding: 0 15px 10px 15px;
   border-radius: 3px;
 
+  min-width: 350px;
+
   top: 50%;
   left: 50%;
   outline: 0;
@@ -1097,4 +1099,13 @@ a {
 
 .bookmark-wrapper {
     display: inline;
+}
+
+.warning {
+    padding: 2px;
+    text-align: center;
+    color: #fff;
+    font-size: .7rem;
+    text-transform: uppercase;
+    background-color: #660119;
 }
