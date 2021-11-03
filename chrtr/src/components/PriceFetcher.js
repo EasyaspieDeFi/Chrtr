@@ -222,7 +222,6 @@ export const PriceFetcher = () => {
 
             getSubGraphPrice()
 
-
             // all finished loading
             setIsLoading(false)
             }).catch((err) => {
@@ -297,11 +296,31 @@ export const PriceFetcher = () => {
                         storage.setStorageState('tradeSide', Number(e.target.value))
                     }}
                 >
-                    {["Both", "Buys", "Sells"].map((side, key) => { 
+                    {["Show all", "Buys", "Sells"].map((side, key) => { 
                         return <option key={key} value={key}>{side}</option>
                     })}
                 </select>
             </>
+    }
+    
+    const [ActiveElement, setActiveElement] = useState(storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide'))
+    const TradeSidePicker = () => {
+
+        return (
+            <>
+                <div className="settings-clicker">
+                    {["Show all", "Buys", "Sells"].map((side, key) => { 
+                            return (
+                                    <div className={`settings-items ${side} ${key === ActiveElement ? "active" : ""}`} key={key} onClick={e => {
+                                        setTradeSide(Number(key))
+                                        setActiveElement(key)
+                                        storage.setStorageState('tradeSide', Number(key))
+                                    }}>{side}</div>
+                            )
+                    })}
+                </div>
+            </>
+        )
     }
 
     const SelectInterval = () => (
@@ -691,7 +710,6 @@ export const PriceFetcher = () => {
 
     return(
         <> 
-
         { appError.status === true ? <><header>
                 <div className="wrap container-fluid">
                     <div className="row around-md middle-md">
@@ -758,15 +776,16 @@ export const PriceFetcher = () => {
                 {(isMenuOpened || donationModal) ? '' : displayChart ? <Chart /> : ''}
                
                 <DataParser />
-
                 {
                     isMenuOpened ? (
                         <div className="animate__animated animate__fadeIn animate__faster">
                         <div aria-hidden="true" className="fadeout"></div>
                         <div className="settingsmenu" ref={node}>
                             <img src={closeIcon} alt="buy" className="settings-icon close-modal" onClick={() => setMenuIsOpened(false)}/>
+                            <h2 className="settings-h2">settings</h2>
                             <span className="setting--text">Trade side</span>
-                            <TradeSideSelect />
+                            {/* <TradeSideSelect /> */}
+                            <TradeSidePicker/>
 
                             <span className="setting--text">Maximum trades to show</span>
                             <TradeSelectSize />

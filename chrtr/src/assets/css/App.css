@@ -1129,3 +1129,68 @@ a {
     text-transform: uppercase;
     background-color: #660119;
 }
+
+.settings-h2 {
+    margin-top: 15px;
+    text-transform: uppercase;
+    font-size: 1.2rem;
+    font-weight: 400;
+    font-family: "Roboto", sans-serif;
+}
+
+.settings-clicker {
+    display: flex;
+    flex-direction: row;
+
+    background: #111111;
+    border: 1px solid #252525;
+    border-radius: 3px;
+    margin-top: 10px;
+}
+
+.settings-items {
+    font-size: .8rem;
+    cursor: pointer;
+    padding: 6px;
+    opacity: .5;
+
+    transition: 200ms;
+    transition-timing-function: ease-in-out;
+    -webkit-transition: 200ms;
+    -webkit-transition-timing-function: ease-in-out;
+}
+
+.settings-items:hover {
+    opacity: 1;
+}
+
+.settings-items.Show.all.active,
+.settings-items.Buys.active,
+.settings-items.Sells.active {
+    opacity: 1;
+    font-weight: bold;
+}
+
+.settings-items {
+    align-items: center;
+    color: inherit;
+    display: flex;
+    flex: 1 0 auto;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.settings-items.Show.all {
+    background-color: #111111;
+}
+
+.settings-items.Buys {
+    color: #00aa40;
+    background: #00220d;
+}
+
+.settings-items.Sells {
+    color: #e8093a;
+    background: #2e020c;
+
+}
