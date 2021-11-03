@@ -4,7 +4,7 @@ import { PriceFetcher } from './components/PriceFetcher'
 
 function App() {
   return (
-        <PriceFetcher />
+    <PriceFetcher />
   );
 }
 
