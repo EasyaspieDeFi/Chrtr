@@ -257,7 +257,7 @@ code.custom {
   border-radius: 3px;
   font-size: 0.5rem;
   font-weight: 400;
-  background-color: #206feb;
+  background-color: #e84142;
   color: currentColor;
   vertical-align: middle;
   margin-left: 5px;
@@ -843,6 +843,11 @@ a {
     padding-bottom: 10px;
 }
 
+.donation-modal__content.footer {
+    padding-bottom: 10px;
+    text-align: center;
+}
+
 .donation-modal__content h3,
 .donation-modal__content h4 {
     font-family: "Roboto", sans-serif;
@@ -881,11 +886,25 @@ a {
   }
 
   .donate-box {
+      display: block;
       margin-top: 5px;
       background-color: #362f90;
       border: 1px solid #2b2670;
       border-radius: 3px;
-      padding: 5px 10px
+      padding: 5px 10px;
+      position: relative;
+  }
+
+  .donation-information {
+    position: relative;
+    display: block;
+    width: 100%;
+  }
+
+  .donation-information  > .copy-icon {
+    position: absolute;
+    right: 0;
+    top: 5px;
   }
 
   .table--active_header {

@@ -384,7 +384,7 @@ export const PriceFetcher = () => {
                 && f.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize'))
             ).map((swap, key) => {
 
-            const countByAddress = totalPerAddress.reduce((counter, obj) => obj.address === swap.transaction.swaps[swap.transaction.swaps.length - 1].to && obj.total > 1 ? obj.total : counter, 0)
+            const countByAddress = totalPerAddress.reduce((counter, obj) => obj.address === swap.to && obj.total > 1 ? obj.total : counter, 0) //transaction.swaps[swap.transaction.swaps.length - 1]
             const swapsPerAddress= countByAddress > 1 ? `(${countByAddress})` : ''
 
             let customLabelAddr = null
@@ -431,7 +431,7 @@ export const PriceFetcher = () => {
                         <code className={customLabelAddr !== null ? 'custom' : ''}><a href={`https://debank.com/profile/${swapAddress}`} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a> {swapsPerAddress}</code>
                     </td>
                     <td><span data-tip={moment.unix(swap.timestamp).format('LLLL')}>{formatDistance(now, new Date(swap.timestamp * 1000))}</span> ago</td>
-                    <td><a href={'https://cchain.explorer.avax.network/tx/' + swap.transaction.id + '/token-transfers'}  target="_blank" rel="noreferrer">View</a></td>
+                    <td><a href={'https://snowtrace.io/tx/' + swap.transaction.id + '/token-transfers'}  target="_blank" rel="noreferrer">View</a></td>
                 </tr>
             )     
         })
@@ -556,7 +556,7 @@ export const PriceFetcher = () => {
                                 <div className="token--information">
                                     <div className="row">
                                         <div className="col-md-6 col-xs-6">
-                                            {["0xf070843ba9ed0ab85b0d15f9e8d67a5a8e073254", "0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755", "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", "0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99"].includes(queryString.parse(window.location.search).symbol)
+                                            {["0x72c3438cf1c915ecf5d9f17a6ed346b273d5bf71", "0xf070843ba9ed0ab85b0d15f9e8d67a5a8e073254", "0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755", "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", "0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99"].includes(queryString.parse(window.location.search).symbol)
                                             ? <h2>{token1.symbol}-{token0.symbol}</h2> 
                                             : <h2>{token0.symbol}-{token1.symbol}</h2>}
                                         </div>
@@ -667,7 +667,7 @@ export const PriceFetcher = () => {
     }
 
     const ErrorState = () => {
-        return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>Could not fetch data ... {appError.message}. If this error persists please contact <a href="https://twitter.com/VirtualQuery" target="_blank" rel="noreferrer">@VirtualQuery on Twitter</a> </p>
+        return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>Could not fetch data, refresh the website ... If this error persists please contact <a href="https://twitter.com/VirtualQuery" target="_blank" rel="noreferrer">@VirtualQuery on Twitter</a> </p>
     }
 
     const TradeInformation = () => (
@@ -730,8 +730,13 @@ export const PriceFetcher = () => {
                         <div className="row around-md middle-md">
                             <div className="col-md-4 col-xs-4">
                                 <h1>
-                                    CHRTR
-                                    <span className="alpha">N{storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')}</span>
+                                    <a href="https://chrtr.io/?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15">
+                                        CHRTR
+                                    </a>
+                                    <span className="alpha">
+                                    Avalanche
+                                        {/* N{storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')} */}
+                                    </span>
                                 </h1>
                             </div>
                             <Searchbar searchList={tokenList}/> 
@@ -869,13 +874,25 @@ export const PriceFetcher = () => {
                                 <div className="donation-modal__content last">
                                     <p>
                                         Your support is more than welcome. <br />
-                                        <b>Avalanche/Ethereum:</b> 
-                                        <div className="donate-box">
-                                            0xd7B70C6a4539B7a7cE3bB2F2A7dD48B198FFdB0c
-                                        </div>
-                                         {/* <hr className="line donate" />
-                                        <img src="https://ghchart.rshah.org/362f90/OpSecChainFailure" className="github"></img> */}
+                                        <b>Avalanche</b> 
+                                        <span className="donate-box">
+                                            <CopyToClipboard
+                                                text={"0xd7B70C6a4539B7a7cE3bB2F2A7dD48B198FFdB0c"}
+                                                onCopy={() => setCopied("0xd7B70C6a4539B7a7cE3bB2F2A7dD48B198FFdB0c")}
+                                            >
+                                                <span className="donation-information">
+                                                    0xd7B70C6a4539B7a7cE3bB2F2A7dD48B198FFdB0c
+                                                    <img className="copy-icon" alt="copy to clipboard" src={copied === "0xd7B70C6a4539B7a7cE3bB2F2A7dD48B198FFdB0c" ? clipboardCheckIcon : clipboardIcon} />
+                                                </span>
+                                            </CopyToClipboard>
+                                        </span>
                                     </p>
+
+                                   
+                                </div>
+
+                                <div className="donation-modal__content footer">
+                                 <p>Thank you!</p>
                                 </div>
                             </div>
                         </div>
