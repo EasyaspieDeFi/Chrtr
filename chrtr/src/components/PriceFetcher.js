@@ -414,6 +414,7 @@ export const PriceFetcher = () => {
 
             // Swap.to and custom labels
             const swapAddress = swap.transaction.swaps[swap.transaction.swaps.length - 1].to
+            //console.log(swap.transaction.swaps[swap.transaction.swaps.length - 1].sender)
             const swapAddressShortened = customLabelAddr === null ? shortenAddress(swapAddress) : customLabelAddr
 
             return (
@@ -762,10 +763,10 @@ export const PriceFetcher = () => {
                             <span className="setting--text">Trade side</span>
                             <TradeSideSelect />
 
-                            <span className="setting--text">Max. trades</span>
+                            <span className="setting--text">Maximum trades to show</span>
                             <TradeSelectSize />
 
-                            <span className="setting--text">Min. $ order size to display</span>
+                            <span className="setting--text">Only show trades above ($)</span>
                             <input
                                 className="input-field"
                                 type="text"
@@ -781,7 +782,7 @@ export const PriceFetcher = () => {
                                 }}
                             />
 
-                            <span className="setting--text">Highlight orders above $</span>
+                            <span className="setting--text">Only highlight trades above ($)</span>
                             <input
                                 className="input-field"
                                 type="text"

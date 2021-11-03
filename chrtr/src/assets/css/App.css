@@ -194,7 +194,8 @@ header .search-field.open {
   display: flex;
   flex: 1 0 auto;
   align-items: flex-end;
-  justify-content: flex-end;
+  /* justify-content: flex-end; */
+  justify-content: space-between;
 }
 
 .dotted {
@@ -274,7 +275,7 @@ code.custom {
   padding: 0 15px 10px 15px;
   border-radius: 3px;
 
-  min-width: 350px;
+  min-width: 260px;
 
   top: 50%;
   left: 50%;

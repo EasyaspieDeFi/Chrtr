@@ -216,26 +216,6 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
         
                 swapSide = swap.amount0In !== "0" && baseToken !== token0 || swap.amount0In === "0" && baseToken === token0 ? (swapSide = 0, isBuy =!0 ) : (swapSide = 1, isSell =!0)
 
-                // "amount0In": "32.550081266",
-                // "amount0Out": "12919.154012557",
-                // "amount1In": "5",
-                // "amount1Out": "0",
-
-                // "amount0In": "51.169608009",
-                // "amount0Out": "20417.548298809",
-                // "amount1In": "8",
-                // "amount1Out": "0",
-                // "amountUSD": "520.5316753578148929008401866505365",
-                // "id": "0x7f621c1a16456bccdf626c2e4929eae44e6f4d07573dab62f9a89c4b794728e6-0",
-
-                //received; 19,600.85
-
-                //
-                // "amount0In": "47.929150991",
-                // "amount0Out": "19210",
-                // "amount1In": "7.61052560294874794",
-                // "amount1Out": "0",
-
                 // corrupted doesnt work 100% wtf man
                 if(address === REFLECTIVE_TRACTOR) {
                     if(swap.amount0In > 0 && swap.amount1Out < swap.amount0Out) {
