@@ -371,7 +371,7 @@ span.setting--text.twitter a > span {
 
 .reset {
   text-transform: uppercase;
-  padding: 0.4em 0.4em;
+  padding: 5px;
   border-radius: 2px;
   font-size: 0.55rem;
   font-weight: 400;
@@ -1149,9 +1149,10 @@ a {
 }
 
 .settings-clicker.trades {
-    border: 0!important;
+    border: 1px solid #252525;
+    padding: 2px;
     border-radius: 3px;
-    background-color: #252525;
+    /* background-color: #252525; */
 }
 
 .settings-items {
@@ -1185,9 +1186,17 @@ a {
     font-weight: bold;
 }
 
+.settings-items.trade:hover {
+    /* opacity: 1; */
+    color: #00aa40;
+    background-color: #252525;
+    border-radius: 3px;
+}
+
 .settings-items.trade.active {
     color: #00aa40;
-    /* background-color: #e84142; */
+    background-color: #252525;
+    border-radius: 3px;
 }
 
 .settings-items {
