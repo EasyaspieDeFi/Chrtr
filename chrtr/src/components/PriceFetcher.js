@@ -447,7 +447,7 @@ export const PriceFetcher = () => {
                         <span className="edit" onClick={() => customLabelPrompt(swapAddress)}>
                             <img src={editIcon} alt="buy" className="editicon"/>
                         </span> 
-                        <code className={customLabelAddr !== null ? 'custom' : ''}><a href={`https://debank.com/profile/${swapAddress}`} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a> {swapsPerAddress}</code>
+                        <code className={customLabelAddr !== null ? 'custom' : ''}><a href={`https://debank.com/profile/${swapAddress}?utm_source=chrtr_io`} target="_blank" rel="noreferrer" className="address--link">{swapAddressShortened}</a> {swapsPerAddress}</code>
                     </td>
                     <td><span data-tip={moment.unix(swap.timestamp).format('LLLL')}>{formatDistance(now, new Date(swap.timestamp * 1000))}</span> ago</td>
                     <td><a href={'https://snowtrace.io/tx/' + swap.transaction.id + '/token-transfers'}  target="_blank" rel="noreferrer">View</a></td>
@@ -620,7 +620,7 @@ export const PriceFetcher = () => {
                         <th>PRICE</th>
                         <th>AMOUNT ({token0.symbol})</th>
                         <th>TOTAL {token1.symbol}</th>
-                        <th>FROM <img src={infoIcon} alt="information" className="information--tooltip" data-tip="The number e.g. (2) represents the amount of transactions made by the address."/>
+                        <th>FROM <img src={infoIcon} alt="information" className="information--tooltip" data-tip="The sending party of the transaction (could be from a contract address)."/>
                             <ReactTooltip place="bottom" type="dark" effect="solid"/>
                         </th>
                         <th>TIME</th>
@@ -896,12 +896,12 @@ export const PriceFetcher = () => {
                                         <b>Avalanche</b> 
                                         <span className="donate-box">
                                             <CopyToClipboard
-                                                text={"0xd7B70C6a4539B7a7cE3bB2F2A7dD48B198FFdB0c"}
-                                                onCopy={() => setCopied("0xd7B70C6a4539B7a7cE3bB2F2A7dD48B198FFdB0c")}
+                                                text={"0xB0CA7E65C1b8BA19430C1a1f5a053312b96D5e00"}
+                                                onCopy={() => setCopied("0xB0CA7E65C1b8BA19430C1a1f5a053312b96D5e00")}
                                             >
                                                 <span className="donation-information">
-                                                    0xd7B70C6a4539B7a7cE3bB2F2A7dD48B198FFdB0c
-                                                    <img className="copy-icon" alt="copy to clipboard" src={copied === "0xd7B70C6a4539B7a7cE3bB2F2A7dD48B198FFdB0c" ? clipboardCheckIcon : clipboardIcon} />
+                                                0xB0CA7E65C1b8BA19430C1a1f5a053312b96D5e00
+                                                    <img className="copy-icon" alt="copy to clipboard" src={copied === "0xB0CA7E65C1b8BA19430C1a1f5a053312b96D5e00" ? clipboardCheckIcon : clipboardIcon} />
                                                 </span>
                                             </CopyToClipboard>
                                         </span>
