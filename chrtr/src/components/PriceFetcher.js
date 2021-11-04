@@ -285,6 +285,26 @@ export const PriceFetcher = () => {
         )
     }
 
+    const [ActiveTradeElement, setActiveTradeElement] = useState(storage.loadStorageState('showTrades') === undefined ? tradeSide : storage.loadStorageState('showTrades'))
+    const TradeSelectPicker = () => {
+        return (
+            <>
+                <div className="settings-clicker trades">
+                    {displayList.map((side, key) => { 
+                            return (
+                                <div className={`settings-items trade ${side.value === ActiveTradeElement ? "active" : ""}`} key={key} onClick={e => {
+                                    setDisplayTrades(Number(side.value))
+                                    setActiveTradeElement(side.value)
+                                    storage.setStorageState('showTrades', Number(side.value))
+                                    setIsLoading(true)
+                                }}>{side.label}</div>
+                            )
+                    })}
+                </div>
+            </>
+        )
+    }
+
     const TradeSideSelect = () =>  {
 
         return <>
@@ -788,7 +808,8 @@ export const PriceFetcher = () => {
                             <TradeSidePicker/>
 
                             <span className="setting--text">Maximum trades to show</span>
-                            <TradeSelectSize />
+                            {/* <TradeSelectSize /> */}
+                            <TradeSelectPicker />
 
                             <span className="setting--text">Only show trades above ($)</span>
                             <input

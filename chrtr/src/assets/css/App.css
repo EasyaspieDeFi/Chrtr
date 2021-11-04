@@ -1148,6 +1148,12 @@ a {
     margin-top: 10px;
 }
 
+.settings-clicker.trades {
+    border: 0!important;
+    border-radius: 3px;
+    background-color: #252525;
+}
+
 .settings-items {
     font-size: .8rem;
     cursor: pointer;
@@ -1160,15 +1166,28 @@ a {
     -webkit-transition-timing-function: ease-in-out;
 }
 
+.settings-items.trade:first-child {
+    border-left: 0;
+}
+.settings-items.trade {
+    border-left: 1px solid #111111;
+}
+
 .settings-items:hover {
     opacity: 1;
 }
 
 .settings-items.Show.all.active,
 .settings-items.Buys.active,
-.settings-items.Sells.active {
+.settings-items.Sells.active,
+.settings-items.trade.active {
     opacity: 1;
     font-weight: bold;
+}
+
+.settings-items.trade.active {
+    color: #00aa40;
+    /* background-color: #e84142; */
 }
 
 .settings-items {
