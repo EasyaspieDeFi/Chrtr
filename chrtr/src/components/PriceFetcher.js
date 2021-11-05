@@ -266,25 +266,6 @@ export const PriceFetcher = () => {
         </>
     }
 
-    const TradeSelectSize = () => {
-
-        return (
-            <select 
-                className="input-field" 
-                value={storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')}
-                onChange={e => {               
-                    setDisplayTrades(Number(e.target.value))
-                    storage.setStorageState('showTrades', Number(e.target.value))
-                    setIsLoading(true)
-                }}
-            >
-                {displayList.map(item => { 
-                    return <option key={item.value} value={item.value}>{item.label}</option>
-                })}
-            </select>
-        )
-    }
-
     const [ActiveTradeElement, setActiveTradeElement] = useState(storage.loadStorageState('showTrades') === undefined ? tradeSide : storage.loadStorageState('showTrades'))
     const TradeSelectPicker = () => {
         return (
@@ -305,24 +286,6 @@ export const PriceFetcher = () => {
         )
     }
 
-    const TradeSideSelect = () =>  {
-
-        return <>
-                <select 
-                    className={`input-field ${storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide')}`}
-                    value={storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide')}
-                    onChange={e => {
-                        setTradeSide(Number(e.target.value))
-                        storage.setStorageState('tradeSide', Number(e.target.value))
-                    }}
-                >
-                    {["Show all", "Buys", "Sells"].map((side, key) => { 
-                        return <option key={key} value={key}>{side}</option>
-                    })}
-                </select>
-            </>
-    }
-    
     const [ActiveElement, setActiveElement] = useState(storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide'))
     const TradeSidePicker = () => {
 
@@ -772,8 +735,7 @@ export const PriceFetcher = () => {
                                         CHRTR
                                     </a>
                                     <span className="alpha">
-                                    Avalanche
-                                        {/* N{storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')} */}
+                                        Avalanche
                                     </span>
                                 </h1>
                             </div>
@@ -804,11 +766,9 @@ export const PriceFetcher = () => {
                             <img src={closeIcon} alt="buy" className="settings-icon close-modal" onClick={() => setMenuIsOpened(false)}/>
                             <h2 className="settings-h2">settings</h2>
                             <span className="setting--text">Trade side</span>
-                            {/* <TradeSideSelect /> */}
                             <TradeSidePicker/>
 
                             <span className="setting--text">Maximum trades to show</span>
-                            {/* <TradeSelectSize /> */}
                             <TradeSelectPicker />
 
                             <span className="setting--text">Only show trades above ($)</span>
