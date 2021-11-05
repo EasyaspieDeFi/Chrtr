@@ -52,7 +52,7 @@ const Searchbar = ({ searchList }) => {
 
     return (
         <>
-            <div className="col-md-6 col-xs-6">       
+            <div className="col-md-8 col-xs-8">       
                 <div className="search-wrapper">           
                     <input 
                         value={filteredTokens}

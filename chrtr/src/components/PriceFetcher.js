@@ -733,7 +733,7 @@ export const PriceFetcher = () => {
         { appError.status === true ? <><header>
                 <div className="wrap container-fluid">
                     <div className="row around-md middle-md">
-                        <div className="col-md-4 col-xs-4">
+                        <div className="col-md-2 col-xs-2">
                             <h1>
                                 CHRTR
                                 <span className="alpha">Alpha</span>
@@ -766,7 +766,7 @@ export const PriceFetcher = () => {
                 <header>
                     <div className="wrap container-fluid">
                         <div className="row around-md middle-md">
-                            <div className="col-md-4 col-xs-4">
+                            <div className="col-md-2 col-xs-2">
                                 <h1>
                                     <a href="https://chrtr.io/?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15">
                                         CHRTR
