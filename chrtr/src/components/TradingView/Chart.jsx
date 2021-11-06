@@ -44,7 +44,7 @@ const Chart = () => {
         watermark: {
             color: 'rgba(255, 255, 255, 0.1)',
             visible: true,
-            text: `${findPair.pair !== undefined && findPair.name.toUpperCase() + "(USD CALCULATION) -"} CHRTR.IO`,
+            text: `${findPair.pair !== undefined && findPair.name.toUpperCase() + ""} CHRTR.IO`,
             fontSize: 30,
             horzAlign: 'center',
             vertAlign: 'center',
@@ -122,7 +122,7 @@ const Chart = () => {
       }`
 
       const API =
-        "https://api.thegraph.com/subgraphs/name/traderjoe-xyz/dexcandles"
+        "https://api.thegraph.com/subgraphs/id/Qme4NHMPn5FUYhbRQ6EwbtWMHfNxAuaSwLDRkSZ57z5qJ9"
 
       if (type === "once") {
         setLoading(true)
@@ -150,9 +150,10 @@ const Chart = () => {
       try {
         const convertRes = await convertResponse.json()
         let conversionRates = convertRes.data.token.dayData
-        let conversionRate = convertRes.data.token.dayData[0].priceUSD
+        let conversionRate = (convertRes.data.token.dayData[0].priceUSD)
 
         const res = await response.json()
+        console.log(res)
         let result = res.data && res.data.candles.sort((a, b) => a.time - b.time)
         if(res.errors && res.errors.length > 0) {
             return setLoading(false)
@@ -179,7 +180,7 @@ const Chart = () => {
           if (exchange?.priceUSD) conversionRate = exchange.priceUSD
 
             // any usd pair should not be calculated with conversionRate
-            const usdCoins = ["0xc7198437980c041c805a1edcba50c1ce5db95118", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664"]
+            const usdCoins = ["0xc7198437980c041c805a1edcba50c1ce5db95118", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"]
             if(usdCoins.includes(tokens[0]) || usdCoins.includes(tokens[1])) {
                 return {
                     ...d,
@@ -189,17 +190,15 @@ const Chart = () => {
                     close: d.close,
                   }
             }
-
-            // if(tokens[0] === "0x542fa0b261503333b90fe60c78f2beed16b7b7fd" && tokens[1] === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
-            //     return {
-            //         ...d,
-            //         high: d.high,
-            //         low: d.low,
-            //         open: d.open,
-            //         close: d.close,
-            //     }
-            // }
             
+            // return {
+            //     ...d,
+            //     high: d.high,
+            //     low: d.low,
+            //     open: d.open,
+            //     close: d.close,
+            //   }
+
             return {
                 ...d,
                 high: d.high * conversionRate,
