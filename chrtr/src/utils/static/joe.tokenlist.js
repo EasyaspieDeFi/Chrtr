@@ -466,6 +466,22 @@ const joeTokenList = {
       },
       {
         "chainId": 43114,
+        "address": "0x5c49b268c9841AFF1Cc3B0a418ff5c3442eE3F3b",
+        "decimals": 18,
+        "name": "MAI Stablecoin",
+        "symbol": "MAI",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x5c49b268c9841AFF1Cc3B0a418ff5c3442eE3F3b/logo.png"
+      },
+      {
+        "chainId": 43114,
+        "address": "0x3Ee97d514BBef95a2f110e6B9b73824719030f7a",
+        "decimals": 18,
+        "name": "Staked Spell",
+        "symbol": "sSpell",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x3Ee97d514BBef95a2f110e6B9b73824719030f7a/logo.png"
+      },
+      {
+        "chainId": 43114,
         "address": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
         "decimals": 18,
         "name": "Wrapped AVAX",

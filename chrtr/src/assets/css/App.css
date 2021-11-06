@@ -41,6 +41,11 @@ header .search-field {
   transition: box-shadow 0.33s ease-in-out;
 }
 
+header .search-field:focus {
+    background-color: rgba(255, 255, 255, 0.1); 
+    border-color: rgba(255, 255, 255, 0.1); 
+}
+
 header .search-field {
     z-index: 99999;
     color: #ffffff;
@@ -157,7 +162,8 @@ header .search-field.open {
 }
 
 .token-name {
-  font-size: 1rem;
+  /* font-size: 1rem; */
+  font-size: 0.6rem;
   font-weight: bold;
 }
 
@@ -183,9 +189,18 @@ header .search-field.open {
   padding-bottom: 15px;
 }
 
-.token-name,
+.token-name {
+  /* display: block; */
+}
+
 .token-address {
-  display: block;
+    /* font-weight: 400; */
+    display: block;
+}
+
+.right__exchange {
+    float: right;
+    margin-top: 5px;
 }
 
 .settings {
@@ -248,7 +263,7 @@ code {
 }
 
 code.custom {
-  color: #fff !important;
+  color: #fff!important;
   background-color: #168fff;
 }
 
@@ -674,7 +689,7 @@ a {
 
 .bookmarked-title {
   font-weight: 400;
-  color: #f2cc60;
+  color: #777777;
   font-size: 0.7rem;
   text-transform: uppercase;
 }
@@ -719,15 +734,26 @@ a {
 .no-padding {
   font-family: "Roboto", sans-serif;
   font-weight: 300;
-  background-image: url(../images/dots.svg) !important;
+  padding-bottom: 10px;
+  /* background-image: url(../images/dots.svg) !important;
   background-repeat: repeat-x !important;
   background-size: inherit !important;
-  background-position: top 100% center, top 80% center;
+  background-position: top 100% center, top 80% center; */
 }
 
 .searchresults.no-padding ul li {
-  padding: 0;
-  padding-bottom: 15px;
+  border-bottom: 1px solid #252525;
+  position: relative;
+  
+}
+
+.searchresults.no-padding ul li:last-child {
+    padding-bottom: 15px;
+    border-bottom: 0;
+} 
+
+.border-right {
+    border-right: 1px solid #252525;
 }
 
 .piggy {

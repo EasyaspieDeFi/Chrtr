@@ -172,10 +172,20 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
                     let baseToken = token0 === WAVAX_ADDRESS ? token1 :  token0
                     let swapSide = 0,
                         isSell = null, 
-                        isBuy = null
+                        isBuy = null,
+                        reflective = null
     
-                    swapSide = swap.amount0In !== "0" && baseToken !== token0 || swap.amount0In === "0" && baseToken === token0 ? (swapSide = 0, isBuy =! 0 ) : (swapSide = 1, isSell =! 0)
-                    
+                    swapSide = swap.amount0In !== "0" && baseToken !== token0 || swap.amount0In === "0" && baseToken === token0 ? (swapSide = 0, isBuy =!0 ) : (swapSide = 1, isSell =!0)
+
+                    // const REVERSE_COINS = ["0xbd918ed441767fe7924e99f6a0e0b568ac1970d9"]
+
+                    // if(REVERSE_COINS.includes(address)) {
+                    //     reflective = false
+                    //     isSell = !isSell
+                    //     isBuy = !isBuy
+                    // }
+      
+
                     const identifySide = isBuy ? "buy" : "sell"
     
                     return ({
@@ -199,12 +209,13 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
         } else {
            
             const WAVAX_ADDRESS = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" // wavax can't be the base pair 
+            const USD_ADDRESS = "0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1"
             let r = resp.data.swaps
             let result = r.map(swap => {
                 const token1 = swap.pair.token1.id
                 const token0 = swap.pair.token0.id    
 
-                let baseToken = token0 === WAVAX_ADDRESS ? token1 :  token0
+                let baseToken = token0 === (WAVAX_ADDRESS) ? token1 :  token0
 
                 let swapSide = 0,
                     isSell = null, 
@@ -213,6 +224,8 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
 
                 const REFLECTIVE_GB = "0x7ec396ecbe2186bc7d624527c776a66c55aa86d6"
                 const REFLECTIVE_TRACTOR = "0x601e0f63be88a52b79dbac667d6b4a167ce39113"
+
+                const REVERSE_COINS = ["0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1"]
         
                 swapSide = swap.amount0In !== "0" && baseToken !== token0 || swap.amount0In === "0" && baseToken === token0 ? (swapSide = 0, isBuy =!0 ) : (swapSide = 1, isSell =!0)
 
@@ -223,6 +236,12 @@ app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
                         isSell = !isSell
                         isBuy = !isBuy
                     } 
+                }
+
+                if(REVERSE_COINS.includes(address)) {
+                    reflective = false
+                    isSell = !isSell
+                    isBuy = !isBuy
                 }
 
                 if(address === REFLECTIVE_GB) {

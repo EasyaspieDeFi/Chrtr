@@ -30,6 +30,27 @@ export class FillerHeader extends Component {
     render() {
         return (
         <>
+        <div className="table--active_header">
+                <div className="wrap container-fluid">
+                    <div className="row">
+                        <div className="col-md-12 col-xs-12">
+                            <ul className="header--small_token">
+                               
+                                <li className={`price`}>
+                                    <span className="skeleton"> $2.879 </span>
+                                    <span className="skeleton"> $12,960,420.27 </span>
+                                </li>
+                                <li>
+                                    <span className="skeleton"> 0x6e8...fdd </span>
+                                </li>
+                                <li>
+                                    <span className="skeleton"> 0x6e8...fdd </span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div className="wrap container-fluid">
                 <div className="row"> 
                     <div className="col-md-12 col-xs-12">

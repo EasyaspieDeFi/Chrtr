@@ -10,6 +10,16 @@ const tokens = [
         exchange: "trader joe"
     },
     {
+        name: 'DUNE/USDC.e',
+        address: '0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1',
+        exchange: "trader joe"
+    },
+    {
+        name: 'sSPELL/SPELL',
+        address: '0x033c3fc1fc13f803a233d262e24d1ec3fd4efb48',
+        exchange: "trader joe"
+    },
+    {
         name: 'MIM/TIME',
         address: '0x113f413371fc4cc4c9d6416cf1de9dfd7bf747df',
         exchange: "trader joe"
@@ -155,11 +165,6 @@ const tokens = [
     exchange: "pangolin"
 },
 {
-    name: 'USDC.e/WAVAX',
-    address: '0xbd918ed441767fe7924e99f6a0e0b568ac1970d9',
-    exchange: "pangolin"
-},
-{
     name: 'QI/WAVAX',
     address: '0xe530dc2095ef5653205cf5ea79f8979a7028065c',
     exchange: "pangolin"
@@ -230,7 +235,7 @@ const tokens = [
     exchange: "trader joe"
 },
 {
-    name: 'USDC.e/WAVAX',
+    name: 'WAVAX/USDC.e',
     address: '0xa389f9430876455c36478deea9769b7ca4e3ddb1',
     exchange: "trader joe"
 },

@@ -194,11 +194,15 @@ export const PriceFetcher = () => {
             // Move
             async function getSubGraphPrice() {         
                 try {
-                    let wavaxAddress = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+                    // wavax, usdc
+                    let excludeAddresses = ["0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"]
                     let tokenContractAddress = res.data.swaps[0].pair.token0.id
 
-                    // exclude wavax price fetch since it's most of the time the first pair.
-                    let getPairPrice = tokenContractAddress.toLowerCase() === wavaxAddress.toLowerCase() ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
+                    // exclude wavax/usdc price fetch since it's most of the time the first pair.
+                    // todo;
+                    // usdc parings not always correct for some pairs, 0xa389f9430876455c36478deea9769b7ca4e3ddb1
+                    // make on base of symbol contract address e.ge. 0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1
+                    let getPairPrice = excludeAddresses.includes(tokenContractAddress.toLowerCase()) ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
 
                     const url = `token_info/${getPairPrice}`
                     const response = await fetch(url)
@@ -324,7 +328,7 @@ export const PriceFetcher = () => {
     )
 
     const customLabelPrompt = (address) => {
-        const newLabel = prompt (`Enter a custom label for ${address}`)
+        const newLabel = prompt (`[leave blank to delete] Enter a custom label for ${address}`)
         
         if(newLabel === null) {
             return
@@ -463,6 +467,8 @@ export const PriceFetcher = () => {
         forceUpdate()
     }
 
+
+
     const TokenInformation =  () => {
         
         if(isLoading)
@@ -492,8 +498,8 @@ export const PriceFetcher = () => {
                                         {joeTokenList.tokens.map((token, key) => {
                                             if (token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) {
                                                 return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI} />
-                                            }
-                                            return null
+                                            } 
+                                            return 
                                         })}
                                     </div>
                                 </li>
@@ -515,7 +521,7 @@ export const PriceFetcher = () => {
                                     </li>
                                 )}
 
-                                <li>
+                                <li style={{paddingLeft: '13px'}}>
                                     {exchange === "trader joe" ? (
                                         <a href={`https://traderjoexyz.com/#/trade?outputCurrency=${token0.id === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" ? token1.id : token0.id}`} target="_blank" rel="noreferrer">
                                             <span className={`exchange-name ${exchange === "trader joe" ? 'tj' : 'png'}`}>
@@ -558,7 +564,7 @@ export const PriceFetcher = () => {
                                 <div className="token--information">
                                     <div className="row">
                                         <div className="col-md-6 col-xs-6">
-                                            {["0x72c3438cf1c915ecf5d9f17a6ed346b273d5bf71", "0xf070843ba9ed0ab85b0d15f9e8d67a5a8e073254", "0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755", "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", "0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99"].includes(queryString.parse(window.location.search).symbol)
+                                            {["0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1","0x72c3438cf1c915ecf5d9f17a6ed346b273d5bf71", "0xf070843ba9ed0ab85b0d15f9e8d67a5a8e073254", "0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755", "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", "0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99"].includes(queryString.parse(window.location.search).symbol)
                                             ? <h2>{token1.symbol}-{token0.symbol}</h2> 
                                             : <h2>{token0.symbol}-{token1.symbol}</h2>}
                                         </div>
@@ -621,6 +627,10 @@ export const PriceFetcher = () => {
         const localStorageBookmarks = localStorage.getItem('bookmarks')
         const cBookmarks = JSON.parse(localStorageBookmarks)
         const lsBookmarks = _.map(cBookmarks)
+
+        const localStorageLabels = localStorage.getItem('customLabels')
+        const customLabelsArr = JSON.parse(localStorageLabels)
+        const lsCustomLabels = _.map(customLabelsArr)
     
         return (
             isBookmarksOpened ? 
@@ -628,39 +638,71 @@ export const PriceFetcher = () => {
                 <ul>
                     <div className="wrap container-fluid">
                         <div className="row">
-                            <div className="col-md-12 col-xs-12">
+                            <div className="col-md-6 col-xs-6">
                                 <span className="bookmarked-title">
-                                    <span className="bookmark-icon_small"></span>
+                                    {/* <span className="bookmark-icon_small"></span> */}
                                     <span className="title">Bookmarked</span>
                                 </span>
                             </div>
-                            { lsBookmarks.map((bookmark, key) => (
-                                <div className="col-md-4 col-xs-12" key={key}>
-                                    <li>
+                            <div className="col-md-6 col-xs-6">
+                                <span className="bookmarked-title">
+                                    {/* <span className="bookmark-icon_small"></span> */}
+                                    <span className="title">Addresses</span>
+                                </span>
+                            </div>
+                            <div className="col-md-6 col-xs-6 border-right">
+                                { lsBookmarks.map((bookmark, key) => ( 
+                                    <li key={key}>
                                         <a href={'?symbol=' + bookmark.address}>
-                                            <span className={`token-exchange ${bookmark.exchange === "pangolin".toLowerCase() ? 'png' : 'tj'}`}>
-                                                {bookmark.exchange}
+                                            <span className={`right__exchange token-exchange ${bookmark.exchange === "pangolin".toLowerCase() ? 'png' : 'tj'}`}>
+                                                {bookmark.exchange}{" "}
                                             </span>
                                             <span className="token-name">
-                                                {bookmark.pair1.toUpperCase()}/{bookmark.pair2.toUpperCase()}
+                                                {bookmark.pair1.toUpperCase()}/{bookmark.pair2.toUpperCase()}{" "}
+                                               
                                             </span>
                                             <span className="token-address">
                                                 {bookmark.address}
                                             </span>
                                         </a>
                                     </li>
-                                </div>
-                            ))}
-
-                            {
-                                storage.loadStorageState('bookmarks') === undefined || (storage.loadStorageState('bookmarks')).length === 0 ? 
-                                    <div className="col-md-12 col-xs-12">
-                                        <span className="token-address not-found bookmarks">
-                                            You have no bookmarked addresses.
-                                        </span>
-                                    </div>
-                                : ''
-                            }
+                                ))}
+                                {
+                                    storage.loadStorageState('bookmarks') === undefined || (storage.loadStorageState('bookmarks')).length === 0 ? 
+                                        <li>
+                                            <span className="token-address not-found bookmarks">
+                                                You have no bookmarked trading pairs.
+                                            </span>
+                                        </li>
+                                    : ''
+                                }
+                            </div>
+                            <div className="col-md-6 col-xs-6">
+                                { lsCustomLabels.map((label, key) => ( 
+                                    <li key={key}>
+                                        <span className="right__exchange edit" onClick={() => customLabelPrompt(label.address)}>
+                                            <img src={editIcon} alt="buy" className="editicon"/>
+                                        </span> 
+                                        <a href={`https://debank.com/profile/${label.address}?utm_source=chrtr_io`} target='_blank' rel="noopener">
+                                            <span className="token-name">
+                                                {label.customlabel.toUpperCase()}{" "}
+                                            </span>
+                                            <span className="token-address">
+                                                {label.address}
+                                            </span>
+                                        </a>
+                                    </li>
+                                ))}
+                                {
+                                    storage.loadStorageState('customLabels') === undefined || (storage.loadStorageState('customLabels')).length === 0 ? 
+                                        <li>
+                                            <span className="token-address not-found bookmarks">
+                                                You have no highlighted addresses.
+                                            </span>
+                                        </li>
+                                    : ''
+                                }
+                            </div>
                         </div>
                     </div>
                 </ul>
