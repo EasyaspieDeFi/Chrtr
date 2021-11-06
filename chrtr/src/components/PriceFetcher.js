@@ -647,7 +647,7 @@ export const PriceFetcher = () => {
                             <div className="col-md-6 col-xs-6">
                                 <span className="bookmarked-title">
                                     {/* <span className="bookmark-icon_small"></span> */}
-                                    <span className="title">Addresses</span>
+                                    <span className="title">Custom labels</span>
                                 </span>
                             </div>
                             <div className="col-md-6 col-xs-6 border-right">
