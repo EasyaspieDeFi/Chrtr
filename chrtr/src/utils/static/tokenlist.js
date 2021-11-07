@@ -1,39 +1,42 @@
-const tokens = [
-    {
-        name: 'time/wavax',
-        address: '0xf64e1c5b6e17031f5504481ac8145f4c3eab4917',
-        exchange: "trader joe",
-        pair: [
-            "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
-            "0xb54f16fb19478766a268f172c9480f8da1a7c9c3"
-        ]
-    }, 
-    {
-        name: 'MIM/WAVAX',
-        address: '0x781655d802670bba3c89aebaaea59d3182fd755d',
-        exchange: "trader joe"
-    },
-    {
-        name: 'DUNE/USDC.e',
-        address: '0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1',
-        exchange: "trader joe"
-    },
-    {
-        name: 'sSPELL/SPELL',
-        address: '0x033c3fc1fc13f803a233d262e24d1ec3fd4efb48',
-        exchange: "trader joe"
-    },
-    {
-        name: 'MIM/TIME',
-        address: '0x113f413371fc4cc4c9d6416cf1de9dfd7bf747df',
-        exchange: "trader joe"
-    },
-    {
-        name: 'BNB/WAVAX',
-        address: '0xeb8eb6300c53c3addbb7382ff6c6fbc4165b0742',
-        exchange: "trader joe"
-    },
-    {
+const tokens = [{
+    name: 'time/wavax',
+    address: '0xf64e1c5b6e17031f5504481ac8145f4c3eab4917',
+    exchange: "trader joe",
+    pair: [
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+        "0xb54f16fb19478766a268f172c9480f8da1a7c9c3"
+    ]
+},
+{
+    name: 'MIM/WAVAX',
+    address: '0x781655d802670bba3c89aebaaea59d3182fd755d',
+    exchange: "trader joe"
+},
+{
+    name: 'DUNE/USDC.e',
+    address: '0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1',
+    exchange: "trader joe"
+},
+{
+    name: 'sSPELL/SPELL',
+    address: '0x033c3fc1fc13f803a233d262e24d1ec3fd4efb48',
+    exchange: "trader joe"
+},
+{
+    name: 'MIM/TIME',
+    address: '0x113f413371fc4cc4c9d6416cf1de9dfd7bf747df',
+    exchange: "trader joe"
+},
+{
+    name: 'BNB/WAVAX',
+    address: '0xeb8eb6300c53c3addbb7382ff6c6fbc4165b0742',
+    exchange: "trader joe",
+    pair: [
+        "0x264c1383ea520f73dd837f915ef3a732e204a493",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ]
+},
+{
     name: "joe/wavax",
     address: "0x454e67025631c065d3cfad6d71e6892f74487a15",
     exchange: "trader joe",
@@ -54,7 +57,11 @@ const tokens = [
 {
     name: 'SET/USDC.e',
     address: '0x31fa3838788a07607d95c9c640d041eaec649f50',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x37d87e316cb4e35163881fdb6c6bc0cdba91dc0a",
+        "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664"
+    ]
 },
 {
     name: 'WAVAX/USDT.e',
@@ -64,7 +71,11 @@ const tokens = [
 {
     name: 'joe/usdt.e',
     address: '0x1643de2efb8e35374d796297a9f95f64c082a8ce',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd",
+        "0xc7198437980c041c805a1edcba50c1ce5db95118"
+    ]
 },
 {
     name: 'png/wavax',
@@ -109,7 +120,11 @@ const tokens = [
 {
     name: 'yak/wavax',
     address: '0xb5c9e891AF3063004a441BA4FaB4cA3D6DEb5626',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x59414b3089ce2af0010e7523dea7e2b35d776ec7",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ]
 },
 {
     name: 'WBTC.e/WAVAX',
@@ -129,22 +144,38 @@ const tokens = [
 {
     name: 'Teddy/wavax',
     address: '0x91f0963873bbcA2e58d21bB0941c0D859Db3ca31',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x094bd7b2d99711a1486fb94d4395801c6d0fddcc",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ]
 },
 {
     name: 'spell/wavax',
     address: '0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+        "0xce1bffbd5374dac86a2893119683f4911a2f7814"
+    ]
 },
 {
     name: 'syn/wavax',
     address: '0x20ABdC20758990b6afc90dA2f2D30CD0aa3F73c6',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x1f1e7c893855525b303f99bdf5c3c05be09ca251",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ]
 },
 {
     name: 'LINK.e/USDT.e',
     address: '0x59E4e5501764a293B829902D9CF01967FA80eff2',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x5947bb275c521040051d82396192181b413227a3",
+        "0xc7198437980c041c805a1edcba50c1ce5db95118"
+    ]
 },
 {
     name: 'WET/wavax',
@@ -155,7 +186,7 @@ const tokens = [
     name: 'png/wavax',
     address: '0xd7538cabbf8605bde1f4901b47b8d42c61de0367',
     exchange: "pangolin"
-}, 
+},
 {
     name: 'storm/wavax',
     address: '0x9613acd03dcb6ee2a03546dd7992d7df2aa62d9a',
@@ -234,12 +265,20 @@ const tokens = [
 {
     name: 'TRACTOR/WAVAX',
     address: '0x601e0f63be88a52b79dbac667d6b4a167ce39113',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x542fa0b261503333b90fe60c78f2beed16b7b7fd",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ]
 },
 {
     name: 'LINK/e-USDC.e',
     address: '0xb9f425bc9af072a91c423e31e9eb7e04f226b39d',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x5947bb275c521040051d82396192181b413227a3",
+        "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664"
+    ]
 },
 {
     name: 'WETH/e-WAVAX',
@@ -259,7 +298,11 @@ const tokens = [
 {
     name: 'GB/WAVAX',
     address: '0x7ec396ecbe2186bc7d624527c776a66c55aa86d6',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x90842eb834cfd2a1db0b1512b254a18e4d396215",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ]
 },
 {
     name: 'WAVAX/BIFI',
@@ -269,7 +312,11 @@ const tokens = [
 {
     name: 'XAVA/WAVAX',
     address: '0x72c3438cf1c915ecf5d9f17a6ed346b273d5bf71',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+        "0xd1c3f94de7e5b45fa4edbba472491a9f4b166fc4"
+    ]
 },
 {
     name: 'ROCO/WAVAX',
@@ -284,7 +331,11 @@ const tokens = [
 {
     name: 'ROCO/WAVAX',
     address: '0x8c28394ed230cd6caf0daa0e51680fd57826dee3',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0xb2a85c5ecea99187a977ac34303b80acbddfa208",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ]
 },
 {
     name: 'WAVAX/ICE',
@@ -303,22 +354,38 @@ const tokens = [
 {
     name: 'SMRTr/USDT.e',
     address: '0xaa0819dbe37846d7c57c592e80fa93ecf7846512',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x6d923f688c7ff287dc3a5943caeefc994f97b290",
+        "0xc7198437980c041c805a1edcba50c1ce5db95118"
+    ]
 },
 {
     name: 'SMRT/WAVAX',
     address: '0xf070843ba9ed0ab85b0d15f9e8d67a5a8e073254',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+        "0xcc2f1d827b18321254223df4e84de399d9ff116c"
+    ]
 },
 {
     name: 'OH/WAVAX',
     address: '0x361b625c074c736ef2d959e983b4478aa23a5d19',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x937e077abaea52d3abf879c9b9d3f2ebd15baa21",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ]
 },
 {
     name: 'AMPL/WAVAX',
     address: '0x230c4ad11510360ad0db564a889c33559a959487',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x027dbca046ca156de9622cd1e2d907d375e53aa7",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ]
 },
 ]
 

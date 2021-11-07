@@ -3,6 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react"
 import TimeFrame from "./TimeFrame"
 import queryString from 'query-string'
 import tokenList from "../../utils/static/tokenlist"
+import { publicRequest } from "../../requests"
+
 
 const LIMIT = 1000
 const Chart = () => {
@@ -21,220 +23,138 @@ const Chart = () => {
 
   const [pairFound, setPairFound] = useState(false)
 
+    const fetchData = useCallback(
+        async (type) => {
+        if (type === "once") setLoading(true)
+        const response = await publicRequest.get(
+            `/candles?token0=${tokens[0]}&token1=${
+            tokens[1]
+            }&duration=${period}&first=${LIMIT}&skip=${0}`
+        )
+        setChartData(response.data)
+            if (type === "once") {
+                setLoading(false)
+            }
+        },
+        [tokens, period]
+  )
+
+     // CREATE CHART
+     useEffect(() => {
+        const parsed = queryString.parse(window.location.search)
+        const findPair = tokenList.find( ({ address }) => address === parsed.symbol )
+        if(findPair === undefined) {
+            setPairFound(false)
+            return 
+        }
+
+        if(findPair.pair === undefined) {
+            return setPairFound(false)
+        }
+    
+        setTokens([findPair.pair[0], findPair.pair[1]])
+        setPairFound(true)
+      
+        if (!chart.current) {
+            chart.current = createChart(chartContainerRef.current, {
+            width: 600,
+            height: 400,
+            localization: {
+                locale: 'en-US',
+                priceFormatter: price => `${parseFloat(price).toFixed(8)}`
+            },
+            watermark: {
+                color: 'rgba(255, 255, 255, 0.1)',
+                visible: true,
+                text: `${findPair.pair !== undefined && findPair.name.toUpperCase() + ""} CHRTR.IO`,
+                fontSize: 30,
+                horzAlign: 'center',
+                vertAlign: 'center',
+            },
+            layout: {
+                backgroundColor: "#111111",
+                textColor: "rgba(255,255,255,0.9)",
+            },
+            grid: {
+                vertLines: {
+                color: "#252525",
+                },
+                horzLines: {
+                    color: "#252525",
+                },
+            },
+            crosshair: {
+                mode: CrosshairMode.Normal,
+            },
+            priceScale: {
+                borderColor: "#252525",
+                mode: PriceScaleMode.Normal,
+                drawTicks: true,
+                autoScale: true
+            },
+            timeScale: {
+                borderColor: "#252525",
+                timeVisible: true,
+                secondsVisible: false,
+                rightOffset: 2,
+                barSpacing: 3,
+                rightBarStaysOnScroll: true,
+            },
+            priceFormat: {
+                type: "price",
+                precision: 6,
+                minMove: 0.000001,
+              },
+            })
+        }
+    
+        const candleSeries = chart.current.addCandlestickSeries({
+            upColor: "#00aa40",
+            downColor: "#e8093a",
+            borderDownColor: "#e8093a",
+            borderUpColor: "#00aa40",
+            wickDownColor: "#e8093a",
+            wickUpColor: "#00aa40",
+        })
+        setCandleChart(candleSeries)
+      }, [])
+
+  // UPDATE DATA EVERY 30 S
   useEffect(() => {
 
     const parsed = queryString.parse(window.location.search)
     const findPair = tokenList.find( ({ address }) => address === parsed.symbol )
-    if(findPair === undefined || findPair.pair === undefined) {
-        setPairFound(false)
+    if(findPair === undefined) {
         return 
     }
 
-    setTokens([findPair.pair[0], findPair.pair[1]])
-    setPairFound(true)
-  
-    if (!chart.current) {
-        chart.current = createChart(chartContainerRef.current, {
-        width: 600,
-        height: 400,
-        localization: {
-            locale: 'en-US',
-            priceFormatter: price => `${parseFloat(price).toFixed(8)}`
-        },
-        watermark: {
-            color: 'rgba(255, 255, 255, 0.1)',
-            visible: true,
-            text: `${findPair.pair !== undefined && findPair.name.toUpperCase() + ""} CHRTR.IO`,
-            fontSize: 30,
-            horzAlign: 'center',
-            vertAlign: 'center',
-        },
-        layout: {
-            backgroundColor: "#111111",
-            textColor: "rgba(255,255,255,0.9)",
-        },
-        grid: {
-            vertLines: {
-            color: "#252525",
-            },
-            horzLines: {
-                color: "#252525",
-            },
-        },
-        crosshair: {
-            mode: CrosshairMode.Normal,
-        },
-        priceScale: {
-            borderColor: "#252525",
-            mode: PriceScaleMode.Normal,
-            drawTicks: true,
-            autoScale: true
-        },
-        timeScale: {
-            borderColor: "#252525",
-            timeVisible: true,
-            secondsVisible: false,
-            rightOffset: 2,
-            barSpacing: 3,
-            rightBarStaysOnScroll: true,
-        }
-        })
+    if(findPair.pair === undefined) {
+        return setPairFound(false)
     }
 
-    const candleSeries = chart.current.addCandlestickSeries({
-        upColor: "#00aa40",
-        downColor: "#e8093a",
-        borderDownColor: "#e8093a",
-        borderUpColor: "#00aa40",
-        wickDownColor: "#e8093a",
-        wickUpColor: "#00aa40",
-    })
-    setCandleChart(candleSeries)
-  }, [])
-
-  const fetchQuery = useCallback(
-    async (type) => {
-      const query = (skip) => `{
-        candles(first: ${LIMIT}, skip: ${skip}, orderBy: time, orderDirection: desc, where: {
-          token0: "${tokens[0]}",
-          token1: "${tokens[1]}",
-          period: ${period},
-          time_gt: ${queryString.parse(window.location.search).symbol === "0x7b7617c7b2236d7871741783cae8bcc222c2e05d" ? 1635626500 : 0}
-        }) {
-          time
-          open
-          low
-          high
-          close
-        }
-      }`
-
-      const queryConvert = () => `{
-        token(id: "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
-          id
-          symbol
-          name
-          dayData(orderBy: date, orderDirection: desc, first: 1000) {
-            priceUSD
-            date
-          }
-        }
-      }`
-
-      const API =
-        "https://api.thegraph.com/subgraphs/id/Qme4NHMPn5FUYhbRQ6EwbtWMHfNxAuaSwLDRkSZ57z5qJ9"
-
-      if (type === "once") {
-        setLoading(true)
-      }
-
-      const convertResponse = await fetch(
-        "https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange",
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query: queryConvert(),
-          }),
-        }
-      )
-
-      const response = await fetch(API, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          query: query(0),
-        }),
-      })
-
-      try {
-        const convertRes = await convertResponse.json()
-        let conversionRates = convertRes.data.token.dayData
-        let conversionRate = (convertRes.data.token.dayData[0].priceUSD)
-
-        const res = await response.json()
-        console.log(res)
-        let result = res.data && res.data.candles.sort((a, b) => a.time - b.time)
-        if(res.errors && res.errors.length > 0) {
-            return setLoading(false)
-        }
-
-        let isTokenPerAvax = false
-        if (tokens[0] === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
-          isTokenPerAvax = false
-        } else {
-          isTokenPerAvax = true
-        }
-        if (isTokenPerAvax) {
-          result = result.map(({ open, close, high, low, time }) => ({
-            open: 1 / parseFloat(open),
-            close: 1 / parseFloat(close),
-            high: 1 / parseFloat(high),
-            low: 1 / parseFloat(low),
-            time,
-          }))
-        }
-
-        result = result.map((d) => {
-          let exchange = conversionRates.find((e) => e.date === d.time)
-          if (exchange?.priceUSD) conversionRate = exchange.priceUSD
-
-            // any usd pair should not be calculated with conversionRate
-            const usdCoins = ["0xc7198437980c041c805a1edcba50c1ce5db95118", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"]
-            if(usdCoins.includes(tokens[0]) || usdCoins.includes(tokens[1])) {
-                return {
-                    ...d,
-                    high: d.high,
-                    low: d.low,
-                    open: d.open,
-                    close: d.close,
-                  }
-            }
-            
-            // return {
-            //     ...d,
-            //     high: d.high,
-            //     low: d.low,
-            //     open: d.open,
-            //     close: d.close,
-            //   }
-
-            return {
-                ...d,
-                high: d.high * conversionRate,
-                low: d.low * conversionRate,
-                open: d.open * conversionRate,
-                close: d.close * conversionRate,
-            }
-        })
-
-        setChartData(result)
-      } catch (error) {
-        console.log(error)
-      }
-
-      if (type === "once") {
-        setLoading(false)
-      }
-    },
-    [period, tokens]
-  )
-
-  // UPDATE DATA EVERY 30 S
-  useEffect(() => {
     const interval = setInterval(() => {
-      fetchQuery("update")
+        fetchData("update")
     }, 30000)
 
     return () => clearInterval(interval)
-  }, [chartData, period, tokens, fetchQuery])
+  }, [chartData, period, tokens, fetchData])
 
   // FETCH DATA ONCE
   useEffect(() => {
+    const parsed = queryString.parse(window.location.search)
+    const findPair = tokenList.find( ({ address }) => address === parsed.symbol )
+    if(findPair === undefined) {
+        return 
+    }
+
+    if(findPair.pair === undefined) {
+        return setPairFound(false)
+    }
+
     let controller = new AbortController()
-    fetchQuery("once")
+    fetchData("once")
     return () => controller?.abort()
-  }, [period, tokens, fetchQuery])
+  }, [period, tokens, fetchData])
 
   // UPDATE CHART DATA
   useEffect(() => {

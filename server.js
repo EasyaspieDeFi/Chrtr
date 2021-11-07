@@ -1,8 +1,12 @@
 import express from 'express'
 import fetch from 'cross-fetch'
-import moment from 'moment'
+import candlesRoute from "./routes/candles.js";
 
 const app = express()
+
+
+app.use("/api/v1/candles", candlesRoute)
+
 
 app.get('/api/:marketPair/:maxTrades', async (req, res, next) => {
 

@@ -53,7 +53,7 @@ export const PriceFetcher = () => {
     const [exchange, setExchange] = useState()
     const [currentAddress, setCurrentAddress] = useState()
     const [copied, setCopied] = useState()
-    const [displayChart, setChartDisplay] = useState(false) //queryString.parse(window.location.search).symbol === "0x7b7617c7b2236d7871741783cae8bcc222c2e05d" ? true : 
+    const [displayChart, setChartDisplay] = useState(true) //queryString.parse(window.location.search).symbol === "0x7b7617c7b2236d7871741783cae8bcc222c2e05d" ? true : 
 
     const displayList = [{ value: 10, label: 10 }, { value: 25, label: 25 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
     const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
@@ -573,7 +573,7 @@ export const PriceFetcher = () => {
                                                 <>
                                                 <div className="bookmark-wrapper">
                                                 {/* animate__animated animate__bounce animate__delay-1s animate__repeat-2  */}
-                                                    <div className={`box-bookmark ${!displayChart ? 'green' : 'red'} --pading`}>
+                                                    <div className={`box-bookmark ${!displayChart ? 'green' : 'red'} animate__animated animate__bounce animate__delay-1s animate__repeat-2 --pading`}>
                                                         <span data-tip={`${!displayChart ? 'Display' : 'Remove'} the chart`} className={`animate__animated animate__fadeIn bookmark ${!displayChart ? 'add2' : 'add3'}`}
                                                             onClick={() => setChartDisplay(wasOpened => !wasOpened)}
                                                         ></span>
@@ -683,7 +683,7 @@ export const PriceFetcher = () => {
                                         <span className="right__exchange edit" onClick={() => customLabelPrompt(label.address)}>
                                             <img src={editIcon} alt="buy" className="editicon"/>
                                         </span> 
-                                        <a href={`https://debank.com/profile/${label.address}?utm_source=chrtr_io`} target='_blank' rel="noopener">
+                                        <a href={`https://debank.com/profile/${label.address}?utm_source=chrtr_io`} target="_blank" rel="noopener">
                                             <span className="token-name">
                                                 {label.customlabel.toUpperCase()}{" "}
                                             </span>

@@ -797,8 +797,8 @@ a {
   }
 
   .no-chart {
-    font-size: 1rem;
-    font-weight: bold;
+    font-size: .6rem;
+    font-weight: normal;
     text-align: center;
     display: block;
     padding: 5px;
