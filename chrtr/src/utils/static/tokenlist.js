@@ -379,6 +379,15 @@ const tokens = [{
     ]
 },
 {
+    name: 'MIM/SB',
+    address: '0x425c45adfb53861e5db8f17d9b072ab60d4404d8',
+    exchange: "trader joe",
+    pair: [
+        "0x130966628846bfd36ff31a822705796e8cb8c18d",
+        "0x7d1232b90d3f809a54eeaeebc639c62df8a8942f"
+    ]
+},
+{
     name: 'AMPL/WAVAX',
     address: '0x230c4ad11510360ad0db564a889c33559a959487',
     exchange: "trader joe",

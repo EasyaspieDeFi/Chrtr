@@ -29,7 +29,6 @@ router.get("/", async (req, res) => {
 
     if (exchange && exchange?.priceUSD !== 0) {
         conversionRate = exchangeForCandleDay.priceUSD
-        console.log(conversionRate)
     }
       
 
@@ -47,10 +46,10 @@ router.get("/", async (req, res) => {
 
     return {
         ...candle,
-        high: candle.high * conversionRate,
-        low: candle.low * conversionRate,
-        open: candle.open * conversionRate,
-        close: candle.close * conversionRate,
+        // high: candle.high * conversionRate,
+        // low: candle.low * conversionRate,
+        // open: candle.open * conversionRate,
+        // close: candle.close * conversionRate,
       }
 
   })
