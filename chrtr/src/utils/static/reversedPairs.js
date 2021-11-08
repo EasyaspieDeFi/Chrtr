@@ -1,0 +1,12 @@
+// Pairs are reversed on Chrtr
+const reversedPairs = [
+    "0x425c45adfb53861e5db8f17d9b072ab60d4404d8", 
+    "0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1",
+    "0x72c3438cf1c915ecf5d9f17a6ed346b273d5bf71", 
+    "0xf070843ba9ed0ab85b0d15f9e8d67a5a8e073254", 
+    "0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755", 
+    "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", 
+    "0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99"
+]
+
+export default reversedPairs

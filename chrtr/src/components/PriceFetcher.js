@@ -12,6 +12,7 @@ import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp
 import joeIcon from '../assets/images/joelogo.png'
 import Searchbar from './Search/Search'
 import tokenList from "../utils/static/tokenlist"
+import reversedPairs from "../utils/static/reversedPairs"
 
 // Vendors
 import moment from 'moment'
@@ -24,12 +25,12 @@ import { formatDistance } from 'date-fns'
 import CopyToClipboard from "react-copy-to-clipboard"
 
 // Utils 
-import { formatMoney } from "../utils/formatmoney"
+import { formatMoney } from "../utils/helpers/formatmoney"
 import joeTokenList from "../utils/static/joe.tokenlist"
 import { FillerLoadingData, FillerHeader } from "./Preload"
-import * as storage from '../utils/localstorage'
-import getMarketPairData from "../utils/marketPair"
-import { shortenAddress, decimalFormatter, currencyFormatter, currencyFormattervolume }  from '../utils/helpers'
+import * as storage from '../utils/helpers/localstorage'
+import getMarketPairData from "../utils/controllers/marketPair"
+import { shortenAddress, decimalFormatter, currencyFormatter, currencyFormattervolume }  from '../utils/helpers/helpers'
 
 import Chart from "./TradingView/Chart"
 
@@ -60,6 +61,8 @@ export const PriceFetcher = () => {
 
     const node = useRef()
     const donate = useRef()
+
+   
 
     const [donationModal, setDonationModal] = useState(false)
     const handleClickOutside = e => {
@@ -522,8 +525,8 @@ export const PriceFetcher = () => {
                                 )}
 
                                 <li style={{paddingLeft: '13px'}}>
-                                    {exchange === "trader joe" ? (
-                                        <a href={`https://traderjoexyz.com/#/trade?outputCurrency=${token0.id === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" ? token1.id : token0.id}`} target="_blank" rel="noreferrer">
+                                    {exchange === "trader joe" ? (                                        
+                                        <a href={`https://traderjoexyz.com/#/trade?outputCurrency=${reversedPairs.includes(token0.id) ? token0.id : token1.id}`} target="_blank" rel="noreferrer">
                                             <span className={`exchange-name ${exchange === "trader joe" ? 'tj' : 'png'}`}>
                                                 swap on <img className="joelogo" alt="JOE logo" src={joeIcon}></img></span>
                                         </a>
@@ -564,7 +567,7 @@ export const PriceFetcher = () => {
                                 <div className="token--information">
                                     <div className="row">
                                         <div className="col-md-6 col-xs-6">
-                                            {["0x425c45adfb53861e5db8f17d9b072ab60d4404d8", "0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1","0x72c3438cf1c915ecf5d9f17a6ed346b273d5bf71", "0xf070843ba9ed0ab85b0d15f9e8d67a5a8e073254", "0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755", "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", "0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99"].includes(queryString.parse(window.location.search).symbol)
+                                            {reversedPairs.includes(queryString.parse(window.location.search).symbol)
                                             ? <h2>{token1.symbol}-{token0.symbol}</h2> 
                                             : <h2>{token0.symbol}-{token1.symbol}</h2>}
                                         </div>
