@@ -195,7 +195,7 @@ export const PriceFetcher = () => {
             async function getSubGraphPrice() {         
                 try {
                     // wavax, usdc
-                    let excludeAddresses = ["0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"]
+                    let excludeAddresses = ["0x130966628846bfd36ff31a822705796e8cb8c18d", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"]
                     let tokenContractAddress = res.data.swaps[0].pair.token0.id
 
                     // exclude wavax/usdc price fetch since it's most of the time the first pair.
@@ -564,7 +564,7 @@ export const PriceFetcher = () => {
                                 <div className="token--information">
                                     <div className="row">
                                         <div className="col-md-6 col-xs-6">
-                                            {["0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1","0x72c3438cf1c915ecf5d9f17a6ed346b273d5bf71", "0xf070843ba9ed0ab85b0d15f9e8d67a5a8e073254", "0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755", "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", "0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99"].includes(queryString.parse(window.location.search).symbol)
+                                            {["0x425c45adfb53861e5db8f17d9b072ab60d4404d8", "0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1","0x72c3438cf1c915ecf5d9f17a6ed346b273d5bf71", "0xf070843ba9ed0ab85b0d15f9e8d67a5a8e073254", "0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755", "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", "0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99"].includes(queryString.parse(window.location.search).symbol)
                                             ? <h2>{token1.symbol}-{token0.symbol}</h2> 
                                             : <h2>{token0.symbol}-{token1.symbol}</h2>}
                                         </div>
@@ -573,7 +573,7 @@ export const PriceFetcher = () => {
                                                 <>
                                                 <div className="bookmark-wrapper">
                                                 {/* animate__animated animate__bounce animate__delay-1s animate__repeat-2  */}
-                                                    <div className={`box-bookmark ${!displayChart ? 'green' : 'red'} animate__animated animate__bounce animate__delay-1s animate__repeat-2 --pading`}>
+                                                    <div className={`box-bookmark ${!displayChart ? 'green' : 'red'} --pading`}>
                                                         <span data-tip={`${!displayChart ? 'Display' : 'Remove'} the chart`} className={`animate__animated animate__fadeIn bookmark ${!displayChart ? 'add2' : 'add3'}`}
                                                             onClick={() => setChartDisplay(wasOpened => !wasOpened)}
                                                         ></span>

@@ -482,6 +482,46 @@ const joeTokenList = {
       },
       {
         "chainId": 43114,
+        "address": "0x0f34919404a290e71fc6A510cB4a6aCb8D764b24",
+        "decimals": 18,
+        "name": "Blizz.Finance",
+        "symbol": "BLZZ",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x0f34919404a290e71fc6A510cB4a6aCb8D764b24/logo.png"
+      },
+      {
+        "chainId": 43114,
+        "address": "0x7d1232B90D3F809A54eeaeeBC639C62dF8a8942f",
+        "decimals": 9,
+        "name": "Snowbank",
+        "symbol": "SB",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x7d1232B90D3F809A54eeaeeBC639C62dF8a8942f/logo.png"
+      },
+      {
+        "chainId": 43114,
+        "address": "0x8CD309e14575203535EF120b5b0Ab4DDeD0C2073",
+        "decimals": 18,
+        "name": "Wrapped sOHM",
+        "symbol": "wsOHM",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x8CD309e14575203535EF120b5b0Ab4DDeD0C2073/logo.png"
+      }, 
+      {
+        "chainId": 43114,
+        "address": "0x72699ba15CC734F8db874fa9652c8DE12093F187",
+        "decimals": 18,
+        "name": "Growth-Peg Token",
+        "symbol": "GRO",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x72699ba15CC734F8db874fa9652c8DE12093F187/logo.png"
+      }, 
+      {
+        "chainId": 43114,
+        "address": "0xfB98B335551a418cD0737375a2ea0ded62Ea213b",
+        "decimals": 18,
+        "name": "Pendle",
+        "symbol": "PENDLE",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xfB98B335551a418cD0737375a2ea0ded62Ea213b/logo.png"
+      }, 
+      {
+        "chainId": 43114,
         "address": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
         "decimals": 18,
         "name": "Wrapped AVAX",

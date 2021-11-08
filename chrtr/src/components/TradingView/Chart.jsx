@@ -61,7 +61,7 @@ const Chart = () => {
             height: 400,
             localization: {
                 locale: 'en-US',
-                priceFormatter: price => `${parseFloat(price).toFixed(8)}`
+                priceFormatter: price => `${parsed.symbol === "0x425c45adfb53861e5db8f17d9b072ab60d4404d8" ? Number(price).toFixed(2) : Number(price).toFixed(8)}`
             },
             watermark: {
                 color: 'rgba(255, 255, 255, 0.1)',

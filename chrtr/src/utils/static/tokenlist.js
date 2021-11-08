@@ -3,14 +3,18 @@ const tokens = [{
     address: '0xf64e1c5b6e17031f5504481ac8145f4c3eab4917',
     exchange: "trader joe",
     pair: [
-        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+        "0x130966628846bfd36ff31a822705796e8cb8c18d",
         "0xb54f16fb19478766a268f172c9480f8da1a7c9c3"
     ]
 },
 {
     name: 'MIM/WAVAX',
     address: '0x781655d802670bba3c89aebaaea59d3182fd755d',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x130966628846bfd36ff31a822705796e8cb8c18d",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ]
 },
 {
     name: 'DUNE/USDC.e',
@@ -25,7 +29,11 @@ const tokens = [{
 {
     name: 'MIM/TIME',
     address: '0x113f413371fc4cc4c9d6416cf1de9dfd7bf747df',
-    exchange: "trader joe"
+    exchange: "trader joe",
+    pair: [
+        "0x130966628846bfd36ff31a822705796e8cb8c18d",
+        "0xb54f16fb19478766a268f172c9480f8da1a7c9c3"
+    ]
 },
 {
     name: 'BNB/WAVAX',
@@ -370,6 +378,15 @@ const tokens = [{
     ]
 },
 {
+    name: 'WAVAX/PENDLE',
+    address: '0x3acd2ff1c3450bc8a9765afd8d0dea8e40822c86',
+    exchange: "trader joe",
+    pair: [
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+        "0xfb98b335551a418cd0737375a2ea0ded62ea213b"
+    ]
+},
+{
     name: 'OH/WAVAX',
     address: '0x361b625c074c736ef2d959e983b4478aa23a5d19',
     exchange: "trader joe",
@@ -379,7 +396,25 @@ const tokens = [{
     ]
 },
 {
-    name: 'MIM/SB',
+    name: 'BLZZ/WAVAX',
+    address: '0xac3f978714c613e768272c502a8912bc03dcf624',
+    exchange: "trader joe",
+    pair: [
+        "0x0f34919404a290e71fc6a510cb4a6acb8d764b24",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ]
+},
+{
+    name: 'GRO/WAVAX',
+    address: '0xb7a4ca0c9b58a33b244c44a8bf9833b0e7918429',
+    exchange: "trader joe",
+    pair: [
+        "0x72699ba15cc734f8db874fa9652c8de12093f187",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ]
+},
+{
+    name: 'SB/MIM',
     address: '0x425c45adfb53861e5db8f17d9b072ab60d4404d8',
     exchange: "trader joe",
     pair: [
