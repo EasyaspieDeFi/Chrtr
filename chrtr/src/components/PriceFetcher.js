@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react"
+import React, { useState, useEffect, useRef, useCallback } from "react"
 // Images
 import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
@@ -11,7 +11,7 @@ import clipboardIcon from '../assets/images/content_paste_white_18dp.svg'
 import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp.svg'
 import joeIcon from '../assets/images/joelogo.png'
 import Searchbar from './Search/Search'
-import tokenList from "../utils/static/tokenlist"
+//import tokenList from "../utils/static/tokenlist"
 import reversedPairs from "../utils/static/reversedPairs"
 
 // Vendors
@@ -63,6 +63,25 @@ export const PriceFetcher = () => {
 
     const node = useRef()
     const donate = useRef()
+    
+    const [tokenList, setTokenList] = useState([])
+    const fetchSearchTokenList = useCallback(
+        async () => {
+            const API = "https://chrtr.io/tokenlist.json"
+            const response = await fetch(API)
+            const res = await response.json()
+
+            setTokenList(res.tokens)
+        
+        }, [])
+
+    //getTokenList
+    useEffect(() => {
+        let controller = new AbortController()
+        fetchSearchTokenList("once")
+        return () => controller?.abort()
+    }, [fetchSearchTokenList])
+
 
     const [donationModal, setDonationModal] = useState(false)
     const handleClickOutside = e => {
@@ -230,8 +249,11 @@ export const PriceFetcher = () => {
             // all finished loading
             setIsLoading(false)
             }).catch((err) => {
-                console.log(err)
-                setAppError({ status: true, message: err.toString() })
+                //console.log(err)
+                // Instead of error we should re-try
+                console.error("retry to fetch")
+                getMarketPair()
+                //setAppError({ status: true, message: err.toString() })
             })
         }
 
@@ -770,7 +792,7 @@ export const PriceFetcher = () => {
                 <header>
                     <div className="wrap container-fluid">
                         <div className="row around-md middle-md">
-                            <div className="col-md-2 col-xs-2">
+                            <div className="col-md-2 col-xs-12">
                                 <h1>
                                     <a href="https://chrtr.io/?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15">
                                         CHRTR
