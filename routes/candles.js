@@ -14,8 +14,9 @@ router.get("/", async (req, res) => {
   let candles = await fetchCandles(token0, token1, duration, first, skip)
   let exchange = await fetchExchange()
 
-  if (candles.status === "error" || exchange.status === "error") {
-    return res.status(500).json("An error occured")
+  if (candles?.status === "error" || exchange?.status === "error") {
+    //return res.status(500).json("An error occured")
+    return
   }
 
   let conversionRate = exchange[0].priceUSD
@@ -24,14 +25,14 @@ router.get("/", async (req, res) => {
     let exchangeForCandleDay = exchange.find((e) => {
       let exchangeDate = new Date(e.date * 1000).toDateString()
       let candleDate = new Date(candle.time * 1000).toDateString()
+      
       return exchangeDate === candleDate
     })
 
-    if (exchange && exchange?.priceUSD !== 0) {
+    if (exchangeForCandleDay && exchangeForCandleDay.priceUSD !== 0) {
         conversionRate = exchangeForCandleDay.priceUSD
     }
-      
-
+        
     // any usd pair should not be calculated with conversionRate
     //const usdCoins = ["0xc7198437980c041c805a1edcba50c1ce5db95118", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"]
     const usdCoins = ["0x130966628846bfd36ff31a822705796e8cb8c18d"]

@@ -56,15 +56,13 @@ export const PriceFetcher = () => {
     const [exchange, setExchange] = useState()
     const [currentAddress, setCurrentAddress] = useState()
     const [copied, setCopied] = useState()
-    const [displayChart, setChartDisplay] = useState(true) //queryString.parse(window.location.search).symbol === "0x7b7617c7b2236d7871741783cae8bcc222c2e05d" ? true : 
+    const [displayChart, setChartDisplay] = useState(true)
 
     const displayList = [{ value: 10, label: 10 }, { value: 25, label: 25 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
     const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
 
     const node = useRef()
     const donate = useRef()
-
-   
 
     const [donationModal, setDonationModal] = useState(false)
     const handleClickOutside = e => {
@@ -502,7 +500,7 @@ export const PriceFetcher = () => {
                                             if (token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) {
                                                 return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI} />
                                             } 
-                                            return 
+                                            return false
                                         })}
                                     </div>
                                 </li>
@@ -643,13 +641,11 @@ export const PriceFetcher = () => {
                         <div className="row">
                             <div className="col-md-6 col-xs-6">
                                 <span className="bookmarked-title">
-                                    {/* <span className="bookmark-icon_small"></span> */}
                                     <span className="title">Bookmarked</span>
                                 </span>
                             </div>
                             <div className="col-md-6 col-xs-6">
                                 <span className="bookmarked-title">
-                                    {/* <span className="bookmark-icon_small"></span> */}
                                     <span className="title">Custom labels</span>
                                 </span>
                             </div>
@@ -686,7 +682,7 @@ export const PriceFetcher = () => {
                                         <span className="right__exchange edit" onClick={() => customLabelPrompt(label.address)}>
                                             <img src={editIcon} alt="buy" className="editicon"/>
                                         </span> 
-                                        <a href={`https://debank.com/profile/${label.address}?utm_source=chrtr_io`} target="_blank" rel="noopener">
+                                        <a href={`https://debank.com/profile/${label.address}?utm_source=chrtr_io`} target="_blank" rel="noreferrer">
                                             <span className="token-name">
                                                 {label.customlabel.toUpperCase()}{" "}
                                             </span>
