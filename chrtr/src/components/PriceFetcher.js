@@ -30,6 +30,8 @@ import joeTokenList from "../utils/static/joe.tokenlist"
 import { FillerLoadingData, FillerHeader } from "./Preload"
 import * as storage from '../utils/helpers/localstorage'
 import getMarketPairData from "../utils/controllers/marketPair"
+import getTokenInfo from "../utils/controllers/tokenInfo"
+
 import { shortenAddress, decimalFormatter, currencyFormatter, currencyFormattervolume }  from '../utils/helpers/helpers'
 
 import Chart from "./TradingView/Chart"
@@ -200,17 +202,15 @@ export const PriceFetcher = () => {
                     // wavax, usdc
                     let excludeAddresses = ["0x130966628846bfd36ff31a822705796e8cb8c18d", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"]
                     let tokenContractAddress = res.data.swaps[0].pair.token0.id
-
-                    // exclude wavax/usdc price fetch since it's most of the time the first pair.
-                    // todo;
-                    // usdc parings not always correct for some pairs, 0xa389f9430876455c36478deea9769b7ca4e3ddb1
-                    // make on base of symbol contract address e.ge. 0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1
+                    
                     let getPairPrice = excludeAddresses.includes(tokenContractAddress.toLowerCase()) ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
 
-                    const url = `token_info/${getPairPrice}`
-                    const response = await fetch(url)
-        
-                    await response.json().then((res) => {
+                    const tokenInformation = getTokenInfo(getPairPrice)
+                    tokenInformation.then(res => {
+                        if (res.length === 0) {
+                            return Promise.reject(new Error("API returned (0) callbacks."))
+                        }
+                        
                         setSubgraphPrice({
                             price: res.data.token.dayData[0].priceUSD,
                             volume: res.data.token.dayData[0].volumeUSD,
@@ -219,8 +219,8 @@ export const PriceFetcher = () => {
                         
                         // title
                         document.title = `$${decimalFormatter.format(res.data.token.dayData[0].priceUSD)} ${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
-
                     })
+
                 } catch (error) {
                     document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
                     console.log("Could not fetch price")

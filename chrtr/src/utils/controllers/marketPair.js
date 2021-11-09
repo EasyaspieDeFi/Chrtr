@@ -1,12 +1,12 @@
 /**
  * 
  * @param {*} marketPair 
- * @param {*} displayTradesMAX 
+ * @param {*} limit 
  * @returns Array with indexed graph blocks
  */
-async function getMarketPairData(marketPair, displayTradesMAX) {
+async function getMarketPairData(marketPair, limit) {
 
-    const API_URL = `api/${marketPair}/${displayTradesMAX}`
+    const API_URL = `api/v1/market?pair=${marketPair}&limit=${limit}`
     const response = await fetch(API_URL)
     
     return await response.json()
