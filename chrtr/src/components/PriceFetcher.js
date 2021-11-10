@@ -11,7 +11,6 @@ import clipboardIcon from '../assets/images/content_paste_white_18dp.svg'
 import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp.svg'
 import joeIcon from '../assets/images/joelogo.png'
 import Searchbar from './Search/Search'
-//import tokenList from "../utils/static/tokenlist"
 import reversedPairs from "../utils/static/reversedPairs"
 
 // Vendors
