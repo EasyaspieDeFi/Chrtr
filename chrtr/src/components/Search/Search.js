@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
+import joeTokenList from "../../utils/static/joe.tokenlist"
+
 
 // Functional component
 const Searchbar = ({ searchList }) => {
@@ -80,8 +82,15 @@ const SearchResults = (props) => {
                             { props.results && props.results.length > 0 ? (
                                 props.results.map((token, key) => (
                                     <li key={key}> 
+                                 
                                         <a href={'?symbol=' + token.address}>
-                                           
+                                         {/* <img width="25" height="25" className="small-icon" src={token.icons[0]} /> */}
+                                         {/* {console.log([0])} */}
+                                         {token.icons && token.icons.map(x => {
+                                             if(x === undefined) return
+                                             console.log(x)
+                                             return <img width="25" height="25" className="small-icon" src={x} />
+                                         })}
                                             <span className="token-name">
                                                 {token.name.toUpperCase()}
                                             </span>
