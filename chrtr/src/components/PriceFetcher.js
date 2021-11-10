@@ -151,122 +151,249 @@ export const PriceFetcher = () => {
       }
     }, [copied])
 
+    const fetchTrades = useCallback(
+        async () => {
+           console.log("fetchTrades")
+
+           const parsed = queryString.parse(window.location.search)
+           if(!parsed.symbol || !/0x[a-fA-F0-9]{40}/.test(parsed.symbol) || Object.keys(parsed).length === 0) {
+               try {
+                   throw new Error('Invalid pair identifier: must be of format Ethereum Token Address')
+               } catch (err) {
+                   return setAppError({ status: true, message: err.toString(), code: Object.keys(parsed).length === 0 ? 1 : 0 })
+               }
+           } 
+   
+           let tradeStorage = storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')
+   
+           setCurrentAddress(parsed.symbol)
+
+           const marketData = getMarketPairData(parsed.symbol, tradeStorage)
+           marketData.then(res => {
+               if (res.length === 0) {
+                   return Promise.reject(new Error("API returned (0) callbacks."))
+               }
+
+               setData(res.data)
+               console.log("called")
+
+               return res
+           }).then(res => {
+               setExchange(res.data.exchange === undefined ? "trader joe" : res.data.exchange) 
+
+               let getToken0Info = res.data.swaps[0].pair.token0
+               let getToken1Info = res.data.swaps[1].pair.token1
+       
+               setToken0({ id: getToken0Info.id, name: getToken0Info.name, symbol: getToken0Info.symbol })
+               setToken1({ id: getToken1Info.id, name: getToken1Info.name, symbol: getToken1Info.symbol })
+               console.log("called1")
+
+               // Move
+               async function getCoinGeckoPricing() {         
+                   try {
+                       let wavaxAddress = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+                       let tokenContractAddress = res.data.swaps[0].pair.token0.id
+
+                       // exclude wavax price fetch since it's most of the time the first pair.
+                       let getPairPrice = tokenContractAddress.toLowerCase() === wavaxAddress.toLowerCase() ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
+
+                       const url = `https://api.coingecko.com/api/v3/coins/avalanche/contract/${getPairPrice}`
+                       const response = await fetch(url)
+           
+                       await response.json().then((res) => {
+                           setCoinGeckoPrice( { 
+                               price: res.market_data.current_price.usd, 
+                               priceChange: res.market_data.price_change_percentage_24h 
+                           })
+                       })
+                   } catch (error) {
+                       console.log("Could not fetch price")
+                   }
+               }
+       
+               getCoinGeckoPricing()
+
+           // Move
+           async function getSubGraphPrice() {         
+               try {
+                   // wavax, usdc
+                   let excludeAddresses = ["0x130966628846bfd36ff31a822705796e8cb8c18d", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"]
+                   let tokenContractAddress = res.data.swaps[0].pair.token0.id
+                   
+                   let getPairPrice = excludeAddresses.includes(tokenContractAddress.toLowerCase()) ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
+
+                   const tokenInformation = getTokenInfo(getPairPrice)
+                   tokenInformation.then(res => {
+                       if (res.length === 0) {
+                           return Promise.reject(new Error("API returned (0) callbacks."))
+                       }
+                       
+                       setSubgraphPrice({
+                           price: res.data.token.dayData[0].priceUSD,
+                           volume: res.data.token.dayData[0].volumeUSD,
+                           percentChange: res.data.token.dayData[1] === undefined ? 0 : (((res.data.token.dayData[0].priceUSD - res.data.token.dayData[1].priceUSD) / res.data.token.dayData[1].priceUSD) * 100).toFixed(2)
+                       })  
+                       
+                       // title
+                       document.title = `$${decimalFormatter.format(res.data.token.dayData[0].priceUSD)} ${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
+                   })
+
+               } catch (error) {
+                   document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
+                   console.log("Could not fetch price")
+               }
+           }
+
+           getSubGraphPrice()
+
+           // all finished loading
+           setIsLoading(false)
+           console.log("called 3")
+           }).catch((err) => {
+               //console.log(err)
+               // Instead of error we should re-try
+               console.error("retry to fetch")
+               //getMarketPair()
+               //setAppError({ status: true, message: err.toString() })
+           })
+   
+        
+        }, [])
+
     useEffect(() => {
+        let controller = new AbortController()
+        fetchTrades("once")
+        console.log("Calleddd")
+        return () => controller?.abort()
+    }, [displayTrades, minUSDSize, refreshInterval, fetchTrades])
 
-        const parsed = queryString.parse(window.location.search)
-        if(!parsed.symbol || !/0x[a-fA-F0-9]{40}/.test(parsed.symbol) || Object.keys(parsed).length === 0) {
-            try {
-                throw new Error('Invalid pair identifier: must be of format Ethereum Token Address')
-            } catch (err) {
-                return setAppError({ status: true, message: err.toString(), code: Object.keys(parsed).length === 0 ? 1 : 0 })
-            }
-        } 
-
-        let tradeStorage = storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')
+    // UPDATE DATA EVERY [refreshStorage]S
+    useEffect(() => {
         let refreshStorage = storage.loadStorageState('refreshInterval') === undefined ? refreshInterval : storage.loadStorageState('refreshInterval')
-
-        setCurrentAddress(parsed.symbol)
-
-        function getMarketPair() {
-
-            const marketData = getMarketPairData(parsed.symbol, tradeStorage)
-            marketData.then(res => {
-                if (res.length === 0) {
-                    return Promise.reject(new Error("API returned (0) callbacks."))
-                }
-
-                setData(res.data)
-
-                return res
-            }).then(res => {
-                setExchange(res.data.exchange === undefined ? "trader joe" : res.data.exchange) 
-
-                let getToken0Info = res.data.swaps[0].pair.token0
-                let getToken1Info = res.data.swaps[1].pair.token1
-        
-                setToken0({ id: getToken0Info.id, name: getToken0Info.name, symbol: getToken0Info.symbol })
-                setToken1({ id: getToken1Info.id, name: getToken1Info.name, symbol: getToken1Info.symbol })
-        
-
-                // Move
-                async function getCoinGeckoPricing() {         
-                    try {
-                        let wavaxAddress = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
-                        let tokenContractAddress = res.data.swaps[0].pair.token0.id
-
-                        // exclude wavax price fetch since it's most of the time the first pair.
-                        let getPairPrice = tokenContractAddress.toLowerCase() === wavaxAddress.toLowerCase() ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
-
-                        const url = `https://api.coingecko.com/api/v3/coins/avalanche/contract/${getPairPrice}`
-                        const response = await fetch(url)
-            
-                        await response.json().then((res) => {
-                            setCoinGeckoPrice( { 
-                                price: res.market_data.current_price.usd, 
-                                priceChange: res.market_data.price_change_percentage_24h 
-                            })
-                        })
-                    } catch (error) {
-                        console.log("Could not fetch price")
-                    }
-                }
-        
-                getCoinGeckoPricing()
-
-            // Move
-            async function getSubGraphPrice() {         
-                try {
-                    // wavax, usdc
-                    let excludeAddresses = ["0x130966628846bfd36ff31a822705796e8cb8c18d", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"]
-                    let tokenContractAddress = res.data.swaps[0].pair.token0.id
-                    
-                    let getPairPrice = excludeAddresses.includes(tokenContractAddress.toLowerCase()) ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
-
-                    const tokenInformation = getTokenInfo(getPairPrice)
-                    tokenInformation.then(res => {
-                        if (res.length === 0) {
-                            return Promise.reject(new Error("API returned (0) callbacks."))
-                        }
-                        
-                        setSubgraphPrice({
-                            price: res.data.token.dayData[0].priceUSD,
-                            volume: res.data.token.dayData[0].volumeUSD,
-                            percentChange: res.data.token.dayData[1] === undefined ? 0 : (((res.data.token.dayData[0].priceUSD - res.data.token.dayData[1].priceUSD) / res.data.token.dayData[1].priceUSD) * 100).toFixed(2)
-                        })  
-                        
-                        // title
-                        document.title = `$${decimalFormatter.format(res.data.token.dayData[0].priceUSD)} ${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
-                    })
-
-                } catch (error) {
-                    document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
-                    console.log("Could not fetch price")
-                }
-            }
-
-            getSubGraphPrice()
-
-            // all finished loading
-            setIsLoading(false)
-            }).catch((err) => {
-                //console.log(err)
-                // Instead of error we should re-try
-                console.error("retry to fetch")
-                getMarketPair()
-                //setAppError({ status: true, message: err.toString() })
-            })
-        }
-
-        getMarketPair()
-
-        // interval, fetch new data
         const interval = setInterval(() => {
-            getMarketPair()
+            fetchTrades("update")
         }, refreshStorage * 1000)
-          
         return () => clearInterval(interval)
+    }, [displayTrades, minUSDSize, refreshInterval, fetchTrades])
 
-    }, [displayTrades, minUSDSize, refreshInterval])
+    // useEffect(() => {
+
+    //     const parsed = queryString.parse(window.location.search)
+    //     if(!parsed.symbol || !/0x[a-fA-F0-9]{40}/.test(parsed.symbol) || Object.keys(parsed).length === 0) {
+    //         try {
+    //             throw new Error('Invalid pair identifier: must be of format Ethereum Token Address')
+    //         } catch (err) {
+    //             return setAppError({ status: true, message: err.toString(), code: Object.keys(parsed).length === 0 ? 1 : 0 })
+    //         }
+    //     } 
+
+    //     let tradeStorage = storage.loadStorageState('showTrades') === undefined ? displayTrades : storage.loadStorageState('showTrades')
+    //     let refreshStorage = storage.loadStorageState('refreshInterval') === undefined ? refreshInterval : storage.loadStorageState('refreshInterval')
+
+    //     setCurrentAddress(parsed.symbol)
+
+    //     function getMarketPair() {
+
+    //         const marketData = getMarketPairData(parsed.symbol, tradeStorage)
+    //         marketData.then(res => {
+    //             if (res.length === 0) {
+    //                 return Promise.reject(new Error("API returned (0) callbacks."))
+    //             }
+
+    //             setData(res.data)
+    //             console.log("called")
+
+    //             return res
+    //         }).then(res => {
+    //             setExchange(res.data.exchange === undefined ? "trader joe" : res.data.exchange) 
+
+    //             let getToken0Info = res.data.swaps[0].pair.token0
+    //             let getToken1Info = res.data.swaps[1].pair.token1
+        
+    //             setToken0({ id: getToken0Info.id, name: getToken0Info.name, symbol: getToken0Info.symbol })
+    //             setToken1({ id: getToken1Info.id, name: getToken1Info.name, symbol: getToken1Info.symbol })
+    //             console.log("called1")
+
+    //             // Move
+    //             async function getCoinGeckoPricing() {         
+    //                 try {
+    //                     let wavaxAddress = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    //                     let tokenContractAddress = res.data.swaps[0].pair.token0.id
+
+    //                     // exclude wavax price fetch since it's most of the time the first pair.
+    //                     let getPairPrice = tokenContractAddress.toLowerCase() === wavaxAddress.toLowerCase() ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
+
+    //                     const url = `https://api.coingecko.com/api/v3/coins/avalanche/contract/${getPairPrice}`
+    //                     const response = await fetch(url)
+            
+    //                     await response.json().then((res) => {
+    //                         setCoinGeckoPrice( { 
+    //                             price: res.market_data.current_price.usd, 
+    //                             priceChange: res.market_data.price_change_percentage_24h 
+    //                         })
+    //                     })
+    //                 } catch (error) {
+    //                     console.log("Could not fetch price")
+    //                 }
+    //             }
+        
+    //             getCoinGeckoPricing()
+
+    //         // Move
+    //         async function getSubGraphPrice() {         
+    //             try {
+    //                 // wavax, usdc
+    //                 let excludeAddresses = ["0x130966628846bfd36ff31a822705796e8cb8c18d", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"]
+    //                 let tokenContractAddress = res.data.swaps[0].pair.token0.id
+                    
+    //                 let getPairPrice = excludeAddresses.includes(tokenContractAddress.toLowerCase()) ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
+
+    //                 const tokenInformation = getTokenInfo(getPairPrice)
+    //                 tokenInformation.then(res => {
+    //                     if (res.length === 0) {
+    //                         return Promise.reject(new Error("API returned (0) callbacks."))
+    //                     }
+                        
+    //                     setSubgraphPrice({
+    //                         price: res.data.token.dayData[0].priceUSD,
+    //                         volume: res.data.token.dayData[0].volumeUSD,
+    //                         percentChange: res.data.token.dayData[1] === undefined ? 0 : (((res.data.token.dayData[0].priceUSD - res.data.token.dayData[1].priceUSD) / res.data.token.dayData[1].priceUSD) * 100).toFixed(2)
+    //                     })  
+                        
+    //                     // title
+    //                     document.title = `$${decimalFormatter.format(res.data.token.dayData[0].priceUSD)} ${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
+    //                 })
+
+    //             } catch (error) {
+    //                 document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
+    //                 console.log("Could not fetch price")
+    //             }
+    //         }
+
+    //         getSubGraphPrice()
+
+    //         // all finished loading
+    //         setIsLoading(false)
+    //         console.log("called 3")
+    //         }).catch((err) => {
+    //             //console.log(err)
+    //             // Instead of error we should re-try
+    //             console.error("retry to fetch")
+    //             getMarketPair()
+    //             //setAppError({ status: true, message: err.toString() })
+    //         })
+    //     }
+
+    //     getMarketPair()
+
+    //     // interval, fetch new data
+    //     const interval = setInterval(() => {
+    //         getMarketPair()
+    //     }, refreshStorage * 1000)
+          
+    //     return () => clearInterval(interval)
+
+    // }, [displayTrades, minUSDSize, refreshInterval])
 
       const CountTotals = ({ side, placeholder }) => {
 
