@@ -67,7 +67,7 @@ export const PriceFetcher = () => {
     const [tokenList, setTokenList] = useState([])
     const fetchSearchTokenList = useCallback(
         async () => {
-            const API = "https://gist.githubusercontent.com/OpSecChainFailure/eda9b564ae956457d109122606e37e47/raw/75a6e1cb860e6eecc0d886dfc3ba204c34258565/tokens.json"
+            const API = "https://chrtr.io/tokenlist.json"
             const response = await fetch(API)
             const res = await response.json()
 
@@ -153,8 +153,6 @@ export const PriceFetcher = () => {
 
     const fetchTrades = useCallback(
         async () => {
-           console.log("fetchTrades")
-
            const parsed = queryString.parse(window.location.search)
            if(!parsed.symbol || !/0x[a-fA-F0-9]{40}/.test(parsed.symbol) || Object.keys(parsed).length === 0) {
                try {
@@ -481,7 +479,7 @@ export const PriceFetcher = () => {
         
         if(indexExisitingBookmark !== -1) {       
             savedBookmarks.splice(indexExisitingBookmark, 1)
-            forceUpdate() // Need to find another way to not force it like this ..
+            forceUpdate() 
             return localStorage.setItem('bookmarks', JSON.stringify(savedBookmarks))
         }
 
@@ -593,7 +591,6 @@ export const PriceFetcher = () => {
                                             {
                                                 <>
                                                 <div className="bookmark-wrapper">
-                                                {/* animate__animated animate__bounce animate__delay-1s animate__repeat-2  */}
                                                     <div className={`box-bookmark ${!displayChart ? 'green' : 'red'} --pading`}>
                                                         <span data-tip={`${!displayChart ? 'Display' : 'Remove'} the chart`} className={`animate__animated animate__fadeIn bookmark ${!displayChart ? 'add2' : 'add3'}`}
                                                             onClick={() => setChartDisplay(wasOpened => !wasOpened)}
