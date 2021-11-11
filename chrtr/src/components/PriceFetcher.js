@@ -230,7 +230,8 @@ export const PriceFetcher = () => {
                        })  
                        
                        // title
-                       document.title = `$${decimalFormatter.format(res.data.token.dayData[0].priceUSD)} ${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
+                       let titleFormat = reversedPairs.includes(parsed.symbol) ? `${getToken1Info.symbol}/${getToken0Info.symbol}` : `${getToken0Info.symbol}/${getToken1Info.symbol}`
+                       document.title = `$${decimalFormatter.format(res.data.token.dayData[0].priceUSD)} ${titleFormat} | CHRTR.io - Track the order flow on Avalanche`
                    })
 
                } catch (error) {
