@@ -6,7 +6,8 @@ const reversedPairs = [
     "0xf070843ba9ed0ab85b0d15f9e8d67a5a8e073254", 
     "0xb78c8238bD907c42BE45AeBdB4A8C8a5D7B49755", 
     "0xf64e1c5b6e17031f5504481ac8145f4c3eab4917", 
-    "0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99"
+    "0x62cf16BF2BC053E7102E2AC1DEE5029b94008d99",
+    "0x113f413371fc4cc4c9d6416cf1de9dfd7bf747df"
 ]
 
 export default reversedPairs

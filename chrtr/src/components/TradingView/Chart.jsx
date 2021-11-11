@@ -2,7 +2,7 @@ import { createChart, CrosshairMode, PriceScaleMode } from "lightweight-charts"
 import { useCallback, useEffect, useRef, useState } from "react"
 import TimeFrame from "./TimeFrame"
 import queryString from 'query-string'
-import tokenList from "../../utils/static/tokenlist"
+import tokenList from "../../utils/static/tokenlist" // pretty much double, need to fix and fetch from tokenlist.json
 import { publicRequest } from "../../requests"
 
 

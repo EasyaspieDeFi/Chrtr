@@ -27,7 +27,7 @@ const tokens = [{
     exchange: "trader joe"
 },
 {
-    name: 'MIM/TIME',
+    name: 'TIME/MIM',
     address: '0x113f413371fc4cc4c9d6416cf1de9dfd7bf747df',
     exchange: "trader joe",
     pair: [

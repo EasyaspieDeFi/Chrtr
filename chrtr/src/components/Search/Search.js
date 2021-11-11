@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react'
+import defaultIcon from '../../assets/images/default-icon.png'
 
 // Functional component
 const Searchbar = ({ searchList }) => {
@@ -80,8 +81,21 @@ const SearchResults = (props) => {
                             { props.results && props.results.length > 0 ? (
                                 props.results.map((token, key) => (
                                     <li key={key}> 
+
+                                        <div className="icons--menu" key={`icons-${key}`}>
+                                            {token.icons && token.icons.map((x, key) => {
+                                                if(x === undefined) {
+                                                    return false
+                                                }
+
+                                                if(x === "") {
+                                                    return <img key={`unkown-${key}`} alt="not found" width="18" height="18" className="small-icon-search" src={defaultIcon} />
+                                                }
+
+                                                return <img key={`icon-${key}`} alt={token.name} width="18" height="18" className="small-icon-search" src={x} />
+                                            })}
+                                         </div>
                                         <a href={'?symbol=' + token.address}>
-                                           
                                             <span className="token-name">
                                                 {token.name.toUpperCase()}
                                             </span>
