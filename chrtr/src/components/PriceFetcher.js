@@ -12,6 +12,8 @@ import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp
 import joeIcon from '../assets/images/joelogo.png'
 import Searchbar from './Search/Search'
 import reversedPairs from "../utils/static/reversedPairs"
+import defaultIcon from '../assets/images/default-icon.png'
+
 
 // Vendors
 import moment from 'moment'
@@ -515,6 +517,7 @@ export const PriceFetcher = () => {
                                 <li>
                                     <div className="icons-wrapper">
                                         {joeTokenList.tokens.map((token, key) => {
+
                                             if (token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) {
                                                 return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI} />
                                             } 
@@ -935,12 +938,12 @@ export const PriceFetcher = () => {
                                         <b>Avalanche</b> 
                                         <span className="donate-box">
                                             <CopyToClipboard
-                                                text={"0xB0CA7E65C1b8BA19430C1a1f5a053312b96D5e00"}
-                                                onCopy={() => setCopied("0xB0CA7E65C1b8BA19430C1a1f5a053312b96D5e00")}
+                                                text={"0xea8CF8f090eDE7B29C9d983BE5E7e2a129C744BD"}
+                                                onCopy={() => setCopied("0xea8CF8f090eDE7B29C9d983BE5E7e2a129C744BD")}
                                             >
                                                 <span className="donation-information">
-                                                0xB0CA7E65C1b8BA19430C1a1f5a053312b96D5e00
-                                                    <img className="copy-icon" alt="copy to clipboard" src={copied === "0xB0CA7E65C1b8BA19430C1a1f5a053312b96D5e00" ? clipboardCheckIcon : clipboardIcon} />
+                                                0xea8CF8f090eDE7B29C9d983BE5E7e2a129C744BD
+                                                    <img className="copy-icon" alt="copy to clipboard" src={copied === "0xea8CF8f090eDE7B29C9d983BE5E7e2a129C744BD" ? clipboardCheckIcon : clipboardIcon} />
                                                 </span>
                                             </CopyToClipboard>
                                         </span>
