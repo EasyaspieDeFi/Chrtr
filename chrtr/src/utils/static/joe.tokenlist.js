@@ -522,6 +522,38 @@ const joeTokenList = {
       }, 
       {
         "chainId": 43114,
+        "address": "0xAafd2577Fb67366d3C89DB0d627C49D769ee2e5D",
+        "decimals": 18,
+        "name": "Stabilize USD",
+        "symbol": "SUSD",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xAafd2577Fb67366d3C89DB0d627C49D769ee2e5D/logo.png"
+      }, 
+      {
+        "chainId": 43114,
+        "address": "0x37d87e316CB4e35163881fDb6c6Bc0CdBa91dc0A",
+        "decimals": 18,
+        "name": "Stabilize Token",
+        "symbol": "SET",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x37d87e316CB4e35163881fDb6c6Bc0CdBa91dc0A/logo.png"
+      },
+      {
+        "chainId": 43114,
+        "address": "0xA32608e873F9DdEF944B24798db69d80Bbb4d1ed",
+        "decimals": 18,
+        "name": "Crabada Token",
+        "symbol": "CRA",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xA32608e873F9DdEF944B24798db69d80Bbb4d1ed/logo.png"
+      }, 
+      {
+        "chainId": 43114,
+        "address": "0xf693248F96Fe03422FEa95aC0aFbBBc4a8FdD172",
+        "decimals": 18,
+        "name": "Treasure Under Sea",
+        "symbol": "TUS",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xf693248F96Fe03422FEa95aC0aFbBBc4a8FdD172/logo.png"
+      },
+      {
+        "chainId": 43114,
         "address": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
         "decimals": 18,
         "name": "Wrapped AVAX",

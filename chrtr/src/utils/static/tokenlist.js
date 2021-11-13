@@ -443,6 +443,32 @@ const tokens = [{
         "",
         "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x130966628846BFd36ff31a822705796e8cb8C18D/logo.png"
     ]
+},
+{
+    "name": "CRA/WAVAX",
+    "address": "0x140cac5f0e05cbec857e65353839fddd0d8482c1",
+    "exchange": "trader joe",
+    "pair": [
+        "0xa32608e873f9ddef944b24798db69d80bbb4d1ed",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ],
+    "icons": [
+        "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xA32608e873F9DdEF944B24798db69d80Bbb4d1ed/logo.png",
+        "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7/logo.png"
+    ]
+},
+{
+    "name": "TUS/WAVAX",
+    "address": "0x565d20bd591b00ead0c927e4b6d7dd8a33b0b319",
+    "exchange": "trader joe",
+    "pair": [
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+        "0xf693248f96fe03422fea95ac0afbbbc4a8fdd172"
+    ],
+    "icons": [
+        "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xf693248F96Fe03422FEa95aC0aFbBBc4a8FdD172/logo.png",
+        "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7/logo.png"
+    ]
 }
 ]
 

@@ -12,8 +12,6 @@ import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp
 import joeIcon from '../assets/images/joelogo.png'
 import Searchbar from './Search/Search'
 import reversedPairs from "../utils/static/reversedPairs"
-import defaultIcon from '../assets/images/default-icon.png'
-
 
 // Vendors
 import moment from 'moment'
@@ -247,8 +245,10 @@ export const PriceFetcher = () => {
            setIsLoading(false)
            }).catch((err) => {
                // Instead of error we should re-try, maybe add dom refresh
+               let controller = new AbortController()
                fetchTrades("once")
-               console.error("retry to fetch")
+               console.error("Retry")
+               return () => controller?.abort()
            })
         }, [displayTrades])
 
