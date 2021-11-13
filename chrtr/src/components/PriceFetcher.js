@@ -245,10 +245,12 @@ export const PriceFetcher = () => {
            setIsLoading(false)
            }).catch((err) => {
                // Instead of error we should re-try, maybe add dom refresh
-               let controller = new AbortController()
-               fetchTrades("once")
-               console.error("Retry")
-               return () => controller?.abort()
+            //    let controller = new AbortController()
+            //    fetchTrades("once")
+            //    console.error("Retry")
+            //    return () => controller?.abort()
+            console.log(err)
+            setAppError({ status: true, message: err.toString() })
            })
         }, [displayTrades])
 
@@ -730,7 +732,7 @@ export const PriceFetcher = () => {
     }
 
     const ErrorState = () => {
-        return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>Could not fetch data, refresh the website ... If this error persists please contact <a href="https://twitter.com/VirtualQuery" target="_blank" rel="noreferrer">@VirtualQuery on Twitter</a> </p>
+        return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>[Rate limited] Refresh the website] ... <a href="https://twitter.com/VirtualQuery" target="_blank" rel="noreferrer">@VirtualQuery on Twitter</a> </p>
     }
 
     const TradeInformation = () => (
