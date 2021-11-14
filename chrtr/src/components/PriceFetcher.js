@@ -182,7 +182,7 @@ export const PriceFetcher = () => {
                setToken0({ id: getToken0Info.id, name: getToken0Info.name, symbol: getToken0Info.symbol })
                setToken1({ id: getToken1Info.id, name: getToken1Info.name, symbol: getToken1Info.symbol })
 
-               // Move
+               // Move, should just be called once.
                async function getCoinGeckoPricing() {         
                    try {
                        let wavaxAddress = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
@@ -193,13 +193,20 @@ export const PriceFetcher = () => {
 
                        const url = `https://api.coingecko.com/api/v3/coins/avalanche/contract/${getPairPrice}`
                        const response = await fetch(url)
-           
+                       
                        await response.json().then((res) => {
+
+                            if(res.error) {
+                                return
+                            }
+
                            setCoinGeckoPrice( { 
                                price: res.market_data.current_price.usd, 
                                priceChange: res.market_data.price_change_percentage_24h 
                            })
-                       })
+                       }).catch((err) => {
+                        console.log(err)
+                    })
                    } catch (error) {
                        console.log("Could not fetch price")
                    }
@@ -242,15 +249,16 @@ export const PriceFetcher = () => {
            getSubGraphPrice()
 
            // all finished loading
-           setIsLoading(false)
-           }).catch((err) => {
+            setIsLoading(false)
+           })
+           .catch((err) => {
                // Instead of error we should re-try, maybe add dom refresh
-            //    let controller = new AbortController()
-            //    fetchTrades("once")
-            //    console.error("Retry")
-            //    return () => controller?.abort()
-            console.log(err)
-            setAppError({ status: true, message: err.toString() })
+                //    let controller = new AbortController()
+                //    fetchTrades("once")
+                //    console.error("Retry")
+                //    return () => controller?.abort()
+                console.log(err)
+                setAppError({ status: true, message: err.toString() })
            })
         }, [displayTrades])
 
@@ -732,7 +740,10 @@ export const PriceFetcher = () => {
     }
 
     const ErrorState = () => {
-        return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>[Rate limited] Refresh the website] ... <a href="https://twitter.com/VirtualQuery" target="_blank" rel="noreferrer">@VirtualQuery on Twitter</a> </p>
+        return appError.code === 1 ? 
+            window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  
+                <p>[Rate limited] Refresh the website ... 
+                    <a href="https://twitter.com/VirtualQuery" target="_blank" rel="noreferrer">@VirtualQuery on Twitter</a> </p>
     }
 
     const TradeInformation = () => (

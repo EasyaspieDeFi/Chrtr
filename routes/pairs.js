@@ -178,16 +178,6 @@ router.get("/", async (req, res) => {
                         reflective = null
     
                     swapSide = swap.amount0In !== "0" && baseToken !== token0 || swap.amount0In === "0" && baseToken === token0 ? (swapSide = 0, isBuy =!0 ) : (swapSide = 1, isSell =!0)
-
-                    // const REVERSE_COINS = ["0xbd918ed441767fe7924e99f6a0e0b568ac1970d9"]
-
-                    // if(REVERSE_COINS.includes(address)) {
-                    //     reflective = false
-                    //     isSell = !isSell
-                    //     isBuy = !isBuy
-                    // }
-      
-
                     const identifySide = isBuy ? "buy" : "sell"
     
                     return ({
