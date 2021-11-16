@@ -10,7 +10,10 @@
         return 
 
       const API_URL = `dev_chart/${token0}/${token1}`
-      const response = await fetch(API_URL)
+      const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' }
+        })
 
       return await response.json()
 

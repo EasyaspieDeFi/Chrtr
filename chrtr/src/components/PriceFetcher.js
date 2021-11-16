@@ -192,7 +192,10 @@ export const PriceFetcher = () => {
                        let getPairPrice = tokenContractAddress.toLowerCase() === wavaxAddress.toLowerCase() ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
 
                        const url = `https://api.coingecko.com/api/v3/coins/avalanche/contract/${getPairPrice}`
-                       const response = await fetch(url)
+                       const response = await fetch(url, {
+                            method: 'GET',
+                            headers: { 'Content-Type': 'application/json' }
+                        })
                        
                        await response.json().then((res) => {
 
@@ -258,7 +261,9 @@ export const PriceFetcher = () => {
                 //    console.error("Retry")
                 //    return () => controller?.abort()
                 console.log(err)
-                setAppError({ status: true, message: err.toString() })
+                forceUpdate()
+                console.log("Forcing update")
+                //setAppError({ status: true, message: err.toString() })
            })
         }, [displayTrades])
 
