@@ -1274,3 +1274,28 @@ a {
 .small-icon-search:first-child {
     margin-right: 3px;
 }
+
+.top-tokens {
+    background: #111111;
+    border: 1px solid #252525;
+}
+
+.top-tokens-container {
+    display: flex;
+    -webkit-box-align: center;
+    align-items: center;
+    -webkit-box-pack: start;
+    justify-content: flex-start;
+
+    padding: 8px;
+}
+
+.top-tokens-container span {
+    font-size: 11px;
+    margin-right: 16px;
+    white-space: nowrap;
+}
+
+.bold-name {
+    font-weight: 600;
+}

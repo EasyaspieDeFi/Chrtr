@@ -30,6 +30,8 @@ import { FillerLoadingData, FillerHeader } from "./Preload"
 import * as storage from '../utils/helpers/localstorage'
 import getMarketPairData from "../utils/controllers/marketPair"
 import getTokenInfo from "../utils/controllers/tokenInfo"
+import getTopTokens from "../utils/controllers/toptokens"
+
 
 import { shortenAddress, decimalFormatter, currencyFormatter, currencyFormattervolume }  from '../utils/helpers/helpers'
 
@@ -81,6 +83,28 @@ export const PriceFetcher = () => {
         return () => controller?.abort()
     }, [fetchSearchTokenList])
 
+        //
+        const [topTokens, setTopTokens] = useState([])
+        const fetchTopTokens = useCallback(
+            async () => {
+                const API = "api/v1/toppairs"
+                const response = await fetch(API)
+                const res = await response.json()
+
+                setTopTokens(res.data.tokens)
+                console.log(res.data)
+                console.log("Fetching toptokens")
+            }, [])
+
+        //getTokenList
+        useEffect(() => {
+            let controller = new AbortController()
+            fetchTopTokens("once")
+            return () => controller?.abort()
+        }, [fetchTopTokens])
+
+    //
+
 
     const [donationModal, setDonationModal] = useState(false)
     const handleClickOutside = e => {
@@ -110,6 +134,7 @@ export const PriceFetcher = () => {
       }
     
       useEffect(() => {
+
         if (isMenuOpened) {
           document.addEventListener("mousedown", handleClickOutside)
         } else {
@@ -182,7 +207,7 @@ export const PriceFetcher = () => {
                setToken0({ id: getToken0Info.id, name: getToken0Info.name, symbol: getToken0Info.symbol })
                setToken1({ id: getToken1Info.id, name: getToken1Info.name, symbol: getToken1Info.symbol })
 
-               // Move, should just be called once.
+               // Move
                async function getCoinGeckoPricing() {         
                    try {
                        let wavaxAddress = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
@@ -192,24 +217,14 @@ export const PriceFetcher = () => {
                        let getPairPrice = tokenContractAddress.toLowerCase() === wavaxAddress.toLowerCase() ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
 
                        const url = `https://api.coingecko.com/api/v3/coins/avalanche/contract/${getPairPrice}`
-                       const response = await fetch(url, {
-                            method: 'GET',
-                            headers: { 'Content-Type': 'application/json' }
-                        })
-                       
+                       const response = await fetch(url)
+           
                        await response.json().then((res) => {
-
-                            if(res.error) {
-                                return
-                            }
-
                            setCoinGeckoPrice( { 
                                price: res.market_data.current_price.usd, 
                                priceChange: res.market_data.price_change_percentage_24h 
                            })
-                       }).catch((err) => {
-                        console.log(err)
-                    })
+                       })
                    } catch (error) {
                        console.log("Could not fetch price")
                    }
@@ -252,18 +267,14 @@ export const PriceFetcher = () => {
            getSubGraphPrice()
 
            // all finished loading
-            setIsLoading(false)
-           })
-           .catch((err) => {
+           setIsLoading(false)
+           }).catch((err) => {
                // Instead of error we should re-try, maybe add dom refresh
-                //    let controller = new AbortController()
-                //    fetchTrades("once")
-                //    console.error("Retry")
-                //    return () => controller?.abort()
-                console.log(err)
-                forceUpdate()
-                console.log("Forcing update")
-                //setAppError({ status: true, message: err.toString() })
+               console.error("Cant fetch")
+               const interval = setInterval(() => {
+                fetchTrades("update")
+                }, 30000)
+                return () => clearInterval(interval)
            })
         }, [displayTrades])
 
@@ -745,10 +756,7 @@ export const PriceFetcher = () => {
     }
 
     const ErrorState = () => {
-        return appError.code === 1 ? 
-            window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  
-                <p>[Rate limited] Refresh the website ... 
-                    <a href="https://twitter.com/VirtualQuery" target="_blank" rel="noreferrer">@VirtualQuery on Twitter</a> </p>
+        return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>Could not fetch data, refresh the website ... If this error persists please contact <a href="https://twitter.com/VirtualQuery" target="_blank" rel="noreferrer">@VirtualQuery on Twitter</a> </p>
     }
 
     const TradeInformation = () => (
@@ -805,6 +813,24 @@ export const PriceFetcher = () => {
             </div> 
             </> :
             <>  
+                {/* <div className="top-tokens">
+                    <div className="wrap container-fluid">
+                        <div className="row">
+                            <div className="col-md-12 col-xs-12">
+                                <div className="top-tokens-container">
+                                    {topTokens && topTokens
+                                        .filter(id => !["0xc7198437980c041c805a1edcba50c1ce5db95118", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xd586e7f844cea2f87f50152665bcbc2c279d8d70"].includes(id.id))
+                                        .map(token => (
+                                        <span>
+                                            <b className="bold-name">{token.symbol}</b> - {currencyFormattervolume.format(token.dayData[0].priceUSD)} - {decimalFormatter.format(token.dayData[0].volumeUSD)}
+                                        </span>
+
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div> */}
                 <header>
                     <div className="wrap container-fluid">
                         <div className="row around-md middle-md">
@@ -948,11 +974,11 @@ export const PriceFetcher = () => {
                                 </div>
                                 
                                 <div className="donation-modal__content">
-                                    <h4>Donate</h4>
+                                    <h4>Donate for the server &amp; development!</h4>
                                 </div>
                                 <div className="donation-modal__content last">
                                     <p>
-                                        Your support is more than welcome. <br />
+                                        Your support is more than welcome to keep the show running! <br />
                                         <b>Avalanche</b> 
                                         <span className="donate-box">
                                             <CopyToClipboard
