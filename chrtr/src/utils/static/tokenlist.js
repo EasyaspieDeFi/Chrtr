@@ -471,18 +471,18 @@ const tokens = [{
     ]
 },
 {
-    "name": "RUG/DAI.e",
-    "address": "0xc0123c360f000338ce3b54b600697f3584054bc1",
+    "name": "SDOG/MIM",
+    "address": "0xa3f1f5076499ec37d5bb095551f85ab5a344bb58",
     "exchange": "trader joe",
     "pair": [
-        "0xb8ef3a190b68175000b74b4160d325fd5024760e",
-        "0xd586e7f844cea2f87f50152665bcbc2c279d8d70"
+        "0x130966628846bfd36ff31a822705796e8cb8c18d",
+        "0xde9e52f1838951e4d2bb6c59723b003c353979b6"
     ],
     "icons": [
         "",
-        "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xd586E7F844cEa2F87f50152665BCbc2C279D8d70/logo.png"
+        "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x130966628846BFd36ff31a822705796e8cb8C18D/logo.png"
     ]
-}
+},
 ]
 
 export default tokens
