@@ -15,6 +15,10 @@ app.use(function (req, res, next) {
     next()
 })
 
+app.get('/', function(req, res) {
+    res.json("Nothing to see here")
+})
+
 app.use("/api/v1/candles", candlesRoute)
 app.use("/api/v1/market", pairsRoute)
 app.use("/api/v1/token_info", tokenRoute)
