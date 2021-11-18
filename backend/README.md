@@ -1,1 +1,3 @@
 # chrtr
+
+gcloud app deploy
