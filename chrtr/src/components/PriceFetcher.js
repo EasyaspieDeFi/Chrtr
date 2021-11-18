@@ -12,7 +12,7 @@ import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp
 import joeIcon from '../assets/images/joelogo.png'
 import Searchbar from './Search/Search'
 import reversedPairs from "../utils/static/reversedPairs"
-
+import baseurl from '../baseurl'
 // Vendors
 import moment from 'moment'
 import queryString from 'query-string'
@@ -68,7 +68,7 @@ export const PriceFetcher = () => {
     const [tokenList, setTokenList] = useState([])
     const fetchSearchTokenList = useCallback(
         async () => {
-            const API = "https://chrtr.io/tokenlist.json"
+            const API = "tokenlist.json"
             const response = await fetch(API)
             const res = await response.json()
 
@@ -87,13 +87,12 @@ export const PriceFetcher = () => {
         const [topTokens, setTopTokens] = useState([])
         const fetchTopTokens = useCallback(
             async () => {
-                const API = "api/v1/toppairs"
+                const API = `${baseurl}api/v1/toppairs`
                 const response = await fetch(API)
                 const res = await response.json()
 
                 setTopTokens(res.data.tokens)
-                console.log(res.data)
-                console.log("Fetching toptokens")
+                console.log("Fetching toptokens [GG1]")
             }, [])
 
         //getTokenList
@@ -813,7 +812,7 @@ export const PriceFetcher = () => {
             </div> 
             </> :
             <>  
-                <div className="top-tokens">
+                {/* <div className="top-tokens">
                     <div className="wrap container-fluid">
                         <div className="row">
                             <div className="col-md-12 col-xs-12">
@@ -830,7 +829,7 @@ export const PriceFetcher = () => {
                             </div>
                         </div>
                     </div>
-                </div>
+                </div> */}
                 <header>
                     <div className="wrap container-fluid">
                         <div className="row around-md middle-md">

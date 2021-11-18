@@ -4,9 +4,11 @@
  * @param {*} limit 
  * @returns Array with indexed graph blocks
  */
-async function getMarketPairData(marketPair, limit) {
+import baseurl from '../../baseurl'
 
-    const API_URL = `api/v1/market?pair=${marketPair}&limit=${limit}`
+async function getMarketPairData(marketPair, limit) {
+    
+    const API_URL = `${baseurl}api/v1/market?pair=${marketPair}&limit=${limit}`
     const response = await fetch(API_URL, {
         method: 'GET',
         headers: { 'Content-Type': 'application/json' }
