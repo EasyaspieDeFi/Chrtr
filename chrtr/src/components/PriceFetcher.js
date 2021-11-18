@@ -813,7 +813,7 @@ export const PriceFetcher = () => {
             </div> 
             </> :
             <>  
-                {/* <div className="top-tokens">
+                <div className="top-tokens">
                     <div className="wrap container-fluid">
                         <div className="row">
                             <div className="col-md-12 col-xs-12">
@@ -830,7 +830,7 @@ export const PriceFetcher = () => {
                             </div>
                         </div>
                     </div>
-                </div> */}
+                </div>
                 <header>
                     <div className="wrap container-fluid">
                         <div className="row around-md middle-md">
