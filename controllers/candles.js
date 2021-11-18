@@ -33,18 +33,15 @@ export const fetchCandles = async (
     }),
   })
 
+
   try {
     const res = await response.json()
-    // if(res.errors) {
-    //     return ({status: "error"})
-    // }
+    if(res.errors) {
+        return ([
+            {status: "Could not fetch data ..."}
+        ])
+    }
     let result = res?.data?.candles.sort((a, b) => a.time - b.time)
-    // console.log(result)
-    // console.log(result === undefined)
-    // if(result !== undefined) {
-    //     return ({status: "error"})
-    // }
-
     let isTokenPerAvax = false
     if (token0 === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
       isTokenPerAvax = false
@@ -81,7 +78,9 @@ export const fetchCandles = async (
 
   } catch (error) {
     console.log(error)
-    return ({status: "error"})
-    //return ({status: "error", error})
+    //return ({status: "error"})
+    return ([
+        { status: "error", error}
+    ])
   }
 }
