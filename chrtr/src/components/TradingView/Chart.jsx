@@ -25,7 +25,15 @@ const Chart = () => {
 
     const fetchData = useCallback(
         async (type) => {
-        if (type === "once") setLoading(true)
+        if (type === "once") {
+            setLoading(true)
+        }
+
+        // make sure to never call 0
+        if(tokens[0] === "0" || tokens[1] === 0) {
+            return
+        }
+
         const response = await publicRequest.get(
             `/candles?token0=${tokens[0]}&token1=${
             tokens[1]

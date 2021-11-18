@@ -35,8 +35,8 @@ export const fetchCandles = async (
 
   try {
     const res = await response.json()
+
     let result = res?.data?.candles.sort((a, b) => a.time - b.time)
-    
     let isTokenPerAvax = false
     if (token0 === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
       isTokenPerAvax = false
@@ -45,7 +45,7 @@ export const fetchCandles = async (
     }
 
     if (isTokenPerAvax) {
-      result =  result.map(({ open, close, high, low, time }) => ({
+      result = result.map(({ open, close, high, low, time }) => ({
         open: 1 / parseFloat(open),
         close: 1 / parseFloat(close),
         high: 1 / parseFloat(high),

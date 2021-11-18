@@ -554,6 +554,14 @@ const joeTokenList = {
       },
       {
         "chainId": 43114,
+        "address": "0xbD83010eB60F12112908774998F65761cf9f6f9a",
+        "decimals": 18,
+        "name": "SpookyToken",
+        "symbol": "BOO",
+        "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xbD83010eB60F12112908774998F65761cf9f6f9a/logo.png"
+      },
+      {
+        "chainId": 43114,
         "address": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
         "decimals": 18,
         "name": "Wrapped AVAX",
