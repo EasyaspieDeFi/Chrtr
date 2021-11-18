@@ -33,14 +33,9 @@ export const fetchCandles = async (
     }),
   })
 
-
   try {
     const res = await response.json()
-    if(res.errors) {
-        return ([
-            {status: "Could not fetch data ..."}
-        ])
-    }
+
     let result = res?.data?.candles.sort((a, b) => a.time - b.time)
     let isTokenPerAvax = false
     if (token0 === "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7") {
@@ -48,7 +43,6 @@ export const fetchCandles = async (
     } else {
       isTokenPerAvax = true
     }
-
 
     if (isTokenPerAvax) {
       result = result.map(({ open, close, high, low, time }) => ({
@@ -73,14 +67,10 @@ export const fetchCandles = async (
       
       //else console.log("not inverting")
 
-      console.log("its here?")
     return result
 
   } catch (error) {
     console.log(error)
-    //return ({status: "error"})
-    return ([
-        { status: "error", error}
-    ])
+    return ({status: "error", error})
   }
 }
