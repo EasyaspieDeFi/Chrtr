@@ -8,15 +8,31 @@ import path from 'path'
 
 const app = express()
 
-app.use(function (req, res, next) {
-    res.header("Access-Control-Allow-Origin", "https://focus-surfer-332514.uc.r.appspot.com")
-    res.header("Access-Control-Allow-Origin", "https://chrtr.io")
+// app.use(function (req, res, next) {
+//     res.header("Access-Control-Allow-Origin", "https://focus-surfer-332514.uc.r.appspot.com")
+//     res.header("Access-Control-Allow-Origin", "https://chrtr.io")
+//     res.header("Access-Control-Allow-Origin", "https://serve.chrtr.io")
+//     res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept")
+//     next()
+// })
+
+app.use((req, res, next) => {
+    const allowedOrigins = ['https://focus-surfer-332514.uc.r.appspot.com', 'https://chrtr.io', 'https://serve.chrtr.io', 'http://localhost:3000'];
+    const origin = req.headers.origin;
+    if (allowedOrigins.includes(origin)) {
+         res.setHeader('Access-Control-Allow-Origin', origin);
+    }
+
+    //res.setHeader("Access-Control-Allow-Origin", "*");
+    //res.header('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    //res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+    //res.header('Access-Control-Allow-Credentials', true);
     res.header("Access-Control-Allow-Headers", "Origin, X-Requested-With, Content-Type, Accept")
-    next()
-})
+    return next();
+});
 
 app.get('/', function(req, res) {
-    res.json("Nothing to see here")
+    res.json("Nothing to see here 3")
 })
 
 app.use("/api/v1/candles", candlesRoute)

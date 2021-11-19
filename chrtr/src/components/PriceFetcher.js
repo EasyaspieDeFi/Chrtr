@@ -47,7 +47,7 @@ export const PriceFetcher = () => {
     const [tradeSide, setTradeSide] = useState(0)
     const [isMenuOpened, setMenuIsOpened] = useState(false)
     const [isBookmarksOpened, setBookmarksIsOpened] = useState(false)
-    const [refreshInterval, setRefreshInterval] = useState(30)
+    const [refreshInterval, setRefreshInterval] = useState(60) // 60 default
     const [coinGeckoPrice, setCoinGeckoPrice] = useState({ price: 0, priceChange: 0})
     const [subgraphPrice, setSubgraphPrice] = useState({ price: 0, volume: 0, percentChange: 0})
     const [, forceUpdate] = React.useReducer(x => x + 1, 0)
@@ -60,12 +60,13 @@ export const PriceFetcher = () => {
     const [displayChart, setChartDisplay] = useState(true)
 
     const displayList = [{ value: 10, label: 10 }, { value: 25, label: 25 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
-    const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
-
+    const refreshList = [{ value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
+// if 10 = 30 
     const node = useRef()
     const donate = useRef()
     
     const [tokenList, setTokenList] = useState([])
+    //
     const fetchSearchTokenList = useCallback(
         async () => {
             const API = "tokenlist.json"
@@ -83,27 +84,26 @@ export const PriceFetcher = () => {
         return () => controller?.abort()
     }, [fetchSearchTokenList])
 
-        //
-        const [topTokens, setTopTokens] = useState([])
-        const fetchTopTokens = useCallback(
-            async () => {
-                const API = `${baseurl}api/v1/toppairs`
-                const response = await fetch(API)
-                const res = await response.json()
+    //debug
+    // const fetchSearchTokenList1 = useCallback(
+    //     async () => {
+    //         const API = "https://serve.chrtr.io/api/v1/market?pair=0x454e67025631c065d3cfad6d71e6892f74487a15&limit=10"
+    //         const response = await fetch(API)
+    //         const res = await response.json()
 
-                setTopTokens(res.data.tokens)
-                console.log("Fetching toptokens [GG1]")
-            }, [])
+    //         //setTokenList(res.tokens)
+    //         console.log(res)
+        
+    //     }, [])
 
-        //getTokenList
-        useEffect(() => {
-            let controller = new AbortController()
-            fetchTopTokens("once")
-            return () => controller?.abort()
-        }, [fetchTopTokens])
+    // //getTokenList
+    // useEffect(() => {
+    //     let controller = new AbortController()
+    //     fetchSearchTokenList1("once")
+    //     return () => controller?.abort()
+    // }, [fetchSearchTokenList1])
 
-    //
-
+    //debug
 
     const [donationModal, setDonationModal] = useState(false)
     const handleClickOutside = e => {
@@ -228,7 +228,7 @@ export const PriceFetcher = () => {
                        console.log("Could not fetch price")
                    }
                }
-       
+                
                getCoinGeckoPricing()
 
            // Move
@@ -270,10 +270,6 @@ export const PriceFetcher = () => {
            }).catch((err) => {
                // Instead of error we should re-try, maybe add dom refresh
                console.error("Cant fetch")
-               const interval = setInterval(() => {
-                fetchTrades("update")
-                }, 30000)
-                return () => clearInterval(interval)
            })
         }, [displayTrades])
 
@@ -372,6 +368,10 @@ export const PriceFetcher = () => {
                     return <option key={item.value} value={item.value}>{item.label}s</option>
                 })}
             </select>
+            {storage.loadStorageState('refreshInterval') === undefined ? refreshInterval 
+                : storage.loadStorageState('refreshInterval') >= 10 
+                && storage.loadStorageState('refreshInterval') <= 60 
+                ? <small className="realsmall">Consider a donation to keep the server up and running! :)</small> : ''}
         </>
     )
 
@@ -818,10 +818,10 @@ export const PriceFetcher = () => {
                             <div className="col-md-12 col-xs-12">
                                 <div className="top-tokens-container">
                                     {topTokens && topTokens
-                                        .filter(id => !["0xc7198437980c041c805a1edcba50c1ce5db95118", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xd586e7f844cea2f87f50152665bcbc2c279d8d70"].includes(id.id))
+                                        .filter(id => !["0x50b7545627a5162f82a992c33b87adc75187b218", "0x49d5c2bdffac6ce2bfdb6640f4f80f226bc10bab", "0xc7198437980c041c805a1edcba50c1ce5db95118", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xd586e7f844cea2f87f50152665bcbc2c279d8d70"].includes(id.id))
                                         .map(token => (
                                         <span>
-                                            <b className="bold-name">{token.symbol}</b> - {currencyFormattervolume.format(token.dayData[0].priceUSD)} - {decimalFormatter.format(token.dayData[0].volumeUSD)}
+                                            <b className="bold-name">{token.symbol}</b> - {currencyFormattervolume.format(token.dayData[0].priceUSD)} 
                                         </span>
 
                                     ))}
@@ -910,6 +910,7 @@ export const PriceFetcher = () => {
                             <hr className="line" />
                             <span className="setting--text">Refresh rate</span>
                             <SelectInterval />
+                            
 
                             {Object.keys(localStorage).length === 0 ? (
                             ""
