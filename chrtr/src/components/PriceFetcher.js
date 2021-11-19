@@ -47,7 +47,7 @@ export const PriceFetcher = () => {
     const [tradeSide, setTradeSide] = useState(0)
     const [isMenuOpened, setMenuIsOpened] = useState(false)
     const [isBookmarksOpened, setBookmarksIsOpened] = useState(false)
-    const [refreshInterval, setRefreshInterval] = useState(60) // 60 default
+    const [refreshInterval, setRefreshInterval] = useState(30)
     const [coinGeckoPrice, setCoinGeckoPrice] = useState({ price: 0, priceChange: 0})
     const [subgraphPrice, setSubgraphPrice] = useState({ price: 0, volume: 0, percentChange: 0})
     const [, forceUpdate] = React.useReducer(x => x + 1, 0)
@@ -60,8 +60,8 @@ export const PriceFetcher = () => {
     const [displayChart, setChartDisplay] = useState(true)
 
     const displayList = [{ value: 10, label: 10 }, { value: 25, label: 25 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
-    const refreshList = [{ value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
-// if 10 = 30 
+    const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
+
     const node = useRef()
     const donate = useRef()
     
