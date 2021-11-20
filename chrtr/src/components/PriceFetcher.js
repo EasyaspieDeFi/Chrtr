@@ -118,8 +118,8 @@ export const PriceFetcher = () => {
                 setShowHourlyStats(true)
                 let prevHourTX = res.data.pairs[0].hourData[1].txCount
                 let currHourTX = res.data.pairs[0].hourData[0].txCount
-                let prevHourVol = res.data.pairs[0].hourData[1].volumeUSD
-                let currHourVol = res.data.pairs[0].hourData[0].volumeUSD
+                let prevHourVol = res.data.pairs[0].hourData[1].untrackedVolumeUSD
+                let currHourVol = res.data.pairs[0].hourData[0].untrackedVolumeUSD
                 
                 let txPerChange = prevHourTX === undefined ? 0 : (((currHourTX - prevHourTX) / prevHourTX) * 100).toFixed(2)
                 let volPerChange = prevHourVol === undefined ? 0 : (((currHourVol - prevHourVol) / prevHourVol) * 100).toFixed(2)
