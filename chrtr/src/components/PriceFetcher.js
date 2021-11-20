@@ -30,8 +30,7 @@ import { FillerLoadingData, FillerHeader } from "./Preload"
 import * as storage from '../utils/helpers/localstorage'
 import getMarketPairData from "../utils/controllers/marketPair"
 import getTokenInfo from "../utils/controllers/tokenInfo"
-import getTopTokens from "../utils/controllers/toptokens"
-
+import getPairStats from "../utils/controllers/pairstats"
 
 import { shortenAddress, decimalFormatter, currencyFormatter, currencyFormattervolume }  from '../utils/helpers/helpers'
 
@@ -84,24 +83,75 @@ export const PriceFetcher = () => {
         return () => controller?.abort()
     }, [fetchSearchTokenList])
 
+    //getPairStats
     //debug
-    // const fetchSearchTokenList1 = useCallback(
-    //     async () => {
-    //         const API = "https://serve.chrtr.io/api/v1/market?pair=0x454e67025631c065d3cfad6d71e6892f74487a15&limit=10"
-    //         const response = await fetch(API)
-    //         const res = await response.json()
+    const [tokenHourlyStats, setTokenHourlyStats] = useState({
+        currTx: 0,
+        currVol: 0,
+        txChange: 0,
+        volChange: 0
+    })
+    const [showHourlyStats, setShowHourlyStats] = useState(false)
 
-    //         //setTokenList(res.tokens)
-    //         console.log(res)
+    const fetchHourlyTokens = useCallback(
+        async () => {
+
+            try {
+                const parsed = queryString.parse(window.location.search)
+                if(!parsed.symbol || !/0x[a-fA-F0-9]{40}/.test(parsed.symbol) || Object.keys(parsed).length === 0) {
+                    try {
+                        throw new Error('Invalid pair identifier: must be of format Ethereum Token Address')
+                    } catch (err) {
+                        return setAppError({ status: true, message: err.toString(), code: Object.keys(parsed).length === 0 ? 1 : 0 })
+                    }
+                } 
+
+                const API = `${baseurl}api/v1/stats?token=${parsed.symbol}`
+                const response = await fetch(API)
+                const res = await response.json()
+
+                // prob pangolin
+                if(res.data.pairs.length === 0) {
+                    return
+                }
+
+                setShowHourlyStats(true)
+                let prevHourTX = res.data.pairs[0].hourData[1].txCount
+                let currHourTX = res.data.pairs[0].hourData[0].txCount
+                let prevHourVol = res.data.pairs[0].hourData[1].volumeUSD
+                let currHourVol = res.data.pairs[0].hourData[0].volumeUSD
+                
+                let txPerChange = prevHourTX === undefined ? 0 : (((currHourTX - prevHourTX) / prevHourTX) * 100).toFixed(2)
+                let volPerChange = prevHourVol === undefined ? 0 : (((currHourVol - prevHourVol) / prevHourVol) * 100).toFixed(2)
+
+
+                setTokenHourlyStats({
+                    currTx: currHourTX,
+                    currVol: currHourVol,
+                    txChange: txPerChange,
+                    volChange: volPerChange
+                })
         
-    //     }, [])
+            } catch (error) {   
+                console.log(error)
+            }
+            
+        }, [])
 
-    // //getTokenList
-    // useEffect(() => {
-    //     let controller = new AbortController()
-    //     fetchSearchTokenList1("once")
-    //     return () => controller?.abort()
-    // }, [fetchSearchTokenList1])
+    //fetchHourlyTokens
+    useEffect(() => {
+        let controller = new AbortController()
+        fetchHourlyTokens("once")
+        return () => controller?.abort()
+    }, [fetchHourlyTokens])
+
+    useEffect(() => {
+        let refreshStorage = storage.loadStorageState('refreshInterval') === undefined ? refreshInterval : storage.loadStorageState('refreshInterval')
+        const interval = setInterval(() => {
+            fetchHourlyTokens("once")
+        }, refreshStorage * 1000)
+        return () => clearInterval(interval)
+    }, [refreshInterval, fetchHourlyTokens])
 
     //debug
 
@@ -614,6 +664,7 @@ export const PriceFetcher = () => {
                                             {reversedPairs.includes(queryString.parse(window.location.search).symbol)
                                             ? <h2>{token1.symbol}-{token0.symbol}</h2> 
                                             : <h2>{token0.symbol}-{token1.symbol}</h2>}
+                                           
                                         </div>
                                         <div className="col-md-6 col-xs-6 end-md end-xs">
                                             {
@@ -636,6 +687,20 @@ export const PriceFetcher = () => {
                                                 </>
                                             }
                                         </div>
+                                        {showHourlyStats && tokenHourlyStats.currVol !== "0" && <div className="col-md-12 col-xs-12">
+                                           <div className="hourly-stats__wrapper">
+                                            <span className="hourly-stats">
+                                                    Hourly statistics
+                                                </span>
+                                                <span className="hourly-data">
+                                                    TXNS {tokenHourlyStats.currTx}{" "}
+                                                    <span className={`change ${tokenHourlyStats.txChange < 0 ? 'negative' : 'positive'}`}>{tokenHourlyStats.txChange}%</span>
+
+                                                    {" "}Vol. {currencyFormattervolume.format(tokenHourlyStats.currVol)}{" "}
+                                                    <span className={`change ${tokenHourlyStats.volChange < 0 ? 'negative' : 'positive'}`}>{tokenHourlyStats.volChange}%</span>
+                                                </span>
+                                           </div>
+                                        </div>}
                                     </div>
                                 </div>
                             </div>

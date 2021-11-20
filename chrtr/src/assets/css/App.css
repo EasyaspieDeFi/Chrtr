@@ -1044,6 +1044,20 @@ a {
     /* font-weight: bold;*/
 }
 
+.change.positive,
+.change.negative {
+  font-size: 0.8rem;
+  font-weight: bold;
+}
+
+.change.negative {
+    color: rgb(250, 0, 42);
+}
+  
+.change.positive {
+    color: #00e08e;
+}
+
 
 .pricechange.positive,
 .pricechange.negative {
@@ -1298,4 +1312,20 @@ a {
 
 .bold-name {
     font-weight: 600;
+}
+
+
+.hourly-stats {
+  font-weight: bold;
+  margin-right: 5px;
+  display: block;
+}
+
+.hourly-stats,
+.hourly-data {
+    font-size: .6em;
+}
+
+.hourly-stats__wrapper {
+   
 }
