@@ -17,8 +17,8 @@ router.get("/", async (req, res) => {
         }
     }
 
-    console.log(`[${new Date()}] Request made to ${pair.toLowerCase()} - ${limit}`)
-
+    console.log(`Request PAIR: ${pair.toLowerCase()} - LIMT: ${limit}`)
+    
     const address = pair.toLowerCase()
     let displayTrades = limit
 
