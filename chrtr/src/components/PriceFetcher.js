@@ -22,6 +22,7 @@ import ReactTooltip from 'react-tooltip'
 import BigNumber from 'bignumber.js'
 import { formatDistance } from 'date-fns'
 import CopyToClipboard from "react-copy-to-clipboard"
+import axios from 'axios'
 
 // Utils 
 import { formatMoney } from "../utils/helpers/formatmoney"
@@ -65,15 +66,11 @@ export const PriceFetcher = () => {
     const donate = useRef()
     
     const [tokenList, setTokenList] = useState([])
-    //
     const fetchSearchTokenList = useCallback(
         async () => {
-            const API = "tokenlist.json"
-            const response = await fetch(API)
-            const res = await response.json()
-
-            setTokenList(res.tokens)
-        
+            const response = await axios.get("tokenlist.json")
+            const resp = await response.data
+            setTokenList(resp.tokens)
         }, [])
 
     //getTokenList
@@ -98,19 +95,11 @@ export const PriceFetcher = () => {
 
             try {
                 const parsed = queryString.parse(window.location.search)
-                if(!parsed.symbol || !/0x[a-fA-F0-9]{40}/.test(parsed.symbol) || Object.keys(parsed).length === 0) {
-                    try {
-                        throw new Error('Invalid pair identifier: must be of format Ethereum Token Address')
-                    } catch (err) {
-                        return setAppError({ status: true, message: err.toString(), code: Object.keys(parsed).length === 0 ? 1 : 0 })
-                    }
-                } 
-
-                const API = `${baseurl}api/v1/stats?token=${parsed.symbol}`
-                const response = await fetch(API)
-                const res = await response.json()
-
-                // prob pangolin
+                const API = `${baseurl}/api/v1/stats?token=${parsed.symbol}`
+                const response = await axios.get(API)
+                const res = await response.data
+            
+                // No untrackedVolume was found so don't display anything
                 if(res.data.pairs.length === 0) {
                     return
                 }
@@ -152,8 +141,6 @@ export const PriceFetcher = () => {
         }, refreshStorage * 1000)
         return () => clearInterval(interval)
     }, [refreshInterval, fetchHourlyTokens])
-
-    //debug
 
     const [donationModal, setDonationModal] = useState(false)
     const handleClickOutside = e => {
@@ -239,14 +226,13 @@ export const PriceFetcher = () => {
    
            setCurrentAddress(parsed.symbol)
 
-           const marketData = getMarketPairData(parsed.symbol, tradeStorage)
-           marketData.then(res => {
+           getMarketPairData(parsed.symbol, tradeStorage).then(res => {
                if (res.length === 0) {
                    return Promise.reject(new Error("API returned (0) callbacks."))
                }
-
                setData(res.data)
                return res
+
            }).then(res => {
                setExchange(res.data.exchange === undefined ? "trader joe" : res.data.exchange) 
 
@@ -259,21 +245,17 @@ export const PriceFetcher = () => {
                // Move
                async function getCoinGeckoPricing() {         
                    try {
-                       let wavaxAddress = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
-                       let tokenContractAddress = res.data.swaps[0].pair.token0.id
+                        let wavaxAddress = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+                        let tokenContractAddress = res.data.swaps[0].pair.token0.id
 
-                       // exclude wavax price fetch since it's most of the time the first pair.
-                       let getPairPrice = tokenContractAddress.toLowerCase() === wavaxAddress.toLowerCase() ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
-
-                       const url = `https://api.coingecko.com/api/v3/coins/avalanche/contract/${getPairPrice}`
-                       const response = await fetch(url)
-           
-                       await response.json().then((res) => {
-                           setCoinGeckoPrice( { 
-                               price: res.market_data.current_price.usd, 
-                               priceChange: res.market_data.price_change_percentage_24h 
-                           })
-                       })
+                        // exclude wavax price fetch since it's most of the time the first pair.
+                        let getPairPrice = tokenContractAddress.toLowerCase() === wavaxAddress.toLowerCase() ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
+                        axios.get(`https://api.coingecko.com/api/v3/coins/avalanche/contract/${getPairPrice}`).then((res) => {
+                            setCoinGeckoPrice( { 
+                                price: res.data.market_data.current_price.usd, 
+                                priceChange: res.data.market_data.price_change_percentage_24h 
+                            })
+                        })
                    } catch (error) {
                        console.log("Could not fetch price")
                    }
@@ -290,8 +272,7 @@ export const PriceFetcher = () => {
                    
                    let getPairPrice = excludeAddresses.includes(tokenContractAddress.toLowerCase()) ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
 
-                   const tokenInformation = getTokenInfo(getPairPrice)
-                   tokenInformation.then(res => {
+                    getTokenInfo(getPairPrice).then(res => {
                        if (res.length === 0) {
                            return Promise.reject(new Error("API returned (0) callbacks."))
                        }
@@ -986,7 +967,6 @@ export const PriceFetcher = () => {
                                 className="reset"
                                 onClick={() => {
                                     localStorage.clear()
-                                    //setDisplayTrades(100)
                                     forceUpdate()
                                 }}
                                 >
@@ -1034,8 +1014,6 @@ export const PriceFetcher = () => {
                                     <p>
                                         I'll continue to add new features to the website in the near future. No stupid pay-to-unlock options, FREE!
                                     </p>
-                                   
-                                        
                                 </div>
                                 
                                 <div className="donation-modal__content">

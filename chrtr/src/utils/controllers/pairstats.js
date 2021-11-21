@@ -1,18 +1,8 @@
-/**
- * 
- * @param {*} TokenInfo 
- * @returns Array with indexed graph blocks
- */
- import baseurl from '../../baseurl'
- async function getPairStats(marketPair) {
+import { publicRequest } from "../../requests"
 
-    const API_URL = `${baseurl}api/v1/stats?token=${marketPair}`
-    const response = await fetch(API_URL, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json' }
-    })
-    
-    return await response.json()
+async function getPairStats(marketPair) {
+    const response =  await publicRequest.get(`/stats?token=${marketPair}`)
+    return await response.data
 }
 
 export default getPairStats

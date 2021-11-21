@@ -1,11 +1,9 @@
 import express from 'express'
-import fetch from 'cross-fetch'
 import candlesRoute from "./routes/candles.js"
 import pairsRoute from "./routes/pairs.js"
 import tokenRoute from "./routes/tokens.js"
 import statsRoute from "./routes/stats.js"
 import topPairsRoute from "./routes/toppairs.js"
-import path from 'path'
 import blacklist from './blacklist.js'
 
 const app = express()
@@ -18,7 +16,6 @@ app.use((req, res, next) => {
         })
     } 
     
-    // lol
     const allowedOrigins = ['https://chrtr.io', 'https://serve.chrtr.io', 'http://localhost:3000']
     const origin = req.headers.origin
     if (allowedOrigins.includes(origin)) {

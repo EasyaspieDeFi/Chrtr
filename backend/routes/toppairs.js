@@ -1,5 +1,6 @@
 import express from "express"
-import fetch from 'cross-fetch'
+import axios from 'axios'
+import config from '../config.js'
 
 const router = express.Router()
 
@@ -21,16 +22,14 @@ router.get("/", async (req, res) => {
         }
       }`
 
-      const SG_URL = 'https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange'
-      const response = await fetch(SG_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-              query: joeQuery()
-          })
-      })
+    const json = JSON.stringify({ query: joeQuery() })
+    const response = await axios.post(config.exchange_sg, json, {
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
 
-    const resp = await response.json()
+    const resp = await response.data
     res.json(resp)
 })
 
