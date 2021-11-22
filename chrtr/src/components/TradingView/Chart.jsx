@@ -2,8 +2,9 @@ import { createChart, CrosshairMode, PriceScaleMode } from "lightweight-charts"
 import { useCallback, useEffect, useRef, useState } from "react"
 import TimeFrame from "./TimeFrame"
 import queryString from 'query-string'
-import tokenList from "../../utils/static/tokenlist" // pretty much double, need to fix and fetch from tokenlist.json
+//import tokenList from "../../utils/static/tokenlist" // pretty much double, need to fix and fetch from tokenlist.json
 import { publicRequest } from "../../requests"
+import axios from 'axios'
 
 
 const LIMIT = 1000
@@ -23,6 +24,23 @@ const Chart = () => {
 
   const [pairFound, setPairFound] = useState(false)
   const [legendInfo, setLegendInfo] = useState("")
+
+  const [joeTokenList, setJoeTokenList] = useState([])
+  const fetchJoeTokenList = useCallback(
+      async () => {
+          const response = await axios.get("https://chrtr.io/tokenlist.json")
+          const resp = await response.data
+          console.log(resp)
+          setJoeTokenList(resp.tokens)
+      }, [])
+
+  //fetchJoeTokenList
+  useEffect(() => {
+      let controller = new AbortController()
+      console.log("Fecthing tokens ....")
+      fetchJoeTokenList("once")
+      return () => controller?.abort()
+  }, [fetchJoeTokenList])
 
     const fetchData = useCallback(
         async (type) => {
@@ -50,8 +68,12 @@ const Chart = () => {
 
      // CREATE CHART
      useEffect(() => {
+         if(joeTokenList.length === 0) {
+             return
+         }
         const parsed = queryString.parse(window.location.search)
-        const findPair = tokenList.find( ({ address }) => address === parsed.symbol )
+        const findPair = joeTokenList && joeTokenList.find( ({ address }) => address === parsed.symbol )
+        console.log(joeTokenList && joeTokenList)
         if(findPair === undefined) {
             setPairFound(false)
             return 
@@ -150,12 +172,12 @@ const Chart = () => {
         return () => {
             chart.current.unsubscribeCrosshairMove(handleCrosshairMoved)
           }
-    }, [])
+    }, [joeTokenList])
 
   // UPDATE DATA EVERY 30 S
   useEffect(() => {
     const parsed = queryString.parse(window.location.search)
-    const findPair = tokenList.find( ({ address }) => address === parsed.symbol )
+    const findPair = joeTokenList && joeTokenList.find( ({ address }) => address === parsed.symbol )
     if(findPair === undefined) {
         return 
     }
@@ -174,7 +196,7 @@ const Chart = () => {
   // FETCH DATA ONCE
   useEffect(() => {
     const parsed = queryString.parse(window.location.search)
-    const findPair = tokenList.find( ({ address }) => address === parsed.symbol )
+    const findPair = joeTokenList && joeTokenList.find( ({ address }) => address === parsed.symbol )
     if(findPair === undefined) {
         return 
     }
@@ -193,7 +215,7 @@ const Chart = () => {
     if (chartData && candleChart) {
       candleChart.setData(chartData)
     }
-  }, [chartData, candleChart])
+  }, [chartData, candleChart, joeTokenList])
 
   // Resize chart on container resizes.
   useEffect(() => {

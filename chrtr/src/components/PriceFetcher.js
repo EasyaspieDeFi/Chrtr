@@ -26,7 +26,7 @@ import axios from 'axios'
 
 // Utils 
 import { formatMoney } from "../utils/helpers/formatmoney"
-import joeTokenList from "../utils/static/joe.tokenlist"
+//import joeTokenList from "../../../joe.tokenlist"
 import { FillerLoadingData, FillerHeader } from "./Preload"
 import * as storage from '../utils/helpers/localstorage'
 import getMarketPairData from "../utils/controllers/marketPair"
@@ -64,11 +64,27 @@ export const PriceFetcher = () => {
 
     const node = useRef()
     const donate = useRef()
-    
+    //https://chrtr.io/joe.tokenlist.json
+
+    const [joeTokenList, setJoeTokenList] = useState([])
+    const fetchJoeTokenList = useCallback(
+        async () => {
+            const response = await axios.get("https://chrtr.io/joe.tokenlist.json")
+            const resp = await response.data
+            setJoeTokenList(resp.tokens)
+        }, [])
+
+    //fetchJoeTokenList
+    useEffect(() => {
+        let controller = new AbortController()
+        fetchJoeTokenList("once")
+        return () => controller?.abort()
+    }, [fetchJoeTokenList])
+
     const [tokenList, setTokenList] = useState([])
     const fetchSearchTokenList = useCallback(
         async () => {
-            const response = await axios.get("tokenlist.json")
+            const response = await axios.get("https://chrtr.io/tokenlist.json")
             const resp = await response.data
             setTokenList(resp.tokens)
         }, [])
@@ -572,7 +588,7 @@ export const PriceFetcher = () => {
                             <ul className="header--small_token">
                                 <li>
                                     <div className="icons-wrapper">
-                                        {joeTokenList.tokens.map((token, key) => {
+                                        {joeTokenList.map((token, key) => {
 
                                             if (token.address.toLowerCase().includes(token0.id) || token.address.toLowerCase().includes(token1.id)) {
                                                 return <img key={token.name + key} alt={token.name} width="25" height="25" className="small-icon" src={token.logoURI} />
