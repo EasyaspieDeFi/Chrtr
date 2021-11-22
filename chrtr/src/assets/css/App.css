@@ -1128,6 +1128,16 @@ a {
     border-top-right-radius: 0;
 }
 
+#ohlc {
+    position: absolute;
+    z-index: 999;
+    right: 5px;
+    padding: 3px 5px;
+    font-size: .8rem;
+    text-transform: uppercase;
+    background-color: rgba(0, 0, 0, 0.13);
+}
+
 /* .timeframe-selection {
     position: absolute;
     z-index: 999;

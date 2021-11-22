@@ -22,6 +22,7 @@ const Chart = () => {
   ])
 
   const [pairFound, setPairFound] = useState(false)
+  const [legendInfo, setLegendInfo] = useState("")
 
     const fetchData = useCallback(
         async (type) => {
@@ -125,11 +126,34 @@ const Chart = () => {
             wickUpColor: "#00aa40",
         })
         setCandleChart(candleSeries)
-      }, [])
+
+        function handleCrosshairMoved(param) {
+            if (!param.point) {
+                //chart.current.unsubscribeCrosshairMove(handleCrosshairMoved)
+                setLegendInfo("")
+                return
+            }
+
+            if (param.time) {
+                const price = param.seriesPrices.get(candleSeries)
+    
+                if (price) {
+                    //OHLC
+                    const fixed = 5
+                    setLegendInfo(`O: ${Number(price.open).toFixed(fixed)} H: ${Number(price.high).toFixed(fixed)} L: ${Number(price.low).toFixed(fixed)} C: ${Number(price.close).toFixed(fixed)}`)
+                }
+            }
+        }
+        
+        chart.current.subscribeCrosshairMove(handleCrosshairMoved)
+
+        return () => {
+            chart.current.unsubscribeCrosshairMove(handleCrosshairMoved)
+          }
+    }, [])
 
   // UPDATE DATA EVERY 30 S
   useEffect(() => {
-
     const parsed = queryString.parse(window.location.search)
     const findPair = tokenList.find( ({ address }) => address === parsed.symbol )
     if(findPair === undefined) {
@@ -188,7 +212,7 @@ const Chart = () => {
 
   return (
     <>
-      {pairFound && (<TimeFrame setPeriod={setPeriod} />)}
+      {pairFound && (<><TimeFrame setPeriod={setPeriod} /><div id="ohlc">{legendInfo}</div></>)}
      {!pairFound ? <span className="no-chart">Charts are still in alpha, there is currently no chart available for this pair.</span> : ''}
       {pairFound && loading && (
        <div className="loading-chart">
