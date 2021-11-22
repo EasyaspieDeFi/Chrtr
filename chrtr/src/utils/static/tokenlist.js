@@ -529,6 +529,19 @@ const tokens = [{
         "",
         "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x130966628846BFd36ff31a822705796e8cb8C18D/logo.png"
     ]
+},
+{
+    "name": "HATTER/WAVAX",
+    "address": "0x8b784e6f4525283caec73e031231f0b319c5232c",
+    "exchange": "trader joe",
+    "pair": [
+        "0x01c5e2a4af2bd9f62c7d55c6105b8a64e6905be5",
+        "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    ],
+    "icons": [
+        "",
+        "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x130966628846BFd36ff31a822705796e8cb8C18D/logo.png"
+    ]
 }
 ]
 

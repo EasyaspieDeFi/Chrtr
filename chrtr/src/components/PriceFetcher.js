@@ -469,7 +469,7 @@ export const PriceFetcher = () => {
                 && f.amountUSD > (storage.loadStorageState('orderSize') === undefined ? minUSDSize : storage.loadStorageState('orderSize'))
             ).map((swap, key) => {
 
-            const countByAddress = totalPerAddress.reduce((counter, obj) => obj.address === swap.to && obj.total > 1 ? obj.total : counter, 0) //transaction.swaps[swap.transaction.swaps.length - 1]
+            const countByAddress = totalPerAddress.reduce((counter, obj) => obj.address === swap.transaction.swaps[swap.transaction.swaps.length - 1].to && obj.total > 1 ? obj.total : counter, 0) //transaction.swaps[swap.transaction.swaps.length - 1]
             const swapsPerAddress= countByAddress > 1 ? `(${countByAddress})` : ''
 
             let customLabelAddr = null
