@@ -30,14 +30,12 @@ const Chart = () => {
       async () => {
           const response = await axios.get("https://chrtr.io/tokenlist.json")
           const resp = await response.data
-          console.log(resp)
           setJoeTokenList(resp.tokens)
       }, [])
 
   //fetchJoeTokenList
   useEffect(() => {
       let controller = new AbortController()
-      console.log("Fecthing tokens ....")
       fetchJoeTokenList("once")
       return () => controller?.abort()
   }, [fetchJoeTokenList])
@@ -72,8 +70,7 @@ const Chart = () => {
              return
          }
         const parsed = queryString.parse(window.location.search)
-        const findPair = joeTokenList && joeTokenList.find( ({ address }) => address === parsed.symbol )
-        console.log(joeTokenList && joeTokenList)
+        const findPair = joeTokenList.find( ({ address }) => address === parsed.symbol )
         if(findPair === undefined) {
             setPairFound(false)
             return 
@@ -196,7 +193,7 @@ const Chart = () => {
   // FETCH DATA ONCE
   useEffect(() => {
     const parsed = queryString.parse(window.location.search)
-    const findPair = joeTokenList && joeTokenList.find( ({ address }) => address === parsed.symbol )
+    const findPair = joeTokenList.find( ({ address }) => address === parsed.symbol )
     if(findPair === undefined) {
         return 
     }

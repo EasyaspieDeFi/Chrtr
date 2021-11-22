@@ -26,12 +26,11 @@ import axios from 'axios'
 
 // Utils 
 import { formatMoney } from "../utils/helpers/formatmoney"
-//import joeTokenList from "../../../joe.tokenlist"
 import { FillerLoadingData, FillerHeader } from "./Preload"
 import * as storage from '../utils/helpers/localstorage'
 import getMarketPairData from "../utils/controllers/marketPair"
 import getTokenInfo from "../utils/controllers/tokenInfo"
-import getPairStats from "../utils/controllers/pairstats"
+//import getPairStats from "../utils/controllers/pairstats"
 
 import { shortenAddress, decimalFormatter, currencyFormatter, currencyFormattervolume }  from '../utils/helpers/helpers'
 
@@ -64,12 +63,11 @@ export const PriceFetcher = () => {
 
     const node = useRef()
     const donate = useRef()
-    //https://chrtr.io/joe.tokenlist.json
 
     const [joeTokenList, setJoeTokenList] = useState([])
     const fetchJoeTokenList = useCallback(
         async () => {
-            const response = await axios.get("https://chrtr.io/joe.tokenlist.json")
+            const response = await axios.get("https://chrtr.io/joe.tokenlist.json") // no cache rule CF
             const resp = await response.data
             setJoeTokenList(resp.tokens)
         }, [])
@@ -84,7 +82,7 @@ export const PriceFetcher = () => {
     const [tokenList, setTokenList] = useState([])
     const fetchSearchTokenList = useCallback(
         async () => {
-            const response = await axios.get("https://chrtr.io/tokenlist.json")
+            const response = await axios.get("https://chrtr.io/tokenlist.json") // no cache rule CF
             const resp = await response.data
             setTokenList(resp.tokens)
         }, [])

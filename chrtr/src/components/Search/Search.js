@@ -64,9 +64,7 @@ const Searchbar = ({ searchList }) => {
                     />
                     {isSearchOpen ? <><SearchResults results={allData} filteredTokens={filteredTokens} /><div ref={node} aria-hidden="true" className="animate__animated animate__fadeIn animate__faster fadeout-menu"></div></> : ''}
                 </div>
-                
             </div>
-
        </>
     )
 }
