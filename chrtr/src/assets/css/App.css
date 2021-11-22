@@ -1119,23 +1119,25 @@ a {
 }
 
 .timeframe-selection {
+   
+}
+
+.legend {
     position: absolute;
     z-index: 999;
-
-    border-radius: 3px;
     left: 5px;
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
+    font-family: monospace;
 }
 
 #ohlc {
     position: absolute;
     z-index: 999;
-    right: 5px;
+    /* right: 5px; */
     padding: 3px 5px;
     font-size: .8rem;
     text-transform: uppercase;
     background-color: rgba(0, 0, 0, 0.13);
+    font-family: monospace;
 }
 
 /* .timeframe-selection {
@@ -1334,6 +1336,11 @@ a {
 .hourly-stats,
 .hourly-data {
     font-size: .6em;
+    font-family: monospace;
+}
+
+.hourly-data {
+    
 }
 
 .hourly-stats__wrapper {

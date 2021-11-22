@@ -212,8 +212,8 @@ const Chart = () => {
 
   return (
     <>
-      {pairFound && (<><TimeFrame setPeriod={setPeriod} /><div id="ohlc">{legendInfo}</div></>)}
-     {!pairFound ? <span className="no-chart">Charts are still in alpha, there is currently no chart available for this pair.</span> : ''}
+      {pairFound && (<div className="legend"><TimeFrame setPeriod={setPeriod} /><div id="ohlc">{legendInfo}</div></div>)}
+     {!pairFound ? <span className="no-chart">There is currently no chart available for this pair. Message @chrtrio to look into it.</span> : ''}
       {pairFound && loading && (
        <div className="loading-chart">
         <p>Loading the chart ...</p>

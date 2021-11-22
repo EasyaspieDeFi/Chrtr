@@ -671,7 +671,8 @@ export const PriceFetcher = () => {
                                         {showHourlyStats && tokenHourlyStats.currVol !== "0" && <div className="col-md-12 col-xs-12">
                                            <div className="hourly-stats__wrapper">
                                             <span className="hourly-stats">
-                                                    Hourly statistics
+                                                <img src={infoIcon} alt="information" className="information--tooltip" data-tip="Compares the previous trading hour (transactions and volume) to the current one."/>{" "} 
+                                                 Hourly statistics
                                                 </span>
                                                 <span className="hourly-data">
                                                     TXNS {tokenHourlyStats.currTx}{" "}
@@ -1025,12 +1026,12 @@ export const PriceFetcher = () => {
                                         <b>Avalanche</b> 
                                         <span className="donate-box">
                                             <CopyToClipboard
-                                                text={"0xea8CF8f090eDE7B29C9d983BE5E7e2a129C744BD"}
-                                                onCopy={() => setCopied("0xea8CF8f090eDE7B29C9d983BE5E7e2a129C744BD")}
+                                                text={"0x06ba530ea1a64ee94ddd6ebb1917d4f6d1724a34"}
+                                                onCopy={() => setCopied("0x06ba530ea1a64ee94ddd6ebb1917d4f6d1724a34")}
                                             >
                                                 <span className="donation-information">
-                                                0xea8CF8f090eDE7B29C9d983BE5E7e2a129C744BD
-                                                    <img className="copy-icon" alt="copy to clipboard" src={copied === "0xea8CF8f090eDE7B29C9d983BE5E7e2a129C744BD" ? clipboardCheckIcon : clipboardIcon} />
+                                                0x06ba530ea1a64ee94ddd6ebb1917d4f6d1724a34
+                                                    <img className="copy-icon" alt="copy to clipboard" src={copied === "0x06ba530ea1a64ee94ddd6ebb1917d4f6d1724a34" ? clipboardCheckIcon : clipboardIcon} />
                                                 </span>
                                             </CopyToClipboard>
                                         </span>

@@ -26,8 +26,10 @@ app.use((req, res, next) => {
     return next()
 })
 
-app.get('/', function(req, res) {
-    res.json("Nothing to see here 3")
+app.get('/api/v1', function(req, res) {
+    res.json({
+        result: "ok"
+    })
 })
 
 app.use("/api/v1/candles", candlesRoute)
