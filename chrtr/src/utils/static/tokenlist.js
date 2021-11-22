@@ -517,6 +517,19 @@ const tokens = [{
         "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x130966628846BFd36ff31a822705796e8cb8C18D/logo.png"
     ]
 },
+{
+    "name": "SS/MIM",
+    "address": "0xf6c94d6992f692ef857ecdb3288a76c6d5c16e64",
+    "exchange": "trader joe",
+    "pair": [
+        "0x130966628846bfd36ff31a822705796e8cb8c18d",
+        "0xcbfc244f51ac5789e680ddbbebaebd73ec0a76e5"
+    ],
+    "icons": [
+        "",
+        "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x130966628846BFd36ff31a822705796e8cb8C18D/logo.png"
+    ]
+}
 ]
 
 export default tokens
