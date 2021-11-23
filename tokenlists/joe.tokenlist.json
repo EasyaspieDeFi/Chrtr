@@ -559,6 +559,22 @@
 			"symbol": "BOO",
 			"logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xbD83010eB60F12112908774998F65761cf9f6f9a/logo.png"
 		},
+        {
+			"chainId": 43114,
+			"address": "0xde9e52f1838951e4d2bb6c59723b003c353979b6",
+			"decimals": 18,
+			"name": "SNOWDOG",
+			"symbol": "SDOG",
+			"logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/33cae605da6b28428b0a7ec42531535154b22e59/logos/0xdE9E52F1838951e4d2bb6C59723B003c353979b6/logo.png"
+		},
+        {
+			"chainId": 43114,
+			"address": "0x01c5e2a4af2bd9f62c7d55c6105b8a64e6905be5",
+			"decimals": 18,
+			"name": "Hatter",
+			"symbol": "Hatter",
+			"logoURI": "https://github.com/traderjoe-xyz/joe-tokenlists/blob/7b2b52f19ab3f076e180c35ddf00d5d521289a20/logos/0x01c5E2a4af2bd9f62c7d55C6105b8a64e6905be5/logo.png?raw=true"
+		},
 		{
 			"chainId": 43114,
 			"address": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
