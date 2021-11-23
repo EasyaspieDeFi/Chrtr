@@ -52,7 +52,7 @@ export const fetchCandles = async (
       }))
     }
 
-    // reverse MIM pairs need to find a solution
+    // reverse MIM pairs need to find a better solution
     if (token0 === "0x130966628846bfd36ff31a822705796e8cb8c18d") {
         result = result?.map(({ open, close, high, low, time }) => ({
           open: 1 / parseFloat(open),

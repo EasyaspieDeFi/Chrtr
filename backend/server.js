@@ -8,7 +8,7 @@ import topPairsRoute from "./routes/topTokenPairs.js"
 const app = express()
 app.use((req, res, next) => {
 
-    const allowedOrigins = ['https://chrtr.io', 'https://serve.chrtr.io', 'http://localhost:3000']
+    const allowedOrigins = ['https://chrtr.io', 'https://serve.chrtr.io']
     const origin = req.headers.origin
     if (allowedOrigins.includes(origin)) {
          res.setHeader('Access-Control-Allow-Origin', origin)

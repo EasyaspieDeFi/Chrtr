@@ -1,7 +1,8 @@
 # chrtr
 
-gcloud app deploy
-
+npm install
+run server.js
+open port 3001 in nginx to access chrtr.io/api/v1/... the express.js server runs on port 3001 see server.js
 
 # Start 4 worker processes
 $ pm2 start npm server.js -i 4 -- start

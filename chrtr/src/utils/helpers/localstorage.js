@@ -1,3 +1,4 @@
+// Localstorage for custom labels, bookmarks, ...
 export const loadStorageState = (state) => {
     try {
         const localState = localStorage.getItem(state)

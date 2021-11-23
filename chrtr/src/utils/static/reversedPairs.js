@@ -1,4 +1,4 @@
-// Pairs are reversed on Chrtr
+// Pairs are reversed on Chrtr, subgraphs ouputs e.g. MIM/TIME but we're interested in TIME/MIM
 const reversedPairs = [
     "0x425c45adfb53861e5db8f17d9b072ab60d4404d8", 
     "0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1",

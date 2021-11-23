@@ -10,7 +10,6 @@ export const currencyFormatter = new Intl.NumberFormat(locales, {
 export const currencyFormattervolume = new Intl.NumberFormat(locales, {
     style: "currency",
     currency: "USD",
-    // minimumFractionDigits: 4,
     maximumSignificantDigits: 4,
 })
 

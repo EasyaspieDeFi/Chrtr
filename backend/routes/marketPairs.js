@@ -64,12 +64,12 @@ router.get("/", async (req, res) => {
                 swaps {
                     sender
 
-                    pair{
-                        token0{
+                    pair {
+                        token0 {
                             id
                             symbol
                         }
-                        token1{
+                        token1 {
                             id
                             symbol
                         }
@@ -93,7 +93,8 @@ router.get("/", async (req, res) => {
 
             const resp = await response.json()
 
-            const WAVAX_ADDRESS = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" // wavax can't be the base pair 
+            // wavax can't be the base pair of the token if so reverse token0 and token1
+            const WAVAX_ADDRESS = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" 
             let r = resp.data.swaps
             let result = r.map(swap => {
                 const token1 = swap.pair.token1.id
@@ -106,21 +107,22 @@ router.get("/", async (req, res) => {
                     isBuy = null,
                     reflective = null
 
+                /*
+                    * Issue with reflective tokens are basically because 
+                    * that all fields amount0In, amount0Out, ... are filled with data so I don't know how to determine whether its a buy or sell 
+                    * so mainly checking for now until I find a solution ..  
+                */
                 const REFLECTIVE_GB = "0x7ec396ecbe2186bc7d624527c776a66c55aa86d6"
-                const REFLECTIVE_TRACTOR = "0x601e0f63be88a52b79dbac667d6b4a167ce39113"
-
-                const REVERSE_COINS = ["0xf6c94d6992f692ef857ecdb3288a76c6d5c16e64", "0x3e5f198b46f3de52761b02d4ac8ef4ceceac22d6", "0xa3f1f5076499ec37d5bb095551f85ab5a344bb58", "0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1", "0x425c45adfb53861e5db8f17d9b072ab60d4404d8", "0x113f413371fc4cc4c9d6416cf1de9dfd7bf747df"]
+                const REVERSE_COINS = [
+                    "0xf6c94d6992f692ef857ecdb3288a76c6d5c16e64", 
+                    "0x3e5f198b46f3de52761b02d4ac8ef4ceceac22d6", 
+                    "0xa3f1f5076499ec37d5bb095551f85ab5a344bb58", 
+                    "0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1", 
+                    "0x425c45adfb53861e5db8f17d9b072ab60d4404d8", 
+                    "0x113f413371fc4cc4c9d6416cf1de9dfd7bf747df"
+                ]
         
                 swapSide = swap.amount0In !== "0" && baseToken !== token0 || swap.amount0In === "0" && baseToken === token0 ? (swapSide = 0, isBuy =!0 ) : (swapSide = 1, isSell =!0)
-
-                // corrupted doesnt work 100% wtf man
-                if(address === REFLECTIVE_TRACTOR) {
-                    if(swap.amount0In > 0 && swap.amount1Out < swap.amount0Out) {
-                        reflective = true
-                        isSell = !isSell
-                        isBuy = !isBuy
-                    } 
-                }
 
                 if(REVERSE_COINS.includes(address)) {
                     reflective = false
