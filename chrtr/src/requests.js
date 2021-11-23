@@ -1,5 +1,5 @@
 import axios from "axios"
-import baseurl from './baseurl'
+import baseurl from './config/baseurl'
 
 const BASE_URL = `${baseurl}/api/v1`
 

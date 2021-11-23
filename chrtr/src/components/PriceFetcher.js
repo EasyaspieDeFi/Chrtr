@@ -12,7 +12,7 @@ import clipboardCheckIcon from '../assets/images/assignment_turned_in_white_18dp
 import joeIcon from '../assets/images/joelogo.png'
 import Searchbar from './Search/Search'
 import reversedPairs from "../utils/static/reversedPairs"
-import baseurl from '../baseurl'
+import baseurl from '../config/baseurl'
 // Vendors
 import moment from 'moment'
 import queryString from 'query-string'
