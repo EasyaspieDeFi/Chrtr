@@ -92,7 +92,6 @@ export const PriceFetcher = () => {
     }, [fetchSearchTokenList])
 
     //getPairStats
-    //debug
     const [tokenHourlyStats, setTokenHourlyStats] = useState({
         currTx: 0,
         currVol: 0,
@@ -147,38 +146,39 @@ export const PriceFetcher = () => {
 
     useEffect(() => {
         let refreshStorage = storage.loadStorageState('refreshInterval') === undefined ? refreshInterval : storage.loadStorageState('refreshInterval')
+
         const interval = setInterval(() => {
             fetchHourlyTokens("once")
         }, refreshStorage * 1000)
+
         return () => clearInterval(interval)
     }, [refreshInterval, fetchHourlyTokens])
 
     const [donationModal, setDonationModal] = useState(false)
+    
     const handleClickOutside = e => {
-        // clicked in target
         if (node.current.contains(e.target)) {
           return
         }
-        // outside click
+
         setMenuIsOpened(false)
-      }
+    }
 
       const handleClickOutsideDonation = e => {
-        // clicked in target
         if (donate.current.contains(e.target)) {
           return
         }
-        // outside click
-        setDonationModal(false)
-      }
-    
-      const handleChange = () => {
-        setMenuIsOpened(true)
-      }
 
-      const handleDonation = () => {
+        setDonationModal(false)
+    }
+    
+    const handleChange = () => {
+        setMenuIsOpened(true)
+    }
+
+    const handleDonation = () => {
         setDonationModal(true)
-      }
+    }
     
       useEffect(() => {
 
@@ -193,7 +193,7 @@ export const PriceFetcher = () => {
         }
       }, [isMenuOpened])
 
-      // donate?
+      // donate
       useEffect(() => {
         if (donationModal) {
           document.addEventListener("mousedown", handleClickOutsideDonation)
@@ -387,6 +387,7 @@ export const PriceFetcher = () => {
                     return <option key={item.value} value={item.value}>{item.label}s</option>
                 })}
             </select>
+
             {storage.loadStorageState('refreshInterval') === undefined ? refreshInterval 
                 : storage.loadStorageState('refreshInterval') >= 10 
                 && storage.loadStorageState('refreshInterval') <= 60 
@@ -775,7 +776,7 @@ export const PriceFetcher = () => {
     }
 
     const ErrorState = () => {
-        return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>Could not fetch data, refresh the website ... If this error persists please contact <a href="https://twitter.com/VirtualQuery" target="_blank" rel="noreferrer">@VirtualQuery on Twitter</a> </p>
+        return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>Could not fetch data, refresh the website...</p>
     }
 
     const TradeInformation = () => (
@@ -846,7 +847,7 @@ export const PriceFetcher = () => {
                                 </h1>
                             </div>
                             <Searchbar searchList={tokenList}/> 
-                            <div className="col-md col-xs col-end">
+                            <div className="col-md col-xs col-end end-xs">
                                <div className="wrapper--settings">
                                     <div className="settings"> 
                                         {/* <span className="piggy" onClick={() => handleDonation()}></span> */}
