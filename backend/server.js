@@ -4,18 +4,10 @@ import pairsRoute from "./routes/marketPairs.js"
 import tokenRoute from "./routes/tokenDayData.js"
 import statsRoute from "./routes/tokenStatistics.js"
 import topPairsRoute from "./routes/topTokenPairs.js"
-import blacklist from './blacklist.js' // blocked in CF 
 
 const app = express()
 app.use((req, res, next) => {
 
-    const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress     
-    if(blacklist.includes(ip)) {
-        return res.json({
-            "error": "Thats not cool!"
-        })
-    } 
-    
     const allowedOrigins = ['https://chrtr.io', 'https://serve.chrtr.io', 'http://localhost:3000']
     const origin = req.headers.origin
     if (allowedOrigins.includes(origin)) {
@@ -28,7 +20,7 @@ app.use((req, res, next) => {
 
 app.get('/api/v1', function(req, res) {
     res.json({
-        result: "ok"
+        result: "OK"
     })
 })
 

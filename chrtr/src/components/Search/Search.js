@@ -1,7 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import defaultIcon from '../../assets/images/default-icon.png'
 
-// Functional component
 const Searchbar = ({ searchList }) => {
 
     const [filteredTokens, setFilterTokens] = useState('')
@@ -46,7 +45,7 @@ const Searchbar = ({ searchList }) => {
 
             setAllData(result)
             setMenuDisplay(true)
-        } else { // not found, reset input? Might can do this better .. lol.
+        } else { 
             setMenuDisplay(false)
         }
     }

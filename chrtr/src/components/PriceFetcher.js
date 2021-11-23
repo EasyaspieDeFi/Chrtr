@@ -915,7 +915,7 @@ export const PriceFetcher = () => {
                             
 
                             {Object.keys(localStorage).length === 0 ? (
-                            ""
+                                ""
                             ) : (
                             <>
                                 <hr className="line" />
@@ -991,8 +991,6 @@ export const PriceFetcher = () => {
                                             </CopyToClipboard>
                                         </span>
                                     </p>
-
-                                   
                                 </div>
 
                                 <div className="donation-modal__content footer">

@@ -52,7 +52,7 @@ export const fetchCandles = async (
       }))
     }
 
-    // MIM pairs reversed e.g MIM/SB -> SB/MIM
+    // reverse MIM pairs need to find a solution
     if (token0 === "0x130966628846bfd36ff31a822705796e8cb8c18d") {
         result = result?.map(({ open, close, high, low, time }) => ({
           open: 1 / parseFloat(open),
