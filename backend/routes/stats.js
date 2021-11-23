@@ -22,22 +22,22 @@ router.get("/", async (req, res) => {
       pairs(where: { 
         id: "${token0}"
       }) {
-        name
-        
-        dayData(orderBy:date, orderDirection: desc, first: 1) {
-          volumeUSD
-          date
-        }
-        
-        hourData(first: 2, 
-          orderBy: date, orderDirection: desc) {
+            name
+            
+            dayData(orderBy:date, orderDirection: desc, first: 1) {
             volumeUSD
             date
-            txCount
-            untrackedVolumeUSD
+            }
+            
+            hourData(first: 2, 
+            orderBy: date, orderDirection: desc) {
+                volumeUSD
+                date
+                txCount
+                untrackedVolumeUSD
+            }
         }
-    }
-  }`
+    }`
 
     const json = JSON.stringify({ query: joeQuery(token0) })
     const response = await axios.post(config.exchange_sg, json, {

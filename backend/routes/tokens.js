@@ -29,7 +29,7 @@ router.get("/", async (req, res) => {
             date
           }
         }
-      }`
+    }`
 
     const json = JSON.stringify({ query: joeQuery(token0) })
     const response = await axios.post(config.exchange_sg, json, {

@@ -67,7 +67,7 @@ export const PriceFetcher = () => {
     const [joeTokenList, setJoeTokenList] = useState([])
     const fetchJoeTokenList = useCallback(
         async () => {
-            const response = await axios.get("https://chrtr.io/joe.tokenlist.json") // no cache rule CF
+            const response = await axios.get(`${baseurl}/joe.tokenlist.json`) // no cache rule CF
             const resp = await response.data
             setJoeTokenList(resp.tokens)
         }, [])
@@ -82,7 +82,7 @@ export const PriceFetcher = () => {
     const [tokenList, setTokenList] = useState([])
     const fetchSearchTokenList = useCallback(
         async () => {
-            const response = await axios.get("https://chrtr.io/tokenlist.json") // no cache rule CF
+            const response = await axios.get(`${baseurl}/tokenlist.json`) // no cache rule CF
             const resp = await response.data
             setTokenList(resp.tokens)
         }, [])

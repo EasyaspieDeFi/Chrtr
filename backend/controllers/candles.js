@@ -1,4 +1,5 @@
 import fetch from "node-fetch"
+import config from '../config.js'
 
 export const fetchCandles = async (
   token0 = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
@@ -6,7 +7,7 @@ export const fetchCandles = async (
   duration = 3600,
   first = 1000,
   skip = 0,
-  isTokenPerAvax = false,
+  isTokenPerAvax = false, // is the token an (W)AVAX pair?
 ) => {
   const query = (token0, token1) => `{
     candles(first: ${first}, skip: ${skip}, orderBy: time, orderDirection: desc, where: {
@@ -22,10 +23,7 @@ export const fetchCandles = async (
     }
   }`
 
-  const API =
-    "https://api.thegraph.com/subgraphs/name/traderjoe-xyz/dexcandles"
-
-  const response = await fetch(API, {
+  const response = await fetch(config.candles_sg, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -54,7 +52,7 @@ export const fetchCandles = async (
       }))
     }
 
-    // Reverse MIM pairs!
+    // MIM pairs reversed e.g MIM/SB -> SB/MIM
     if (token0 === "0x130966628846bfd36ff31a822705796e8cb8c18d") {
         result = result?.map(({ open, close, high, low, time }) => ({
           open: 1 / parseFloat(open),
@@ -62,11 +60,9 @@ export const fetchCandles = async (
           high: 1 / parseFloat(high),
           low: 1 / parseFloat(low),
           time,
-        }));
+        }))
       } 
       
-      //else console.log("not inverting")
-
     return result
 
   } catch (error) {

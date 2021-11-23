@@ -2,10 +2,8 @@ import { createChart, CrosshairMode, PriceScaleMode } from "lightweight-charts"
 import { useCallback, useEffect, useRef, useState } from "react"
 import TimeFrame from "./TimeFrame"
 import queryString from 'query-string'
-//import tokenList from "../../utils/static/tokenlist" // pretty much double, need to fix and fetch from tokenlist.json
 import { publicRequest } from "../../requests"
 import axios from 'axios'
-
 
 const LIMIT = 1000
 const Chart = () => {
@@ -38,6 +36,7 @@ const Chart = () => {
       let controller = new AbortController()
       fetchJoeTokenList("once")
       return () => controller?.abort()
+      // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fetchJoeTokenList])
 
     const fetchData = useCallback(
@@ -144,6 +143,7 @@ const Chart = () => {
             wickDownColor: "#e8093a",
             wickUpColor: "#00aa40",
         })
+        
         setCandleChart(candleSeries)
 
         function handleCrosshairMoved(param) {
@@ -169,6 +169,7 @@ const Chart = () => {
         return () => {
             chart.current.unsubscribeCrosshairMove(handleCrosshairMoved)
           }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [joeTokenList])
 
   // UPDATE DATA EVERY 30 S
@@ -188,6 +189,7 @@ const Chart = () => {
     }, 30000)
 
     return () => clearInterval(interval)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chartData, period, tokens, fetchData])
 
   // FETCH DATA ONCE
@@ -205,6 +207,7 @@ const Chart = () => {
     let controller = new AbortController()
     fetchData("once")
     return () => controller?.abort()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [period, tokens, fetchData])
 
   // UPDATE CHART DATA

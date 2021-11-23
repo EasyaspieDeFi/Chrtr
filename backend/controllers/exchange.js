@@ -1,4 +1,5 @@
 import fetch from "node-fetch"
+import config from '../config.js'
 
 export const fetchExchange = async () => {
   const query = () => `{
@@ -13,9 +14,7 @@ export const fetchExchange = async () => {
     }
   }`
 
-  const API = "https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange"
-
-  const response = await fetch(API, {
+  const response = await fetch(config.exchange_sg, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -34,5 +33,3 @@ export const fetchExchange = async () => {
     return {status: "error", error}
   }
 }
-
-

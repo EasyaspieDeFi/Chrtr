@@ -10,7 +10,6 @@ router.get("/", async (req, res) => {
         tokens(first: 10, 
           orderBy: volumeUSD, 
           orderDirection: desc
-          
         ) {
           symbol
           dayData(orderBy:date, orderDirection: desc, first: 2) {

@@ -1,5 +1,6 @@
 import express from "express"
 import fetch from 'cross-fetch'
+import config from '../config.js'
 
 const router = express.Router()
 
@@ -22,7 +23,6 @@ router.get("/", async (req, res) => {
     const address = pair.toLowerCase()
     let displayTrades = limit
 
-    // https://thegraph.com/legacy-explorer/subgraph/traderjoe-xyz/exchange
     const joeQuery = (address) => `{
         swaps(first: ${displayTrades}, orderBy: timestamp, orderDirection: desc,
             where: {
@@ -139,10 +139,7 @@ router.get("/", async (req, res) => {
     }`
 
     try {
-        //https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange
-        //https://api.thegraph.com/subgraphs/name/token-terminal/trader-joe-v1-avalanche
-        let SG_URL = "https://api.thegraph.com/subgraphs/name/traderjoe-xyz/exchange"
-        const response = await fetch(SG_URL, {
+        const response = await fetch(config.exchange_sg, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -155,8 +152,7 @@ router.get("/", async (req, res) => {
         // If it's empty lets try to find the coin on Pangolin?
         if(resp.data.swaps.length === 0) {
             try {
-                const SG_URL = 'https://api.thegraph.com/subgraphs/name/dasconnor/pangolin-dex'
-                const response = await fetch(SG_URL, {
+                const response = await fetch(config.exchange_pg_sg, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
