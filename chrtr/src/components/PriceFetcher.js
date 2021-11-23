@@ -26,11 +26,10 @@ import axios from 'axios'
 
 // Utils 
 import { formatMoney } from "../utils/helpers/formatmoney"
-import { FillerLoadingData, FillerHeader } from "./Preload"
+import { FillerLoadingData, FillerHeader } from "./Preload/Preload.js"
 import * as storage from '../utils/helpers/localstorage'
 import getMarketPairData from "../utils/controllers/marketPair"
 import getTokenInfo from "../utils/controllers/tokenInfo"
-//import getPairStats from "../utils/controllers/pairstats"
 
 import { shortenAddress, decimalFormatter, currencyFormatter, currencyFormattervolume }  from '../utils/helpers/helpers'
 
@@ -42,18 +41,16 @@ export const PriceFetcher = () => {
     const [isLoading, setIsLoading] = useState(true)
     const [minUSDSize, setMinUSDSize] = useState(0)
     const [highlightOrderSize, setHighlightOrderSize] = useState(100000)
-    const [displayTrades, setDisplayTrades] = useState(50) // init load 50 to reduce load
+    const [displayTrades, setDisplayTrades] = useState(50) 
     const [tradeSide, setTradeSide] = useState(0)
     const [isMenuOpened, setMenuIsOpened] = useState(false)
     const [isBookmarksOpened, setBookmarksIsOpened] = useState(false)
     const [refreshInterval, setRefreshInterval] = useState(30)
-    const [coinGeckoPrice, setCoinGeckoPrice] = useState({ price: 0, priceChange: 0})
     const [subgraphPrice, setSubgraphPrice] = useState({ price: 0, volume: 0, percentChange: 0})
     const [, forceUpdate] = React.useReducer(x => x + 1, 0)
     const [appError, setAppError] = useState({ status: false, message: "", code: ""})
     const [token0, setToken0] = useState({ id: "", name: "", symbol: "" })
     const [token1, setToken1] = useState({ id: "", name: "", symbol: "" })
-    const [exchange, setExchange] = useState()
     const [currentAddress, setCurrentAddress] = useState()
     const [copied, setCopied] = useState()
     const [displayChart, setChartDisplay] = useState(true)
@@ -67,7 +64,7 @@ export const PriceFetcher = () => {
     const [joeTokenList, setJoeTokenList] = useState([])
     const fetchJoeTokenList = useCallback(
         async () => {
-            const response = await axios.get(`${baseurl}/joe.tokenlist.json`) // no cache rule CF
+            const response = await axios.get(`${baseurl}/joe.tokenlist.json`) 
             const resp = await response.data
             setJoeTokenList(resp.tokens)
         }, [])
@@ -82,7 +79,7 @@ export const PriceFetcher = () => {
     const [tokenList, setTokenList] = useState([])
     const fetchSearchTokenList = useCallback(
         async () => {
-            const response = await axios.get(`${baseurl}/tokenlist.json`) // no cache rule CF
+            const response = await axios.get(`${baseurl}/tokenlist.json`)
             const resp = await response.data
             setTokenList(resp.tokens)
         }, [])
@@ -248,7 +245,6 @@ export const PriceFetcher = () => {
                return res
 
            }).then(res => {
-               setExchange(res.data.exchange === undefined ? "trader joe" : res.data.exchange) 
 
                let getToken0Info = res.data.swaps[0].pair.token0
                let getToken1Info = res.data.swaps[1].pair.token1
@@ -256,64 +252,42 @@ export const PriceFetcher = () => {
                setToken0({ id: getToken0Info.id, name: getToken0Info.name, symbol: getToken0Info.symbol })
                setToken1({ id: getToken1Info.id, name: getToken1Info.name, symbol: getToken1Info.symbol })
 
-               // Move
-               async function getCoinGeckoPricing() {         
-                   try {
-                        let wavaxAddress = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
-                        let tokenContractAddress = res.data.swaps[0].pair.token0.id
+            // Move
+            async function getSubGraphPrice() {         
+                try {
+                    // wavax, usdc
+                    let excludeAddresses = ["0x130966628846bfd36ff31a822705796e8cb8c18d", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"]
+                    let tokenContractAddress = res.data.swaps[0].pair.token0.id
+                    
+                    let getPairPrice = excludeAddresses.includes(tokenContractAddress.toLowerCase()) ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
 
-                        // exclude wavax price fetch since it's most of the time the first pair.
-                        let getPairPrice = tokenContractAddress.toLowerCase() === wavaxAddress.toLowerCase() ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
-                        axios.get(`https://api.coingecko.com/api/v3/coins/avalanche/contract/${getPairPrice}`).then((res) => {
-                            setCoinGeckoPrice( { 
-                                price: res.data.market_data.current_price.usd, 
-                                priceChange: res.data.market_data.price_change_percentage_24h 
-                            })
-                        })
-                   } catch (error) {
-                       console.log("Could not fetch price")
-                   }
-               }
-                
-               getCoinGeckoPricing()
+                        getTokenInfo(getPairPrice).then(res => {
+                        if (res.length === 0) {
+                            return Promise.reject(new Error("API returned (0) callbacks."))
+                        }
+                        
+                        setSubgraphPrice({
+                            price: res.data.token.dayData[0].priceUSD,
+                            volume: res.data.token.dayData[0].volumeUSD,
+                            percentChange: res.data.token.dayData[1] === undefined ? 0 : (((res.data.token.dayData[0].priceUSD - res.data.token.dayData[1].priceUSD) / res.data.token.dayData[1].priceUSD) * 100).toFixed(2)
+                        })  
+                        
+                        // title
+                        let titleFormat = reversedPairs.includes(parsed.symbol) ? `${getToken1Info.symbol}/${getToken0Info.symbol}` : `${getToken0Info.symbol}/${getToken1Info.symbol}`
+                        document.title = `$${decimalFormatter.format(res.data.token.dayData[0].priceUSD)} ${titleFormat} | CHRTR.io - Track the order flow on Avalanche`
+                    })
 
-           // Move
-           async function getSubGraphPrice() {         
-               try {
-                   // wavax, usdc
-                   let excludeAddresses = ["0x130966628846bfd36ff31a822705796e8cb8c18d", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"]
-                   let tokenContractAddress = res.data.swaps[0].pair.token0.id
-                   
-                   let getPairPrice = excludeAddresses.includes(tokenContractAddress.toLowerCase()) ? res.data.swaps[0].pair.token1.id : res.data.swaps[0].pair.token0.id
+                } catch (error) {
+                    document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
+                    console.log("Could not fetch price")
+                }
+            }
 
-                    getTokenInfo(getPairPrice).then(res => {
-                       if (res.length === 0) {
-                           return Promise.reject(new Error("API returned (0) callbacks."))
-                       }
-                       
-                       setSubgraphPrice({
-                           price: res.data.token.dayData[0].priceUSD,
-                           volume: res.data.token.dayData[0].volumeUSD,
-                           percentChange: res.data.token.dayData[1] === undefined ? 0 : (((res.data.token.dayData[0].priceUSD - res.data.token.dayData[1].priceUSD) / res.data.token.dayData[1].priceUSD) * 100).toFixed(2)
-                       })  
-                       
-                       // title
-                       let titleFormat = reversedPairs.includes(parsed.symbol) ? `${getToken1Info.symbol}/${getToken0Info.symbol}` : `${getToken0Info.symbol}/${getToken1Info.symbol}`
-                       document.title = `$${decimalFormatter.format(res.data.token.dayData[0].priceUSD)} ${titleFormat} | CHRTR.io - Track the order flow on Avalanche`
-                   })
-
-               } catch (error) {
-                   document.title = `${getToken0Info.symbol}/${getToken1Info.symbol} | CHRTR.io - Track the order flow on Avalanche`
-                   console.log("Could not fetch price")
-               }
-           }
-
-           getSubGraphPrice()
+            getSubGraphPrice()
 
            // all finished loading
            setIsLoading(false)
            }).catch((err) => {
-               // Instead of error we should re-try, maybe add dom refresh
                console.error("Cant fetch")
            })
         }, [displayTrades])
@@ -536,15 +510,14 @@ export const PriceFetcher = () => {
         })
     }
 
-    const AddBookmark = (tokenPair1, tokenPair2, tokenAddress, exchange) => {
+    const AddBookmark = (tokenPair1, tokenPair2, tokenAddress) => {
 
         const savedBookmarks = JSON.parse(localStorage.getItem('bookmarks')) || []
         
         const newBookmark = {
             'address': tokenAddress,
             'pair1': tokenPair1,
-            'pair2': tokenPair2,
-            'exchange': exchange
+            'pair2': tokenPair2
         }
 
         const indexExisitingBookmark = savedBookmarks.findIndex(addr => addr.address === tokenAddress)
@@ -595,33 +568,22 @@ export const PriceFetcher = () => {
                                         })}
                                     </div>
                                 </li>
-                                {exchange === "trader joe" ? (
-                                    <>
-                                       <li className={`price ${Number(subgraphPrice.percentChange) < 0 ? 'sell' : 'buy'}`}>
-                                           <span className="price-token">{currencyFormattervolume.format(subgraphPrice.price)}</span>
-                                           <span className={`pricechange ${Number(subgraphPrice.percentChange) < 0 ? 'negative' : 'positive'}`}>{subgraphPrice.percentChange}%</span>
-                                       </li>
-                                       <li className={`volume ${Number(subgraphPrice.percentChange) < 0 ? 'sell' : 'buy'}`}>
-                                           <span className="price-token">${formatMoney(subgraphPrice.volume)} </span>
-                                           <span className={`pricechange ${Number(subgraphPrice.percentChange) < 0 ? 'negative' : 'positive'}`}> vol.</span>
-                                       </li>
-                                    </>
-                                ) : (
-                                    <li className={`price ${Number(coinGeckoPrice.priceChange) < 0 ? 'sell' : 'buy'}`}>
-                                        <span className="price-token">${formatMoney(coinGeckoPrice.price)}</span>
-                                        <span className={`pricechange ${Number(coinGeckoPrice.priceChange) < 0 ? 'negative' : 'positive'}`}>{(coinGeckoPrice.priceChange).toFixed(2)}%</span>
+                                <>
+                                    <li className={`price ${Number(subgraphPrice.percentChange) < 0 ? 'sell' : 'buy'}`}>
+                                        <span className="price-token">{currencyFormattervolume.format(subgraphPrice.price)}</span>
+                                        <span className={`pricechange ${Number(subgraphPrice.percentChange) < 0 ? 'negative' : 'positive'}`}>{subgraphPrice.percentChange}%</span>
                                     </li>
-                                )}
+                                    <li className={`volume ${Number(subgraphPrice.percentChange) < 0 ? 'sell' : 'buy'}`}>
+                                        <span className="price-token">${formatMoney(subgraphPrice.volume)} </span>
+                                        <span className={`pricechange ${Number(subgraphPrice.percentChange) < 0 ? 'negative' : 'positive'}`}> vol.</span>
+                                    </li>
+                                </>
 
                                 <li style={{paddingLeft: '13px'}}>
-                                    {exchange === "trader joe" ? (                                        
-                                        <a href={`https://traderjoexyz.com/#/trade?outputCurrency=${reversedPairs.includes(token0.id) ? token0.id : token1.id}`} target="_blank" rel="noreferrer">
-                                            <span className={`exchange-name ${exchange === "trader joe" ? 'tj' : 'png'}`}>
-                                                swap on <img className="joelogo" alt="JOE logo" src={joeIcon}></img></span>
-                                        </a>
-                                    ) : (
-                                        <span className={`exchange-name ${exchange === "trader joe" ? 'tj' : 'png'}`}>{exchange}</span>
-                                    )}
+                                    <a href={`https://traderjoexyz.com/#/trade?outputCurrency=${reversedPairs.includes(token0.id) ? token0.id : token1.id}`} target="_blank" rel="noreferrer">
+                                        <span className={`exchange-name tj`}>
+                                            swap on <img className="joelogo" alt="JOE logo" src={joeIcon}></img></span>
+                                    </a>
                                 </li>
                                 <li>
                                     <CopyToClipboard
@@ -675,7 +637,7 @@ export const PriceFetcher = () => {
                                                 <div className="bookmark-wrapper">
                                                     <div className={`box-bookmark ${bookmarkAddress === null ? 'green' : 'red'}`}>
                                                         <span data-tip={bookmarkAddress === null ? 'Add to bookmarks' : 'Remove from bookmarks'} className={`animate__animated animate__fadeIn bookmark ${bookmarkAddress === null ? 'add' : 'remove'}`}
-                                                            onClick={() => AddBookmark(token0.symbol, token1.symbol, currentAddress, exchange)}
+                                                            onClick={() => AddBookmark(token0.symbol, token1.symbol, currentAddress)}
                                                         ></span>
                                                     </div>
                                                 </div>
@@ -758,10 +720,7 @@ export const PriceFetcher = () => {
                             <div className="col-md-6 col-xs-6 border-right">
                                 { lsBookmarks.map((bookmark, key) => ( 
                                     <li key={key}>
-                                        <a href={'?symbol=' + bookmark.address}>
-                                            <span className={`right__exchange token-exchange ${bookmark.exchange === "pangolin".toLowerCase() ? 'png' : 'tj'}`}>
-                                                {bookmark.exchange}{" "}
-                                            </span>
+                                        <a href={'?symbol=' + bookmark.address}> 
                                             <span className="token-name">
                                                 {bookmark.pair1.toUpperCase()}/{bookmark.pair2.toUpperCase()}{" "}
                                                
@@ -873,24 +832,6 @@ export const PriceFetcher = () => {
             </div> 
             </> :
             <>  
-                {/* <div className="top-tokens">
-                    <div className="wrap container-fluid">
-                        <div className="row">
-                            <div className="col-md-12 col-xs-12">
-                                <div className="top-tokens-container">
-                                    {topTokens && topTokens
-                                        .filter(id => !["0x50b7545627a5162f82a992c33b87adc75187b218", "0x49d5c2bdffac6ce2bfdb6640f4f80f226bc10bab", "0xc7198437980c041c805a1edcba50c1ce5db95118", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xd586e7f844cea2f87f50152665bcbc2c279d8d70"].includes(id.id))
-                                        .map(token => (
-                                        <span>
-                                            <b className="bold-name">{token.symbol}</b> - {currencyFormattervolume.format(token.dayData[0].priceUSD)} 
-                                        </span>
-
-                                    ))}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div> */}
                 <header>
                     <div className="wrap container-fluid">
                         <div className="row around-md middle-md">

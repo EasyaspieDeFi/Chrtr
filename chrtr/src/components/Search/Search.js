@@ -18,7 +18,7 @@ const Searchbar = ({ searchList }) => {
 
         setMenuDisplay(false)
         setFilterTokens('')
-      }
+    }
 
     useEffect(() => {
         if (isSearchOpen) {

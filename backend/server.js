@@ -1,10 +1,10 @@
 import express from 'express'
-import candlesRoute from "./routes/candles.js"
-import pairsRoute from "./routes/pairs.js"
-import tokenRoute from "./routes/tokens.js"
-import statsRoute from "./routes/stats.js"
-import topPairsRoute from "./routes/toppairs.js"
-import blacklist from './blacklist.js'
+import candlesRoute from "./routes/chartingCandles.js"
+import pairsRoute from "./routes/marketPairs.js"
+import tokenRoute from "./routes/tokenDayData.js"
+import statsRoute from "./routes/tokenStatistics.js"
+import topPairsRoute from "./routes/topTokenPairs.js"
+import blacklist from './blacklist.js' // blocked in CF 
 
 const app = express()
 app.use((req, res, next) => {
@@ -40,6 +40,5 @@ app.use("/api/v1/stats", statsRoute)
 
 
 // 3001 = server
-// 8080 = AWS
 const PORT = process.env.PORT || 3001
 app.listen(PORT, () => console.log(`listening on ${PORT}`))

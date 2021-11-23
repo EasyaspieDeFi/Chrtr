@@ -82,62 +82,6 @@ router.get("/", async (req, res) => {
         }
     }`
 
-    const pngQuery = (address) => `{
-        swaps(first: ${displayTrades}, orderBy: timestamp, orderDirection: desc,
-            where: {
-                pair: "${address}"
-            }) {
-                id
-                amountUSD
-                timestamp
-                amount0In
-                amount1In
-                amount0Out
-                amount1Out
-                to
-                sender
-                logIndex
-                pair {
-                    id
-                    
-                    token0Price
-                    token1Price
-                    token0 {
-                        symbol
-                        id
-                        decimals
-                        name
-                    }
-        
-                    token1 {
-                        symbol
-                        id
-                        decimals
-                        name
-                    }
-                }
-            transaction {
-                id
-                timestamp
-                swaps {
-                    pair{
-                        token0{
-                            id
-                            symbol
-                        }
-                        token1{
-                            id
-                            symbol
-                        }
-                        token0Price
-                        token1Price
-                    }
-                    to
-                }   
-            }
-        }
-    }`
-
     try {
         const response = await fetch(config.exchange_sg, {
             method: 'POST',
@@ -147,57 +91,9 @@ router.get("/", async (req, res) => {
             })
         })
 
-        const resp = await response.json()
-        
-        // If it's empty lets try to find the coin on Pangolin?
-        if(resp.data.swaps.length === 0) {
-            try {
-                const response = await fetch(config.exchange_pg_sg, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        query: pngQuery(address)
-                    })
-                })
-        
-                const resp = await response.json()
-                const WAVAX_ADDRESS = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" // wavax can't be the base pair 
-                let r = resp.data.swaps
-                let result = r.map(swap => {
-                    const token1 = swap.pair.token1.id
-                    const token0 = swap.pair.token0.id    
+            const resp = await response.json()
 
-                    let baseToken = token0 === WAVAX_ADDRESS ? token1 :  token0
-                    let swapSide = 0,
-                        isSell = null, 
-                        isBuy = null,
-                        reflective = null
-    
-                    swapSide = swap.amount0In !== "0" && baseToken !== token0 || swap.amount0In === "0" && baseToken === token0 ? (swapSide = 0, isBuy =!0 ) : (swapSide = 1, isSell =!0)
-                    const identifySide = isBuy ? "buy" : "sell"
-    
-                    return ({
-                        ...swap,
-                        swapSide: identifySide,
-                        isSell: isSell ? true : false,
-                        isBuy: isBuy ? true : false
-                    })
-                })
-    
-                res.json({
-                    "data": {
-                        "swaps": result,
-                        exchange: "pangolin"
-                    }
-                })
-
-            } catch (error) {
-                console.log(error)
-            }
-        } else {
-           
             const WAVAX_ADDRESS = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7" // wavax can't be the base pair 
-            const USD_ADDRESS = "0x3d3c8f98210a01ec9daa779b21651c2aa57f8ab1"
             let r = resp.data.swaps
             let result = r.map(swap => {
                 const token1 = swap.pair.token1.id
@@ -255,7 +151,7 @@ router.get("/", async (req, res) => {
                     "swaps": result
                 }
             })
-        }
+        
 
     } catch (error) {
         console.log(error)
