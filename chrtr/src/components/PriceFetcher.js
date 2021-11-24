@@ -4,6 +4,7 @@ import downArrow from '../assets/images/down.svg'
 import upArrow from '../assets/images/up.svg'
 import settingsIcon from '../assets/images/settings_white_24dp.svg'
 import closeIcon from '../assets/images/close_white_24dp.svg'
+// eslint-disable-next-line
 import closeIconDonate from '../assets/images/close_white_24dpdonata.svg'
 import editIcon from '../assets/images/edit_white_18dp.svg'
 import infoIcon from '../assets/images/info_black_18dp.svg'
@@ -164,6 +165,7 @@ export const PriceFetcher = () => {
         setMenuIsOpened(true)
     }
 
+    // eslint-disable-next-line
     const handleDonation = () => {
         setDonationModal(true)
     }
@@ -240,7 +242,6 @@ export const PriceFetcher = () => {
                setToken0({ id: getToken0Info.id, name: getToken0Info.name, symbol: getToken0Info.symbol })
                setToken1({ id: getToken1Info.id, name: getToken1Info.name, symbol: getToken1Info.symbol })
 
-            // Move
             async function getSubGraphPrice() {         
                 try {
                     // excluding fetching the price of stables usdc/usdt... and wavax can't be the base pair so it swaps token0 and token1 if wavax is the basepair E.g WAVAX/JOE becomes JOE/WAVAX
@@ -280,7 +281,7 @@ export const PriceFetcher = () => {
            })
         }, [displayTrades])
 
-    // Fetched all the trades made by given symbol (pair) ID
+    // Fetches all the trades made by given symbol (pair) ID
     useEffect(() => {
         let controller = new AbortController()
         fetchTrades("once")
