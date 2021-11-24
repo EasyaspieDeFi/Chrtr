@@ -103,6 +103,7 @@ export const PriceFetcher = () => {
                     }
 
                     setShowHourlyStats(true)
+
                     let prevHourTX = res.data.pairs[0].hourData[1].txCount
                     let currHourTX = res.data.pairs[0].hourData[0].txCount
                     let prevHourVol = res.data.pairs[0].hourData[1].untrackedVolumeUSD
@@ -272,10 +273,10 @@ export const PriceFetcher = () => {
 
             getSubGraphPrice()
 
-           // all finished loading
+           // Everything is finished loading
            setIsLoading(false)
            }).catch((err) => {
-               console.error("Cant fetch")
+               console.error("Cant fetch data")
            })
         }, [displayTrades])
 
@@ -295,7 +296,8 @@ export const PriceFetcher = () => {
         return () => clearInterval(interval)
     }, [displayTrades, minUSDSize, refreshInterval, fetchTrades])
 
-      const CountTotals = ({ side, placeholder }) => {
+    // Shows the total buys and sells in a given timeframe
+    const CountTotals = ({ side, placeholder }) => {
 
         if(isLoading) {
             return <>
@@ -320,6 +322,7 @@ export const PriceFetcher = () => {
         </>
     }
 
+    // Settings option, amount of trades to display
     const [ActiveTradeElement, setActiveTradeElement] = useState(storage.loadStorageState('showTrades') === undefined ? tradeSide : storage.loadStorageState('showTrades'))
     const TradeSelectPicker = () => {
         return (
@@ -340,6 +343,7 @@ export const PriceFetcher = () => {
         )
     }
 
+    // Settings option, trade side [all, buys, sells]
     const [ActiveElement, setActiveElement] = useState(storage.loadStorageState('tradeSide') === undefined ? tradeSide : storage.loadStorageState('tradeSide'))
     const TradeSidePicker = () => {
 
@@ -360,6 +364,7 @@ export const PriceFetcher = () => {
         )
     }
 
+    // Settings option, refresh interval
     const SelectInterval = () => (
         <>
             <select 
@@ -374,14 +379,10 @@ export const PriceFetcher = () => {
                     return <option key={item.value} value={item.value}>{item.label}s</option>
                 })}
             </select>
-
-            {storage.loadStorageState('refreshInterval') === undefined ? refreshInterval 
-                : storage.loadStorageState('refreshInterval') >= 10 
-                && storage.loadStorageState('refreshInterval') <= 60 
-                ? <small className="realsmall">Consider a donation to keep the server up and running! :)</small> : ''}
         </>
     )
 
+    // Custom label prompt when editing/adding a new custom label for an address
     const customLabelPrompt = (address) => {
         const newLabel = prompt (`[leave blank to delete] Enter a custom label for ${address}`)
         
@@ -393,6 +394,7 @@ export const PriceFetcher = () => {
         forceUpdate()
     }
 
+    // Adds a custom label to the local storage in browser
     const addCustomLabel = (address, label) => {
 
         const savedLabels = JSON.parse(localStorage.getItem('customLabels')) || []
@@ -419,6 +421,7 @@ export const PriceFetcher = () => {
         localStorage.setItem('customLabels', JSON.stringify(savedLabels))
     }
 
+    // Shows the buys/sells trades
     const SwapData = () => {
 
         if(isLoading) {
@@ -475,7 +478,6 @@ export const PriceFetcher = () => {
 
             // Swap.to and custom labels
             const swapAddress = swap.transaction.swaps[swap.transaction.swaps.length - 1].to
-            //console.log(swap.transaction.swaps[swap.transaction.swaps.length - 1].sender)
             const swapAddressShortened = customLabelAddr === null ? shortenAddress(swapAddress) : customLabelAddr
 
             return (
@@ -498,6 +500,7 @@ export const PriceFetcher = () => {
         })
     }
 
+    // Adds a bookmark to the localstorage of browser
     const AddBookmark = (tokenPair1, tokenPair2, tokenAddress) => {
 
         const savedBookmarks = JSON.parse(localStorage.getItem('bookmarks')) || []
@@ -521,6 +524,7 @@ export const PriceFetcher = () => {
         forceUpdate()
     }
 
+    // Token information including bookmark icons
     const TokenInformation =  () => {
         
         if(isLoading)
@@ -924,7 +928,7 @@ export const PriceFetcher = () => {
                     ) : null
                     }
                 
-                {/* { Donation stuff } */}
+                {/* { Donation stuff icon on L844} */}
                 {/* {
                     donationModal ? (
                         <div className="animate__animated animate__fadeIn animate__faster">

@@ -45,7 +45,7 @@ const Chart = () => {
             setLoading(true)
         }
 
-        // make sure to never call 0
+        // make sure to never call 0 address will return a 404 and loads permanent, skip it.
         if(tokens[0] === "0" || tokens[1] === 0) {
             return
         }
@@ -146,6 +146,7 @@ const Chart = () => {
         
         setCandleChart(candleSeries)
 
+        // Handles the crosshair and shows OHLC data on mouseover
         function handleCrosshairMoved(param) {
             if (!param.point) {
                 //chart.current.unsubscribeCrosshairMove(handleCrosshairMoved)
@@ -172,7 +173,7 @@ const Chart = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [joeTokenList])
 
-  // UPDATE DATA EVERY 30 S
+  // UPDATE DATA EVERY 30S
   useEffect(() => {
     const parsed = queryString.parse(window.location.search)
     const findPair = joeTokenList && joeTokenList.find( ({ address }) => address === parsed.symbol )
@@ -192,7 +193,7 @@ const Chart = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chartData, period, tokens, fetchData])
 
-  // FETCH DATA ONCE
+  // FETCH DATA ONCE on render
   useEffect(() => {
     const parsed = queryString.parse(window.location.search)
     const findPair = joeTokenList.find( ({ address }) => address === parsed.symbol )

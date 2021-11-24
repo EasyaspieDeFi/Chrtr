@@ -24,7 +24,7 @@ export async function getPairStats(marketPair) {
 // Tokenlist is passed to Searchbar in Search.js looped through to list to filter for searched result.
 export async function getTokenList() {
     const response = await publicRequest.get(`/tokenlist.json`)
-   return await response.data
+    return await response.data
 }
 
 // todo; probably better to just grab this from https://github.com/traderjoe-xyz/joe-tokenlists/blob/main/joe.tokenlist.json
