@@ -10,7 +10,6 @@ const Searchbar = ({ searchList }) => {
     const node = useRef()
 
     const handleClickOutside = e => {
-        // clicked in target
         if (!node.current.contains(e.target)) {
           return
         }

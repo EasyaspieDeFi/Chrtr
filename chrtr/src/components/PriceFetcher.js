@@ -28,11 +28,11 @@ import axios from 'axios'
 import { formatMoney } from "../utils/helpers/formatmoney"
 import { FillerLoadingData, FillerHeader } from "./Preload/Preload.js"
 import * as storage from '../utils/helpers/localstorage'
-import getMarketPairData from "../utils/controllers/marketPair"
-import getTokenInfo from "../utils/controllers/tokenInfo"
 
-import { shortenAddress, decimalFormatter, currencyFormatter, currencyFormattervolume }  from '../utils/helpers/helpers'
+import { shortenAddress, decimalFormatter, currencyFormatter, currencyFormattervolume, refreshList, displayList }  from '../utils/helpers/helpers'
+import { getTokenInfo, getMarketPairData, getPairStats } from "../utils/controllers/requests"
 
+// Tradingview Lightweight chart
 import Chart from "./TradingView/Chart"
 
 export const PriceFetcher = () => {
@@ -47,7 +47,7 @@ export const PriceFetcher = () => {
     const [isBookmarksOpened, setBookmarksIsOpened] = useState(false)
     const [refreshInterval, setRefreshInterval] = useState(30)
     const [subgraphPrice, setSubgraphPrice] = useState({ price: 0, volume: 0, percentChange: 0})
-    const [, forceUpdate] = React.useReducer(x => x + 1, 0)
+    const [, forceUpdate] = React.useReducer(x => x + 1, 0) // forces DOM update
     const [appError, setAppError] = useState({ status: false, message: "", code: ""})
     const [token0, setToken0] = useState({ id: "", name: "", symbol: "" })
     const [token1, setToken1] = useState({ id: "", name: "", symbol: "" })
@@ -55,12 +55,10 @@ export const PriceFetcher = () => {
     const [copied, setCopied] = useState()
     const [displayChart, setChartDisplay] = useState(true)
 
-    const displayList = [{ value: 10, label: 10 }, { value: 25, label: 25 }, { value: 50, label: 50 }, { value: 100, label: 100 }, { value: 250, label: 250 }, { value: 500, label: 500 }, { value: 750, label: 750 }, { value: 1000, label: 1000 }]
-    const refreshList = [{ value: 10, label: 10 }, { value: 30, label: 30 }, { value: 60, label: 60 }, { value: 120, label: 120 }, { value: 180, label: 180 }]
-
     const node = useRef()
     const donate = useRef()
 
+    // Todo; implement from utils/controllers/requests.js
     const [joeTokenList, setJoeTokenList] = useState([])
     const fetchJoeTokenList = useCallback(
         async () => {
@@ -69,13 +67,13 @@ export const PriceFetcher = () => {
             setJoeTokenList(resp.tokens)
         }, [])
 
-    //fetchJoeTokenList
     useEffect(() => {
         let controller = new AbortController()
         fetchJoeTokenList("once")
         return () => controller?.abort()
     }, [fetchJoeTokenList])
 
+    // Todo; implement from utils/controllers/requests.js
     const [tokenList, setTokenList] = useState([])
     const fetchSearchTokenList = useCallback(
         async () => {
@@ -84,57 +82,46 @@ export const PriceFetcher = () => {
             setTokenList(resp.tokens)
         }, [])
 
-    //getTokenList
     useEffect(() => {
         let controller = new AbortController()
         fetchSearchTokenList("once")
         return () => controller?.abort()
     }, [fetchSearchTokenList])
 
-    //getPairStats
-    const [tokenHourlyStats, setTokenHourlyStats] = useState({
-        currTx: 0,
-        currVol: 0,
-        txChange: 0,
-        volChange: 0
-    })
+    const [tokenHourlyStats, setTokenHourlyStats] = useState({ currTx: 0, currVol: 0, txChange: 0, volChange: 0 })
     const [showHourlyStats, setShowHourlyStats] = useState(false)
 
     const fetchHourlyTokens = useCallback(
         async () => {
-
             try {
                 const parsed = queryString.parse(window.location.search)
-                const API = `${baseurl}/api/v1/stats?token=${parsed.symbol}`
-                const response = await axios.get(API)
-                const res = await response.data
-            
-                // No untrackedVolume was found so don't display anything
-                if(res.data.pairs.length === 0) {
-                    return
-                }
+                getPairStats(parsed.symbol).then(res => {
 
-                setShowHourlyStats(true)
-                let prevHourTX = res.data.pairs[0].hourData[1].txCount
-                let currHourTX = res.data.pairs[0].hourData[0].txCount
-                let prevHourVol = res.data.pairs[0].hourData[1].untrackedVolumeUSD
-                let currHourVol = res.data.pairs[0].hourData[0].untrackedVolumeUSD
-                
-                let txPerChange = prevHourTX === undefined ? 0 : (((currHourTX - prevHourTX) / prevHourTX) * 100).toFixed(2)
-                let volPerChange = prevHourVol === undefined ? 0 : (((currHourVol - prevHourVol) / prevHourVol) * 100).toFixed(2)
+                    // No untrackedVolume was found so don't display anything
+                    if(res.data.pairs.length === 0) {
+                        return
+                    }
 
+                    setShowHourlyStats(true)
+                    let prevHourTX = res.data.pairs[0].hourData[1].txCount
+                    let currHourTX = res.data.pairs[0].hourData[0].txCount
+                    let prevHourVol = res.data.pairs[0].hourData[1].untrackedVolumeUSD
+                    let currHourVol = res.data.pairs[0].hourData[0].untrackedVolumeUSD
+                    
+                    let txPerChange = prevHourTX === undefined ? 0 : (((currHourTX - prevHourTX) / prevHourTX) * 100).toFixed(2)
+                    let volPerChange = prevHourVol === undefined ? 0 : (((currHourVol - prevHourVol) / prevHourVol) * 100).toFixed(2)
 
-                setTokenHourlyStats({
-                    currTx: currHourTX,
-                    currVol: currHourVol,
-                    txChange: txPerChange,
-                    volChange: volPerChange
-                })
+                    setTokenHourlyStats({
+                        currTx: currHourTX,
+                        currVol: currHourVol,
+                        txChange: txPerChange,
+                        volChange: volPerChange
+                    })
         
+                })
             } catch (error) {   
                 console.log(error)
             }
-            
         }, [])
 
     //fetchHourlyTokens
