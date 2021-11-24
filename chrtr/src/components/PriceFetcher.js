@@ -243,7 +243,7 @@ export const PriceFetcher = () => {
             // Move
             async function getSubGraphPrice() {         
                 try {
-                    // wavax, usdc
+                    // excluding fetching the price of stables usdc/usdt... and wavax can't be the base pair so it swaps token0 and token1 if wavax is the basepair E.g WAVAX/JOE becomes JOE/WAVAX
                     let excludeAddresses = ["0x130966628846bfd36ff31a822705796e8cb8c18d", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"]
                     let tokenContractAddress = res.data.swaps[0].pair.token0.id
                     
@@ -280,14 +280,14 @@ export const PriceFetcher = () => {
            })
         }, [displayTrades])
 
-    // get the trades
+    // Fetched all the trades made by given symbol (pair) ID
     useEffect(() => {
         let controller = new AbortController()
         fetchTrades("once")
         return () => controller?.abort()
     }, [displayTrades, minUSDSize, refreshInterval, fetchTrades])
 
-    // UPDATE DATA EVERY [refreshStorage]S
+    // UPDATE DATA EVERY [localStorage; refreshStorage]S
     useEffect(() => {
         let refreshStorage = storage.loadStorageState('refreshInterval') === undefined ? refreshInterval : storage.loadStorageState('refreshInterval')
         const interval = setInterval(() => {
@@ -766,10 +766,12 @@ export const PriceFetcher = () => {
         )
     }
 
+    // on first load redirects to in this case JOE/WAVAX pair 0x454e67025631c065d3cfad6d71e6892f74487a15
     const ErrorState = () => {
         return appError.code === 1 ? window.location.href = '?symbol=0x454e67025631c065d3cfad6d71e6892f74487a15' :  <p>Could not fetch data, refresh the website...</p>
     }
 
+    // Total buys/sells on selected pair in selected timeframe
     const TradeInformation = () => (
         <div className="totals">
             <div className="wrap container-fluid">
@@ -853,8 +855,9 @@ export const PriceFetcher = () => {
                 <BookmarksBlock />
                 <TradeInformation />
                 <TokenInformation />
+                {/* {Closed the chart when settings or donation modal is open because theres a weird Z-index issue on the chart so this is a quick hack to fix that. } */}
                 {(isMenuOpened || donationModal) ? '' : displayChart ? <Chart /> : ''}
-               
+                {/* Table with side/totalusd/price/amount/total/from/time/tx */}
                 <DataParser />
                 {
                     isMenuOpened ? (
