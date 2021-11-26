@@ -568,6 +568,30 @@
 			"logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/33cae605da6b28428b0a7ec42531535154b22e59/logos/0xdE9E52F1838951e4d2bb6C59723B003c353979b6/logo.png"
 		},
         {
+            "chainId": 43114,
+            "address": "0xb8EF3a190b68175000B74B4160d325FD5024760e",
+            "decimals": 9,
+            "name": "R U Generous",
+            "symbol": "RUG",
+            "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xb8EF3a190b68175000B74B4160d325FD5024760e/logo.png"
+          },
+          {
+            "chainId": 43114,
+            "address": "0x47EB6F7525C1aA999FBC9ee92715F5231eB1241D",
+            "decimals": 18,
+            "name": "Defrost Finance Token",
+            "symbol": "MELT",
+            "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x47EB6F7525C1aA999FBC9ee92715F5231eB1241D/logo.png"
+          },
+          {
+            "chainId": 43114,
+            "address": "0x8aE8be25C23833e0A01Aa200403e826F611f9CD2",
+            "decimals": 18,
+            "name": "CRAFT",
+            "symbol": "CRAFT",
+            "logoURI": "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x8aE8be25C23833e0A01Aa200403e826F611f9CD2/logo.png"
+          },
+        {
 			"chainId": 43114,
 			"address": "0x01c5e2a4af2bd9f62c7d55c6105b8a64e6905be5",
 			"decimals": 18,
