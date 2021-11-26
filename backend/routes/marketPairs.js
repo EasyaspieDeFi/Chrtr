@@ -113,7 +113,7 @@ router.get("/", async (req, res) => {
                 * so mainly checking for now until I find a solution ..  
             */
             const REFLECTIVE_GB = "0x7ec396ecbe2186bc7d624527c776a66c55aa86d6"
-            const REVERSE_COINS = [
+            const REVERSE_COINS = [ // happens with MIM pairs a lot, reverse it same thing happens on dexscreener so assume they manual fix it.
                 "0xf6c94d6992f692ef857ecdb3288a76c6d5c16e64", 
                 "0x3e5f198b46f3de52761b02d4ac8ef4ceceac22d6", 
                 "0xa3f1f5076499ec37d5bb095551f85ab5a344bb58", 

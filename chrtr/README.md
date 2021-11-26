@@ -13,6 +13,8 @@ In the `build` folder edit the `tokenlist.json` and add the pair
 # Files
 `assets`
 
+# Misc
+Make sure to change the analytics code in `public/index.html`
 
 
 ```        

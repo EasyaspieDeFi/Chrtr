@@ -7,7 +7,7 @@ export const fetchCandles = async (
   duration = 3600,
   first = 1000,
   skip = 0,
-  isTokenPerAvax = false, // is the token an (W)AVAX pair?
+  isTokenPerAvax = false, // is the token an (W)AVAX pair lft; implementation 
 ) => {
   const query = (token0, token1) => `{
     candles(first: ${first}, skip: ${skip}, orderBy: time, orderDirection: desc, where: {
