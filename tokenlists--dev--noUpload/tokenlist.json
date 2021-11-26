@@ -637,6 +637,19 @@
                 "https://github.com/traderjoe-xyz/joe-tokenlists/blob/7b2b52f19ab3f076e180c35ddf00d5d521289a20/logos/0x01c5E2a4af2bd9f62c7d55C6105b8a64e6905be5/logo.png?raw=true",
                 "https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0x130966628846BFd36ff31a822705796e8cb8C18D/logo.png"
             ]
+        },
+        {
+            "name": "MAXI/DAI.E",
+            "address": "0xfbdc4aa69114aa11fae65e858e92dc5d013b2ea9",
+            "exchange": "trader joe",
+            "pair": [
+                "0x7c08413cbf02202a1c13643db173f2694e0f73f0",
+                "0xd586e7f844cea2f87f50152665bcbc2c279d8d70"
+            ],
+            "icons": [
+                "https://github.com/traderjoe-xyz/joe-tokenlists/blob/7b2b52f19ab3f076e180c35ddf00d5d521289a20/logos/0x01c5E2a4af2bd9f62c7d55C6105b8a64e6905be5/logo.png?raw=true",
+				"https://raw.githubusercontent.com/traderjoe-xyz/joe-tokenlists/main/logos/0xd586E7F844cEa2F87f50152665BCbc2C279D8d70/logo.png"
+            ]
         }
 	]
 }
