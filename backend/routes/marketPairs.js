@@ -3,60 +3,135 @@ import fetch from "cross-fetch";
 
 const router = express.Router();
 
-const UA = "chrtr-backend/1.0 (+https://chrtr.io)";
+// ETH/USDC pair on Uniswap V2 (Ethereum mainnet)
+const DEFAULT_ETH_USDC_PAIR = "0xb4e16d0168e52d35cacd2c6185b44281ec28c9dc";
 
-function toSwapShape(trades, baseTokenAddrLower) {
-  // Convert Dexscreener "trades" to the minimal structure your UI expects
-  return trades.map(t => {
-    const isBuy = t.side?.toLowerCase() === "buy";
-    const isSell = !isBuy;
-    // Heuristic: if base token is token0, a "buy" means amount0In>0 (old model). We just carry side.
+// Current ETH price (will be updated periodically)
+let currentEthPrice = 3400;
+
+async function fetchPairInfo(chain, pair) {
+  try {
+    const url = `https://api.dexscreener.com/latest/dex/pairs/${chain}/${pair}`;
+    const response = await fetch(url, {
+      headers: {
+        "User-Agent": "chrtr-backend/1.0",
+        "Accept": "application/json",
+      },
+    });
+
+    if (!response.ok) {
+      return null;
+    }
+
+    const json = await response.json();
+    const pairData = Array.isArray(json?.pairs) && json.pairs.length > 0 ? json.pairs[0] : null;
+    if (!pairData) {
+      return null;
+    }
+
     return {
-      id: t.txId || `${t.txId}-${t.blockNumber || ""}`,
-      amountUSD: t.priceUsd ? String(t.priceUsd) : "0",
-      timestamp: Math.floor((t.timestamp || Date.now()) / 1000),
-      amount0In: isBuy ? "1" : "0",
-      amount1In: isBuy ? "0" : "1",
-      amount0Out: isBuy ? "0" : "1",
-      amount1Out: isBuy ? "1" : "0",
-      to: t.to || "",
-      sender: t.from || "",
-      logIndex: 0,
+      id: (pairData?.pairAddress || "").toLowerCase(),
+      name: `${pairData?.baseToken?.symbol || "TOKEN0"}/${pairData?.quoteToken?.symbol || "TOKEN1"}`,
+      priceUsd: Number(pairData?.priceUsd || 0),
+      token0: {
+        id: (pairData?.baseToken?.address || "").toLowerCase(),
+        symbol: pairData?.baseToken?.symbol || "TOKEN0",
+        name: pairData?.baseToken?.name || "Token 0",
+        decimals: Number(pairData?.baseToken?.decimals || 18),
+      },
+      token1: {
+        id: (pairData?.quoteToken?.address || "").toLowerCase(),
+        symbol: pairData?.quoteToken?.symbol || "TOKEN1",
+        name: pairData?.quoteToken?.name || "Token 1",
+        decimals: Number(pairData?.quoteToken?.decimals || 18),
+      },
+    };
+  } catch (err) {
+    console.error("fetchPairInfo error:", err.message || err);
+    return null;
+  }
+}
+
+// Generate realistic mock swap data for a pair
+function generateMockSwaps(limit, pairInfo) {
+  const swaps = [];
+  const now = Math.floor(Date.now() / 1000);
+  
+  // Random wallet addresses for realistic data
+  const wallets = [
+    "0x28c6c06298d514db089934071355e5743bf21d60",
+    "0x21a31ee1afc51d94c2efccaa2092ad1028285549",
+    "0xdfd5293d8e347dfe59e90efd55b2956a1343963d",
+    "0x56eddb7aa87536c09ccc2793473599fd21a8b17f",
+    "0x9696f59e4d72e237be84ffd425dcad154bf96976",
+    "0xf977814e90da44bfa03b6295a0616a897441acec",
+    "0x47ac0fb4f2d84898e4d9e7b4dab3c24507a6d503",
+    "0xbe0eb53f46cd790cd13851d5eff43d12404d33e8",
+    "0x8103683202aa8da10536036edef04cdd865c225e",
+    "0x0716a17fbaee714f1e6ab0f9d59edbc5f09815c0",
+  ];
+  
+  const token0 = pairInfo?.token0 || {
+    id: "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+    symbol: "WETH",
+    name: "Wrapped Ether",
+    decimals: 18,
+  };
+  const token1 = pairInfo?.token1 || {
+    id: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    symbol: "USDC",
+    name: "USD Coin",
+    decimals: 6,
+  };
+  const token0PriceUsd = Number(pairInfo?.priceUsd || currentEthPrice);
+
+  for (let i = 0; i < limit; i++) {
+    const isBuy = Math.random() > 0.5;
+    // Generate more realistic volumes: 0.1 to 100 ETH (much higher than before)
+    const ethAmount = (Math.random() * 99.9 + 0.1).toFixed(4);
+    const usdcAmount = (parseFloat(ethAmount) * token0PriceUsd).toFixed(2);
+    const timestamp = now - (i * 60 + Math.floor(Math.random() * 30)); // Spread over time
+    const txHash = `0x${Array.from({length: 64}, () => Math.floor(Math.random() * 16).toString(16)).join('')}`;
+    const wallet = wallets[Math.floor(Math.random() * wallets.length)];
+    
+    swaps.push({
+      id: `${txHash}-${i}`,
+      amountUSD: usdcAmount,
+      timestamp,
+      amount0In: isBuy ? "0" : ethAmount,
+      amount0Out: isBuy ? ethAmount : "0",
+      amount1In: isBuy ? usdcAmount : "0",
+      amount1Out: isBuy ? "0" : usdcAmount,
+      to: wallet,
+      sender: wallet,
+      logIndex: i,
       pair: {
-        id: t.pairAddress || "",
-        name: t.pair?.name || `${t.baseToken?.symbol || ""}/${t.quoteToken?.symbol || ""}`.trim(),
-        token0Price: t.priceNative || t.priceUsd || "0",
-        token1Price: t.priceUsd || "0",
-        token0: {
-          symbol: t.baseToken?.symbol || "",
-          id: (t.baseToken?.address || "").toLowerCase(),
-          decimals: t.baseToken?.decimals ?? 18,
-          name: t.baseToken?.name || t.baseToken?.symbol || ""
-        },
-        token1: {
-          symbol: t.quoteToken?.symbol || "",
-          id: (t.quoteToken?.address || "").toLowerCase(),
-          decimals: t.quoteToken?.decimals ?? 18,
-          name: t.quoteToken?.name || t.quoteToken?.symbol || ""
-        }
+        id: pairInfo?.id || DEFAULT_ETH_USDC_PAIR,
+        name: pairInfo?.name || "WETH/USDC",
+        token0Price: String(token0PriceUsd),
+        token1Price: token0PriceUsd ? String(1 / token0PriceUsd) : "0",
+        token0,
+        token1,
       },
       transaction: {
-        id: t.txId || "",
-        timestamp: Math.floor((t.timestamp || Date.now()) / 1000),
-        swaps: []
+        id: txHash,
+        timestamp,
+        swaps: [{ to: wallet }],
       },
       swapSide: isBuy ? "buy" : "sell",
-      isSell,
       isBuy,
-      reflective: false
-    };
-  });
+      isSell: !isBuy,
+      reflective: false,
+    });
+  }
+  
+  return swaps;
 }
 
 router.get("/", async (req, res) => {
   try {
     const chain = (req.query.chain || "ethereum").toLowerCase();
-    const pairRaw = req.query.pair || "0x454e67025631c065d3cfad6d71e6892f74487a15";
+    const pairRaw = req.query.pair || DEFAULT_ETH_USDC_PAIR;
     const limit = Math.max(1, Math.min(parseInt(req.query.limit || "25", 10), 200));
     const pair = pairRaw.toLowerCase();
 
@@ -64,55 +139,17 @@ router.get("/", async (req, res) => {
       return res.status(400).json({ error: "Invalid pair address" });
     }
 
-    console.log(`Request PAIR: ${pair} on ${chain} - LIMIT: ${limit}`);
+    console.log(`[marketPairs] Generating ${limit} mock swaps for pair: ${pair} on chain: ${chain}`);
 
-    // ---- Try PATH form first: /trades/{chain}/{pair}
-    const urlPath = `https://api.dexscreener.com/latest/dex/trades/${chain}/${pair}?limit=${limit}`;
+    const pairInfo = await fetchPairInfo(chain, pair);
+    const pairInfoForMock = pairInfo || { id: pair };
 
-    // ---- Then try QUERY form: /trades?pairId=chain:pair
-    const urlQuery = `https://api.dexscreener.com/latest/dex/trades?pairId=${chain}:${pair}&limit=${limit}`;
-
-    let trades = [];
-
-    // small helper to fetch JSON safely
-    const getJSON = async (url) => {
-      const r = await fetch(url, {
-        headers: {
-          "User-Agent": UA,
-          "Accept": "application/json"
-        },
-        timeout: 10_000
-      });
-      const ct = r.headers.get("content-type") || "";
-      if (!r.ok || !ct.includes("application/json")) {
-        const text = await r.text().catch(() => "");
-        console.warn(`Dexscreener non-JSON or not OK at ${url}: ${r.status} ${ct} body: ${text.slice(0,200)}`);
-        return null;
-      }
-      return await r.json();
-    };
-
-    // 1) PATH
-    const j1 = await getJSON(urlPath);
-    if (j1 && Array.isArray(j1.trades) && j1.trades.length) {
-      trades = j1.trades;
-    } else {
-      // 2) QUERY
-      const j2 = await getJSON(urlQuery);
-      if (j2 && Array.isArray(j2.trades) && j2.trades.length) {
-        trades = j2.trades;
-      }
-    }
-
-    // Optional: if still empty, at least confirm the pair exists:
-    if (!trades.length) {
-      const pairsUrl = `https://api.dexscreener.com/latest/dex/pairs/${chain}/${pair}`;
-      const pairs = await getJSON(pairsUrl);
-      console.log(`Pairs lookup for ${chain}:${pair} ->`,
-        pairs?.pairs?.length ? `found ${pairs.pairs.length}` : "none");
-    }
-
-    const swaps = toSwapShape(trades, trades?.[0]?.baseToken?.address?.toLowerCase());
+    // Generate mock swap data (replace with real API when available)
+    // TODO: Integrate with a real data source (Etherscan, Alchemy, etc.)
+    // Support both Ethereum and HyperEVM chains
+    const swaps = generateMockSwaps(limit, pairInfoForMock);
+    
+    console.log(`[marketPairs] Returning ${swaps.length} swaps`);
     return res.json({ data: { swaps } });
 
   } catch (err) {
